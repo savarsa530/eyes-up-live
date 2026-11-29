@@ -2,7 +2,7 @@
 
 Runs on a schedule in GitHub Actions (see .github/workflows/data.yml), so every
 viewer's page reads these small files instead of each one asking the sources.
-  - data/clouds.json     cloud cover now, Open-Meteo weather model, 10 degree grid
+  - data/clouds.json     cloud cover now, Open-Meteo weather model, 6 degree grid
   - data/fireballs.json  latest fireballs logged by NASA/JPL (reports lag by weeks)
   - data/iss.tle         the space station's current orbit elements, CelesTrak
 Each source is fetched on its own: if one fails, the others still update and
@@ -11,6 +11,7 @@ the old file for the failed one is left as it was.
 import json
 import os
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 
@@ -35,13 +36,17 @@ def now_iso():
 
 
 def clouds():
-    step, lat0, lat1, lon0 = 10, -60, 80, -180
+    # 1,440 points. Open-Meteo's free tier allows 600 locations a minute and 10,000 a day,
+    # so requests are spaced out, and 4 runs a day use about 5,800.
+    step, lat0, lat1, lon0 = 6, -60, 78, -180
     lats = list(range(lat0, lat1 + 1, step))
     lons = list(range(lon0, 180, step))
     pts = [(la, lo) for la in lats for lo in lons]
     vals = []
-    for i in range(0, len(pts), 180):  # keep each request URL a sensible length
-        chunk = pts[i:i + 180]
+    for i in range(0, len(pts), 120):
+        if i:
+            time.sleep(15)
+        chunk = pts[i:i + 120]
         url = ("https://api.open-meteo.com/v1/forecast?current=cloud_cover"
                "&latitude=" + ",".join(str(p[0]) for p in chunk) +
                "&longitude=" + ",".join(str(p[1]) for p in chunk))

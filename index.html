@@ -468,7 +468,7 @@ function renderGlobal() {
 }
 
 // ---- Live data.
-// Slow-changing files are refreshed every 3 hours by a GitHub Action (scripts/update_data.py)
+// Slow-changing files are refreshed every 6 hours by a GitHub Action (scripts/update_data.py)
 // and read from the repo. Aurora and Kp change faster, so the page asks NOAA directly.
 const RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/main/';
 let PHOTOS = [];          // photos.json: [{lat, lon, place, who, what, src}] — add approved photos there
@@ -520,7 +520,7 @@ function renderLayers() {
     {name: 'Moon, day and night', ok: true, state: 'Computed', note: 'Computed from the date and time.'},
     {name: 'Aurora', ok: !!OVA, state: st(OVA, LIVE.aurora), note: 'NOAA SWPC OVATION forecast for the next half hour to hour. Checked every 15 minutes.'},
     {name: 'Space station', ok: !!SAT, state: st(SAT), note: 'Position worked out in the page from CelesTrak’s published orbit, refreshed every few hours.'},
-    {name: 'Clear skies', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Current cloud cover from the Open-Meteo weather model on a 10° grid, refreshed every 3 hours.'},
+    {name: 'Clear skies', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Current cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours.'},
     {name: 'Fireballs', ok: FIREBALLS.length > 0, state: st(FIREBALLS.length, LIVE.fire), note: 'The latest big fireballs logged by NASA/JPL from US government sensors. These reports often appear weeks after the event.'},
     {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : 'None yet', note: 'Emailed in, checked by hand, pinned to the town.'}
   ];
@@ -543,14 +543,15 @@ function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; re
 function noise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, f = t => t * t * (3 - 2 * t);
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
   return a + (b - a) * f(xf) + (c - a) * f(yf) + (a - b - c + d) * f(xf) * f(yf); }
-// Cloud: bilinear between the weather model's grid points, 0 to 1.
+// Cloud: smooth (Catmull-Rom) curve through the weather model's grid points, 0 to 1.
+const cr = (a, b, c, d, t) => b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
 function cloudAt(lat, lon) {
   const c = CLOUD; if (!c) return 0;
-  const fy = Math.max(0, Math.min(c.rows - 1, (lat - c.lat0) / c.step)), y0 = Math.min(c.rows - 2, Math.floor(fy)), ty = fy - y0;
-  const fx = ((lon - c.lon0) / c.step % c.cols + c.cols) % c.cols, x0 = Math.floor(fx), x1 = (x0 + 1) % c.cols, tx = fx - x0;
-  const v = (y, x) => c.v[y * c.cols + x];
-  const top = v(y0, x0) * (1 - tx) + v(y0, x1) * tx, bot = v(y0 + 1, x0) * (1 - tx) + v(y0 + 1, x1) * tx;
-  return (top * (1 - ty) + bot * ty) / 100;
+  const fy = Math.max(0, Math.min(c.rows - 1, (lat - c.lat0) / c.step)), y1 = Math.min(c.rows - 2, Math.floor(fy)), ty = fy - y1;
+  const fx = ((lon - c.lon0) / c.step % c.cols + c.cols) % c.cols, x1 = Math.floor(fx), tx = fx - x1;
+  const v = (y, x) => c.v[Math.max(0, Math.min(c.rows - 1, y)) * c.cols + ((x % c.cols) + c.cols) % c.cols];
+  const row = y => cr(v(y, x1 - 1), v(y, x1), v(y, x1 + 1), v(y, x1 + 2), tx);
+  return Math.max(0, Math.min(100, cr(row(y1 - 1), row(y1), row(y1 + 1), row(y1 + 2), ty))) / 100;
 }
 // Aurora: NOAA's percent chance, nearest 1° grid point.
 const auroraAt = (lat, lon) => OVA ? OVA[((Math.round(lon) % 360 + 360) % 360) * 181 + Math.max(-90, Math.min(90, Math.round(lat))) + 90] : 0;
@@ -581,6 +582,7 @@ function drawImageView(ctx, im, W, H) {
 function drawMap() {
   if (!dayImg) return;
   const W = fig.clientWidth, H = fig.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (!W || !H) return;
   setView(W, H);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingQuality = 'high';
@@ -598,7 +600,7 @@ function drawMap() {
       let au = Math.max(0, Math.min(1, (auroraAt(latd, lond) - 4) / 36));
       au *= .25 + .75 * (1 - day);
       // cloud
-      const cl = Math.max(0, (cloudAt(latd, lond) - .25) / .75);
+      const cl = Math.max(0, (cloudAt(latd, lond) - .35) / .65);
       if (au > .15) { fd.data.set([93, 252, 154, Math.round(Math.min(.7, au * .8) * 255)], k); }
       if (cl > 0) { const a = Math.min(.5, cl * .6) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
         fd.data[k] = Math.round(93 * mix + 207 * (1 - mix)); fd.data[k + 1] = Math.round(252 * mix + 214 * (1 - mix)); fd.data[k + 2] = Math.round(154 * mix + 226 * (1 - mix));
