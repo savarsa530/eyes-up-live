@@ -132,6 +132,7 @@ def meteors():
     fast = max(rows, key=lambda m: m["v"])
     keep = bright[:900]  # brightest 900 for the map; all of them are counted
     times = sorted(m["t"] for m in rows)
+    t0 = datetime.fromisoformat(times[0][:19])
     out = {"updated": now_iso(),
            "source": "Global Meteor Network (globalmeteornetwork.org), CC BY 4.0",
            "from": times[0], "to": times[-1], "count": len(rows),
@@ -139,7 +140,9 @@ def meteors():
            "showers": showers, "active": active, "zhr24": zhr,
            "brightest": {k: bright[0][k] for k in ("t", "code", "la", "lo", "mag")},
            "fastest": {k: fast[k] for k in ("t", "code", "v")},
-           "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"]] for m in keep]}
+           # each meteor: start lat, lon, end lat, lon, magnitude, shower code, seconds after "from" (for the replay)
+           "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"],
+                  int((datetime.fromisoformat(m["t"][:19]) - t0).total_seconds())] for m in keep]}
     save("meteors.json", json.dumps(out, separators=(",", ":")))
     return "%d meteors from %d cameras, %d in showers, ZHR forecast %s" % (len(rows), len(stations), out["shower_count"], zhr)
 
