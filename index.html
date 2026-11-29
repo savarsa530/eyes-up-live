@@ -86,6 +86,7 @@ body.bc>.top,body.bc>.banner,body.bc>.stage,body.bc>.extras,body.bc>footer{displ
 .aud{display:flex;gap:22px;padding-left:26px;border-left:1px solid var(--line)}
 .aud .clk b{font-family:var(--title);font-size:23px}
 .aud .live b{color:#ff6b6b}
+.aud[hidden]{display:none}
 .mock{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--home);border:1px solid rgba(233,189,102,.45);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .bc-tick{height:40px;flex:none;overflow:hidden;position:relative;background:#081426;border-bottom:1px solid var(--line);display:flex;align-items:center}
 .bc-tick .lab{flex:none;height:100%;display:flex;align-items:center;padding:0 16px;font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#06101f;background:var(--mint);z-index:1}
@@ -137,9 +138,8 @@ body.bc.preview .ctl{display:flex}
       <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#86efc9" stroke-width="1" opacity=".8"><circle cx="20" cy="20" r="7"/><circle cx="20" cy="13" r="7"/><circle cx="20" cy="27" r="7"/><circle cx="26.06" cy="16.5" r="7"/><circle cx="13.94" cy="16.5" r="7"/><circle cx="26.06" cy="23.5" r="7"/><circle cx="13.94" cy="23.5" r="7"/></g><circle cx="20" cy="20" r="18" fill="none" stroke="#e9bd66" stroke-width="1" opacity=".6"/></svg>
       <div><h1>Eyes Up</h1><div class="cap">Lights off, eyes up</div></div>
     </div>
-    <span class="mock">Mockup · sample data</span>
     <div class="clocks" id="clocks"></div>
-    <div class="aud">
+    <div class="aud" id="aud" hidden>
       <div class="clk live"><span>● Watching</span><b id="aNow">–</b></div>
       <div class="clk"><span>Record</span><b id="aRec">–</b></div>
       <div class="clk"><span>Subscribers</span><b id="aSub">–</b></div>
@@ -184,7 +184,7 @@ body.bc.preview .ctl{display:flex}
   </div>
 </header>
 
-<div class="banner">Mockup. The Moon, day and night, and the “Look up tonight” picks are worked out for real from today’s date. Aurora, clouds, the space station’s path, fireballs and viewer photos are invented sample data.</div>
+<div class="banner">Live. The Moon, day and night, and the “Look up tonight” picks are worked out from today’s date. Aurora comes from NOAA’s forecast, the space station from its published orbit, clouds from the Open-Meteo weather model, and fireballs from NASA/JPL reports. Viewer photos show up once people send them.</div>
 
 <div class="stage">
   <div class="mapwrap" id="mapFig">
@@ -215,17 +215,17 @@ body.bc.preview .ctl{display:flex}
     <div class="card">
       <h2>From a viewer’s sky</h2>
       <div class="photo">
-        <canvas id="ph" width="480" height="300" aria-label="Sample viewer sky photo, drawn by the page"></canvas>
+        <canvas id="ph" width="480" height="300" aria-label="Viewer sky photo"></canvas>
         <p class="who" id="phWho"></p>
       </div>
     </div>
     <div class="card not-stream">
       <h2>Reading the map</h2>
       <div class="key">
-        <span><i style="background:var(--aurora)"></i>Green glow is where aurora is likely overhead right now.</span>
-        <span><i style="background:#cfd6e2"></i>Grey is cloud. Dark patches on the night side are clear skies.</span>
+        <span><i style="background:var(--aurora)"></i>Green glow is NOAA’s forecast of where aurora is likely in the next hour.</span>
+        <span><i style="background:#cfd6e2"></i>Grey is cloud cover from a weather model (a coarse grid, so it’s soft). Dark patches on the night side are clear skies.</span>
         <span><i style="background:var(--iss)"></i>The white dot is the space station; the dashed line is its next orbit.</span>
-        <span><i style="background:var(--fire)"></i>Orange streaks are fireballs reported in the last day.</span>
+        <span><i style="background:var(--fire)"></i>Orange streaks are the latest big fireballs logged by NASA/JPL, with their dates. Reports can take weeks to appear.</span>
         <span><i style="background:var(--photo)"></i>Purple squares are viewer photos, pinned to their town.</span>
         <span><i style="background:#cfd6e2;border-radius:50%"></i>The small grey disc is where the Moon is straight overhead.</span>
       </div>
@@ -238,7 +238,7 @@ body.bc.preview .ctl{display:flex}
     <h2>Look-up region</h2>
     <div class="seg" role="group" aria-label="Region" id="regionBtns"></div>
     <p class="note">The stream steps through these every 20 seconds. Each pick is checked for this evening at 9 pm local time: high enough to see, and away from the Moon for the harder ones.</p>
-    <p><a href="#">Open the broadcast view</a>, the 16:9 screen for the stream. Add <code>#stream</code> to the address for a clean version with no buttons.</p>
+    <p><a href="#stream">Open the broadcast view</a>, the 16:9 screen for the stream. Add <code>#stream</code> to the address for a clean version with no buttons.</p>
   </div>
   <div class="card">
     <h2>Send your sky</h2>
@@ -256,10 +256,11 @@ body.bc.preview .ctl{display:flex}
 </section>
 
 <footer>
-  <p>Sky positions: Astronomy Engine (Don Cross, MIT license). A live version would draw aurora from NOAA SWPC’s OVATION forecast, fireballs from NASA/JPL, the space station from public orbit data, and clouds from a weather model. Earth imagery: NASA Blue Marble and Black Marble. Land outlines: Natural Earth.</p>
+  <p>Sky positions: Astronomy Engine (Don Cross, MIT license). Aurora and Kp: NOAA Space Weather Prediction Center (OVATION forecast). Space station: CelesTrak orbit data, computed with satellite.js (MIT license). Clouds: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Fireballs: NASA/JPL CNEOS. Earth imagery: NASA Blue Marble and Black Marble.</p>
 </footer>
 
 <script src="astronomy.browser.min.js"></script>
+<script src="satellite.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -466,45 +467,93 @@ function renderGlobal() {
   $('tHome').textContent = now.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'}) + ' UTC';
 }
 
-// ---- Sample layers.
-const PHOTOS = [
-  {lat: 69.6, lon: 18.9, place: 'Tromsø, Norway', who: '@kestrelnights', what: 'Aurora curtain over the fjord', kind: 'aurora', seed: 3},
-  {lat: 44.2, lon: -77.4, place: 'Prince Edward County, Ontario', who: 'Dana', what: 'Milky Way over the water', kind: 'milky', seed: 7},
-  {lat: -24.6, lon: -70.4, place: 'Atacama, Chile', who: '@altiplano.ana', what: 'Core of the Milky Way rising', kind: 'milky', seed: 11},
-  {lat: 35.2, lon: -111.6, place: 'Flagstaff, Arizona', who: 'Marco', what: 'Crescent Moon and Venus at dusk', kind: 'moon', seed: 5},
-  {lat: -44, lon: 170.5, place: 'Lake Tekapo, New Zealand', who: '@southernskykiri', what: 'Aurora australis, faint pink', kind: 'aurora', seed: 13},
-  {lat: 52.9, lon: -118.1, place: 'Jasper, Alberta', who: 'Priya', what: 'Star trails over the pines', kind: 'trails', seed: 9}
-];
-const FIREBALLS = [
-  {lat: 40.4, lon: -82.9, when: '3 h ago', place: 'Ohio'}, {lat: 48.1, lon: 11.6, when: '9 h ago', place: 'Bavaria'}, {lat: -31.9, lon: 116, when: '17 h ago', place: 'Western Australia'}
-];
-const LAYERS = [
-  {name: 'Look up tonight', state: 'Real', note: 'Worked out in the page from today’s date for each region. No feed needed, so it never goes stale.'},
-  {name: 'Moon, day and night', state: 'Real', note: 'Computed from the date and time.'},
-  {name: 'Aurora', state: 'Sample', note: 'NOAA SWPC OVATION forecast, 30 to 90 minutes ahead, published as JSON. Free and public.'},
-  {name: 'Space station', state: 'Sample', note: 'Position worked out from public orbit data, refreshed daily.'},
-  {name: 'Clear skies', state: 'Sample', note: 'Cloud cover from a free weather model, refreshed every few hours.'},
-  {name: 'Fireballs', state: 'Sample', note: 'NASA/JPL fireball data from US government sensors. Public.'},
-  {name: 'Viewer photos', state: 'Sample', note: 'Emailed in, checked by hand, pinned to the town.'}
-];
-$('layers').innerHTML = LAYERS.map(l => `<div class="layer"><b>${l.name}</b><span class="chip ${l.state === 'Real' ? 'on' : ''}">${l.state}</span><p class="note">${l.note}</p></div>`).join('');
+// ---- Live data.
+// Slow-changing files are refreshed every 3 hours by a GitHub Action (scripts/update_data.py)
+// and read from the repo. Aurora and Kp change faster, so the page asks NOAA directly.
+const RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/main/';
+let PHOTOS = [];          // photos.json: [{lat, lon, place, who, what, src}] — add approved photos there
+let FIREBALLS = [];       // data/fireballs.json
+let CLOUD = null;         // data/clouds.json
+let OVA = null;           // NOAA OVATION aurora grid, 360 x 181, percent
+let KP = null;            // {kp, time}
+let SAT = null;           // space station orbit (satellite.js record)
+const LIVE = {};          // when each source last loaded
+async function getJSON(u) { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function getText(u) { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); return r.text(); }
+const fmtCoord = (la, lo) => `${Math.abs(la).toFixed(1)}°${la >= 0 ? 'N' : 'S'} ${Math.abs(lo).toFixed(1)}°${lo >= 0 ? 'E' : 'W'}`;
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 90 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 
-// Space station: a sample circular orbit at the real inclination and period.
-const ISS_INC = 51.6 * rad, ISS_T = 92.9 * 60e3, ISS_NODE0 = -40;
+async function loadAurora() {
+  try {
+    const j = await getJSON('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json');
+    const g = new Float32Array(360 * 181);
+    for (const [lo, la, v] of j.coordinates) g[((Math.round(lo) % 360 + 360) % 360) * 181 + Math.round(la) + 90] = v;
+    OVA = g; LIVE.aurora = Date.now(); LIVE.auroraFor = j['Forecast Time'];
+  } catch (e) { console.warn('aurora', e); }
+  try {
+    const j = await getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+    const last = j[j.length - 1];
+    const kp = Array.isArray(last) ? +last[1] : +(last.Kp ?? last.kp), time = Array.isArray(last) ? last[0] : last.time_tag;
+    if (isFinite(kp)) KP = {kp, time};
+  } catch (e) { console.warn('kp', e); }
+}
+async function loadSlow() {
+  try { const j = await getJSON(RAW + 'data/clouds.json'); if (j && j.v && j.v.length === j.rows * j.cols) { CLOUD = j; LIVE.cloud = Date.parse(j.updated); } } catch (e) { console.warn('clouds', e); }
+  try { const j = await getJSON(RAW + 'data/fireballs.json'); FIREBALLS = (j.fireballs || []).slice(0, 6).map(f => ({...f, when: fmtDate(new Date(f.date)), place: fmtCoord(f.lat, f.lon)})); LIVE.fire = Date.parse(j.updated); } catch (e) { console.warn('fireballs', e); }
+  try { const j = await getJSON(RAW + 'photos.json'); if (Array.isArray(j)) PHOTOS = j.filter(p => isFinite(p.lat) && isFinite(p.lon) && p.src); } catch (e) { console.warn('photos', e); }
+}
+async function loadOrbit() {
+  if (!window.satellite) return;
+  for (const u of [RAW + 'data/iss.tle', 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE']) {
+    try { const l = (await getText(u)).trim().split(/\r?\n/); const rec = satellite.twoline2satrec(l[1].trim(), l[2].trim());
+      if (!rec.error) { SAT = rec; LIVE.orbit = Date.now(); return; } } catch (e) { console.warn('orbit', u, e); }
+  }
+}
+const kpWords = k => k < 3 ? 'quiet, aurora mostly close to the Arctic and Antarctic circles'
+  : k < 5 ? 'active, may reach Alaska, northern Canada, Iceland and northern Scandinavia'
+  : k < 7 ? 'storm level, may reach the northern US, Scotland and southern Scandinavia'
+  : 'strong storm, aurora can be seen much farther from the poles than usual';
+function renderLayers() {
+  const st = (ok, t) => ok ? (t ? `Live · ${ago(t)}` : 'Live') : 'Loading or unavailable';
+  const LAYERS = [
+    {name: 'Look up tonight', ok: true, state: 'Computed', note: 'Worked out in the page from today’s date for each region. No feed needed, so it never goes stale.'},
+    {name: 'Moon, day and night', ok: true, state: 'Computed', note: 'Computed from the date and time.'},
+    {name: 'Aurora', ok: !!OVA, state: st(OVA, LIVE.aurora), note: 'NOAA SWPC OVATION forecast for the next half hour to hour. Checked every 15 minutes.'},
+    {name: 'Space station', ok: !!SAT, state: st(SAT), note: 'Position worked out in the page from CelesTrak’s published orbit, refreshed every few hours.'},
+    {name: 'Clear skies', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Current cloud cover from the Open-Meteo weather model on a 10° grid, refreshed every 3 hours.'},
+    {name: 'Fireballs', ok: FIREBALLS.length > 0, state: st(FIREBALLS.length, LIVE.fire), note: 'The latest big fireballs logged by NASA/JPL from US government sensors. These reports often appear weeks after the event.'},
+    {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : 'None yet', note: 'Emailed in, checked by hand, pinned to the town.'}
+  ];
+  $('layers').innerHTML = LAYERS.map(l => `<div class="layer"><b>${l.name}</b><span class="chip ${l.ok ? 'on' : ''}">${esc(l.state)}</span><p class="note">${l.note}</p></div>`).join('');
+}
+
+// Space station: real position from its published orbit (null until the orbit loads).
 function issAt(ms) {
-  const u = ((ms % ISS_T) / ISS_T) * 2 * Math.PI, lat = Math.asin(Math.sin(ISS_INC) * Math.sin(u)) / rad;
-  const dl = Math.atan2(Math.cos(ISS_INC) * Math.sin(u), Math.cos(u)) / rad;
-  const raw = ISS_NODE0 + dl - ((ms % 86164e3) / 86164e3) * 360, lon = ((raw % 360) + 540) % 360 - 180;
-  return [lat, lon];
+  if (!SAT) return null;
+  const d = new Date(ms), pv = satellite.propagate(SAT, d); if (!pv.position) return null;
+  const g = satellite.eciToGeodetic(pv.position, satellite.gstime(d));
+  return [satellite.degreesLat(g.latitude), satellite.degreesLong(g.longitude)];
+}
+function issMph() {
+  if (!SAT) return null; const pv = satellite.propagate(SAT, new Date()); if (!pv.velocity) return null;
+  const v = pv.velocity; return Math.round(Math.hypot(v.x, v.y, v.z) * 2236.94);   // km/s -> mph (inertial speed)
 }
 // Cloud: smooth invented noise.
 function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
 function noise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, f = t => t * t * (3 - 2 * t);
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
   return a + (b - a) * f(xf) + (c - a) * f(yf) + (a - b - c + d) * f(xf) * f(yf); }
-const cloudAt = (lat, lon) => { const x = (lon + 180) / 14, y = (90 - lat) / 11; return noise(x, y) * .6 + noise(x * 2.3 + 5, y * 2.3) * .3 + noise(x * 5, y * 5) * .1; };
-// Aurora: an invented ring around each geomagnetic pole (about Kp 4), brighter on the night side.
-const GPN = {lat: 80.7, lon: -72.7}, GPS = {lat: -80.7, lon: 107.3};
+// Cloud: bilinear between the weather model's grid points, 0 to 1.
+function cloudAt(lat, lon) {
+  const c = CLOUD; if (!c) return 0;
+  const fy = Math.max(0, Math.min(c.rows - 1, (lat - c.lat0) / c.step)), y0 = Math.min(c.rows - 2, Math.floor(fy)), ty = fy - y0;
+  const fx = ((lon - c.lon0) / c.step % c.cols + c.cols) % c.cols, x0 = Math.floor(fx), x1 = (x0 + 1) % c.cols, tx = fx - x0;
+  const v = (y, x) => c.v[y * c.cols + x];
+  const top = v(y0, x0) * (1 - tx) + v(y0, x1) * tx, bot = v(y0 + 1, x0) * (1 - tx) + v(y0 + 1, x1) * tx;
+  return (top * (1 - ty) + bot * ty) / 100;
+}
+// Aurora: NOAA's percent chance, nearest 1° grid point.
+const auroraAt = (lat, lon) => OVA ? OVA[((Math.round(lon) % 360 + 360) % 360) * 181 + Math.max(-90, Math.min(90, Math.round(lat))) + 90] : 0;
 function gcd(a, b, c, d) { const x = Math.sin(a * rad) * Math.sin(c * rad) + Math.cos(a * rad) * Math.cos(c * rad) * Math.cos((b - d) * rad); return Math.acos(Math.max(-1, Math.min(1, x))) / rad; }
 
 // ---- Sun position.
@@ -546,12 +595,12 @@ function drawMap() {
       const cz = Math.sin(lat) * Math.sin(sun.dec) + Math.cos(lat) * Math.cos(sun.dec) * Math.cos(lon - sun.lon);
       const day = Math.max(0, Math.min(1, (cz + .08) / .16)); md.data[k + 3] = Math.round(day * 255);
       // aurora, only where dark
-      let au = 0; for (const p of [GPN, GPS]) { const c = gcd(latd, lond, p.lat, p.lon); au = Math.max(au, Math.exp(-((c - 21) ** 2) / (2 * 2.3 ** 2))); }
-      au *= (1 - day) * (.35 + .65 * noise(lond / 7, latd / 3));
+      let au = Math.max(0, Math.min(1, (auroraAt(latd, lond) - 4) / 36));
+      au *= .25 + .75 * (1 - day);
       // cloud
-      const cl = Math.max(0, (cloudAt(latd, lond) - .56) / .44);
+      const cl = Math.max(0, (cloudAt(latd, lond) - .25) / .75);
       if (au > .15) { fd.data.set([93, 252, 154, Math.round(Math.min(.7, au * .8) * 255)], k); }
-      if (cl > 0) { const a = Math.min(.42, cl * .7) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
+      if (cl > 0) { const a = Math.min(.5, cl * .6) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
         fd.data[k] = Math.round(93 * mix + 207 * (1 - mix)); fd.data[k + 1] = Math.round(252 * mix + 214 * (1 - mix)); fd.data[k + 2] = Math.round(154 * mix + 226 * (1 - mix));
         fd.data[k + 3] = Math.max(fd.data[k + 3], Math.round(a * 255)); }
     } }
@@ -569,14 +618,17 @@ function drawMarks() {
   marks.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const out = [], labels = [], placed = [];
   // space station track ahead
+  const issNow = issAt(now);
+  if (issNow) {
   let seg = [], prevX = null;
   for (let m = 0; m <= 95; m += 1) { const [la, lo] = issAt(now + m * 60e3), [x, y] = P(la, lo, W, H);
     if (prevX !== null && Math.abs(x - prevX) > W / 2) { out.push(`<polyline points="${seg.join(' ')}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-dasharray="3 5"/>`); seg = []; }
     seg.push(`${x.toFixed(1)},${y.toFixed(1)}`); prevX = x; }
   out.push(`<polyline points="${seg.join(' ')}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-dasharray="3 5"/>`);
-  const [ila, ilo] = issAt(now), [ix, iy] = P(ila, ilo, W, H);
+  const [ila, ilo] = issNow, [ix, iy] = P(ila, ilo, W, H);
   out.push(`<circle cx="${ix}" cy="${iy}" r="${big ? 6 : 4}" fill="#fff" stroke="#06101f" stroke-width="2"/><circle class="pulse" cx="${ix}" cy="${iy}" r="${big ? 14 : 9}" fill="none" stroke="#fff" stroke-width="1.2"/>`);
-  labels.push({x: ix, y: iy, top: 'Space station', sub: '17,500 mph · sample orbit', color: '#ffffff', pri: 3});
+  labels.push({x: ix, y: iy, top: 'Space station', sub: `${(issMph() || 17500).toLocaleString('en-US')} mph · live`, color: '#ffffff', pri: 3});
+  }
   // moon overhead point
   const [mla, mlo] = subMoon(new Date()), [mx, my] = P(mla, mlo, W, H);
   out.push(`<circle cx="${mx}" cy="${my}" r="${big ? 9 : 6}" fill="#cfd6e2" stroke="#06101f" stroke-width="1.5" opacity=".9"/>`);
@@ -607,33 +659,25 @@ function drawMarks() {
   marks.innerHTML = out.join('');
 }
 
-// ---- Sample viewer photos, painted by the page (no real images).
+// ---- Viewer photos: real pictures from photos.json, or an invitation until the first one arrives.
 let photo = 0;
-function rng(seed) { let s = seed * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+const imgCache = {};
 function paintPhoto(p, cid = 'ph', wid = 'phWho') {
-  const c = $(cid), x = c.getContext('2d'), W = c.width, H = c.height, R = rng(p.seed);
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#02040c'); g.addColorStop(.7, p.kind === 'moon' ? '#1c2a4a' : '#0a1430'); g.addColorStop(1, p.kind === 'moon' ? '#d98a5a' : '#13203d');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  if (p.kind === 'milky') { x.save(); x.translate(W * .55, H * .9); x.rotate(-1.1); const mg = x.createLinearGradient(-60, 0, 60, 0);
-    mg.addColorStop(0, 'rgba(200,190,220,0)'); mg.addColorStop(.5, 'rgba(225,215,235,.35)'); mg.addColorStop(1, 'rgba(200,190,220,0)'); x.fillStyle = mg; x.fillRect(-60, 0, 120, 420); x.restore(); }
-  if (p.kind === 'trails') { x.strokeStyle = 'rgba(230,236,255,.5)'; x.lineWidth = 1;
-    for (let i = 0; i < 70; i++) { const r = 20 + R() * 330, a0 = R() * 6.28; x.beginPath(); x.arc(W * .5, -30, r, a0, a0 + .5); x.stroke(); } }
-  else for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.25 + R() * .75})`; x.fillRect(R() * W, R() * H * .8, R() < .9 ? 1 : 2, R() < .9 ? 1 : 2); }
-  if (p.kind === 'aurora') { const col = p.lat < 0 ? '255,140,190' : '93,252,154';
-    for (let i = 0; i < 9; i++) { const ax = W * (.1 + i * .1) + R() * 20, ag = x.createLinearGradient(0, H * .15, 0, H * .75);
-      ag.addColorStop(0, `rgba(${col},0)`); ag.addColorStop(.6, `rgba(${col},${.25 + R() * .3})`); ag.addColorStop(1, `rgba(${col},0)`);
-      x.fillStyle = ag; x.beginPath(); x.moveTo(ax, H * .15); x.quadraticCurveTo(ax + 30, H * .45, ax + 10 + R() * 30, H * .75); x.lineTo(ax + 40, H * .75); x.quadraticCurveTo(ax + 60, H * .4, ax + 34, H * .15); x.fill(); } }
-  if (p.kind === 'moon') { x.fillStyle = '#fff7e0'; x.beginPath(); x.arc(W * .7, H * .5, 14, 0, 6.28); x.fill(); x.fillStyle = '#1f2d4b'; x.beginPath(); x.arc(W * .7 + 6, H * .5 - 3, 13, 0, 6.28); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(W * .6, H * .62, 2.6, 0, 6.28); x.fill(); }
-  // horizon: trees or hills
-  x.fillStyle = '#01030a'; x.beginPath(); x.moveTo(0, H);
-  for (let i = 0; i <= W; i += 8) { const tree = p.kind === 'trails' || p.kind === 'milky' && p.lat > 0; const h = tree ? (R() * 28 + 18) * (i % 16 ? .55 : 1) : 22 + Math.sin(i / 60 + p.seed) * 14; x.lineTo(i, H - h); }
-  x.lineTo(W, H); x.fill();
-  if (p.kind === 'milky' && p.lat > 0) { x.fillStyle = 'rgba(160,180,220,.08)'; x.fillRect(0, H - 14, W, 14); }
-  $(wid).innerHTML = `<b>${esc(p.what)}</b><br>${esc(p.place)} · sent by ${esc(p.who)} · <i>sample</i>`;
+  const c = $(cid); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height;
+  x.fillStyle = '#020610'; x.fillRect(0, 0, W, H);
+  if (!p) {
+    x.fillStyle = '#9fb0c6'; x.font = '500 22px Fraunces, Georgia, serif'; x.textAlign = 'center';
+    x.fillText('No viewer photos yet', W / 2, H / 2 - 6);
+    x.font = '15px IBM Plex Sans, sans-serif'; x.fillText('Yours could be the first on the map', W / 2, H / 2 + 22);
+    $(wid).innerHTML = 'Send one sky photo with your <b>town</b> and <b>name or handle</b> in the subject.';
+    return;
+  }
+  const draw = im => { const sc = Math.max(W / im.width, H / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
+  if (imgCache[p.src]?.complete) draw(imgCache[p.src]);
+  else { const im = imgCache[p.src] = new Image(); im.onload = () => draw(im); im.src = p.src; }
+  $(wid).innerHTML = `<b>${esc(p.what || 'Viewer sky')}</b><br>${esc(p.place)} · sent by ${esc(p.who)}`;
 }
-function nextPhoto() { photo = (photo + 1) % PHOTOS.length; paintPhoto(PHOTOS[photo]); drawMarks(); }
+function nextPhoto() { if (!PHOTOS.length) return; photo = (photo + 1) % PHOTOS.length; paintPhoto(PHOTOS[photo]); drawMarks(); }
 
 function tick() {
   const now = new Date(), f = tz => now.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: tz});
@@ -651,26 +695,39 @@ function clocks() {
   const now = new Date();
   $('clocks').innerHTML = CLOCKS.map(([n, tz]) => `<div class="clk"><span>${n}</span><b>${now.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: tz})}</b><i>${now.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: tz})}</i></div>`).join('');
 }
-// Audience numbers are invented; live, they come from the YouTube Data API.
-let aud = {now: 1284, rec: 3902, sub: 12430};
-try { const r = +localStorage.getItem('wrs-record'); if (r > aud.rec) aud.rec = r; } catch (e) {}
-function audience() {
-  aud.now = Math.max(40, Math.round(aud.now + (Math.random() - .45) * 30));
-  if (aud.now > aud.rec) { aud.rec = aud.now; try { localStorage.setItem('wrs-record', aud.rec); } catch (e) {} }
-  const k = n => n >= 10000 ? (n / 1000).toFixed(1) + 'K' : n.toLocaleString('en-US');
-  $('aNow').textContent = k(aud.now); $('aRec').textContent = k(aud.rec); $('aSub').textContent = k(aud.sub);
+// Audience: real numbers from the YouTube Data API. Hidden until YT.key is filled in.
+// Make a browser API key in Google Cloud (YouTube Data API v3), restrict it to this site's address, paste it here.
+const YT = {key: '', channelId: ''};
+const AUD = {now: null, sub: null, rec: 0, vid: null};
+try { AUD.rec = +localStorage.getItem('eyesup-record') || 0; } catch (e) {}
+const kfmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'K' : n.toLocaleString('en-US');
+async function ytGet(path) { return getJSON(`https://www.googleapis.com/youtube/v3/${path}&key=${encodeURIComponent(YT.key)}`); }
+async function findLive() {
+  try { const c = JSON.parse(localStorage.getItem('eyesup-vid') || 'null'); if (c && Date.now() - c.t < 6 * 3600e3) return c.id; } catch (e) {}
+  const j = await ytGet(`search?part=id&type=video&eventType=live&channelId=${YT.channelId}`);
+  const id = j.items?.[0]?.id?.videoId || null;
+  try { localStorage.setItem('eyesup-vid', JSON.stringify({id, t: Date.now()})); } catch (e) {}
+  return id;
 }
-// Fireball counts: invented. The day total resets at 00:00 UTC.
-function fireCounts() {
-  const now = new Date(), h = now.getUTCHours() + now.getUTCMinutes() / 60, seed = now.getUTCDate() * 31 + now.getUTCHours();
-  const avgHour = 0.9, avgDay = 21.6, hour = Math.max(0, Math.round(avgHour + (hash(seed, 3) - .4) * 2.4));
-  const today = Math.round(avgDay * h / 24 * (.8 + hash(now.getUTCDate(), 7) * .5)), avgSoFar = Math.round(avgDay * h / 24);
-  return {hour, avgHour, today, avgSoFar, avgDay};
+async function audience(subsToo) {
+  if (!YT.key || !YT.channelId) return;
+  try {
+    AUD.vid = AUD.vid || await findLive();
+    if (AUD.vid) { const j = await ytGet(`videos?part=liveStreamingDetails&id=${AUD.vid}`);
+      const n = j.items?.[0]?.liveStreamingDetails?.concurrentViewers; AUD.now = n == null ? null : +n;
+      if (n == null) AUD.vid = null; }
+    if (subsToo || AUD.sub == null) { const j = await ytGet(`channels?part=statistics&id=${YT.channelId}`);
+      const st = j.items?.[0]?.statistics; AUD.sub = st && !st.hiddenSubscriberCount ? +st.subscriberCount : null; }
+    if (AUD.now != null && AUD.now > AUD.rec) { AUD.rec = AUD.now; try { localStorage.setItem('eyesup-record', AUD.rec); } catch (e) {} }
+    $('aNow').textContent = AUD.now == null ? '–' : kfmt(AUD.now);
+    $('aRec').textContent = AUD.rec ? kfmt(AUD.rec) : '–';
+    $('aSub').textContent = AUD.sub == null ? '–' : kfmt(AUD.sub);
+    $('aud').hidden = AUD.now == null && AUD.sub == null;
+  } catch (e) { console.warn('audience', e); }
 }
 const vs = (n, a) => n > a * 1.15 ? 'above' : n < a * .85 ? 'below' : 'about';
 function ticker() {
-  const fc = fireCounts();
-  const s = picks(REGIONS[0]);
+  const s = picks(REGIONS[0]), fb = FIREBALLS[0];
   const items = [
     `<b>Moon</b> ${esc($('tMoon').textContent)}`,
     `<b>Full moon</b> ${esc(G.full)}`, `<b>New moon</b> ${esc(G.newMoon)}: darkest skies of the month`,
@@ -678,10 +735,9 @@ function ticker() {
     ...s.planets.map(x => `<b>${x.p}</b> ${height(x.alt)} in the ${dir(x.az)} at 9 pm from the northern hemisphere`),
     ...picks(REGIONS[5]).planets.map(x => `<b>${x.p}</b> ${height(x.alt)} in the ${dir(x.az)} at 9 pm from the southern hemisphere`),
     `<b>Look up</b> ${esc(s.picks[0].name)} for beginners, ${esc(s.picks[2].name)} for the dark-sky crowd`,
-    `<b>Fireballs this hour</b> ${fc.hour} · ${vs(fc.hour, fc.avgHour)} the usual ${fc.avgHour} an hour (sample)`,
-    `<b>Fireballs today</b> ${fc.today} since 00:00 UTC · usual by now ${fc.avgSoFar}, ${fc.avgDay.toFixed(0)} a day (sample)`,
-    ...FIREBALLS.map(f => `<b>Fireball</b> over ${esc(f.place)}, ${esc(f.when)} (sample)`),
-    `<b>Aurora</b> Kp 4: Alaska, northern Canada and Scandinavia tonight (sample)`,
+    ...(KP ? [`<b>Aurora</b> Kp ${KP.kp.toFixed(1)} from NOAA: ${esc(kpWords(KP.kp))}`] : []),
+    ...(fb ? [`<b>Latest big fireball</b> logged by NASA/JPL: ${esc(fb.when)}, ${esc(fb.place)}`] : []),
+    `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
     `<b>Send your sky</b> email a photo with your town in the subject`
   ].map(t => `<span>${t}</span>`).join('');
   $('tick').innerHTML = items + items;                  // doubled so the loop is seamless
@@ -698,18 +754,19 @@ function showPanel() {
     rot.innerHTML = `<div class="head"><h2>Look up tonight · ${esc(r.name)}</h2><span class="cap">9 pm local · ${s.moon.alt > 0 ? `Moon ${Math.round(s.moon.frac * 100)}% lit and up` : 'Moon down'}</span></div><div class="tiers">${tierHTML(s)}</div><div class="prog" id="prog"></div>`;
     renderLook(); drawMarks();
   } else if (kind === 'photo') {
-    bcPhoto = (bcPhoto + 1) % PHOTOS.length; photo = bcPhoto;
+    if (PHOTOS.length) { bcPhoto = (bcPhoto + 1) % PHOTOS.length; photo = bcPhoto; }
     rot.innerHTML = `<div class="head"><h2>From a viewer’s sky</h2><span class="cap">Sent in and checked by hand</span></div><div class="photo"><canvas id="ph2" width="480" height="300" style="aspect-ratio:16/10"></canvas><p class="who" id="ph2Who"></p></div><div class="prog" id="prog"></div>`;
     paintPhoto(PHOTOS[photo], 'ph2', 'ph2Who'); drawMarks();
   } else if (kind === 'space') {
-    const [la, lo] = issAt(Date.now());
-    rot.innerHTML = `<div class="head"><h2>Overhead right now</h2><span class="cap">Sample orbit and reports</span></div>
+    const iss = issAt(Date.now()), mph = issMph();
+    const kpLab = !KP ? 'Aurora' : KP.kp < 3 ? 'Aurora, quiet' : KP.kp < 5 ? 'Aurora, active' : 'Aurora, storm';
+    rot.innerHTML = `<div class="head"><h2>Overhead right now</h2><span class="cap">CelesTrak orbit · NOAA · NASA/JPL</span></div>
       <div class="cols">
-        <div class="stat"><b>${Math.abs(la).toFixed(1)}°${la >= 0 ? 'N' : 'S'} ${Math.abs(lo).toFixed(1)}°${lo >= 0 ? 'E' : 'W'}</b><span>Space station position</span></div>
-        <div class="stat"><b>17,500 mph</b><span>Around Earth every 93 min</span></div>
-        <div class="stat"><b>Kp 4</b><span>Aurora, active</span></div>
+        <div class="stat"><b>${iss ? fmtCoord(iss[0], iss[1]) : '–'}</b><span>Space station position</span></div>
+        <div class="stat"><b>${mph ? mph.toLocaleString('en-US') + ' mph' : '–'}</b><span>Around Earth every 93 min</span></div>
+        <div class="stat"><b>${KP ? 'Kp ' + KP.kp.toFixed(1) : '–'}</b><span>${kpLab}</span></div>
       </div>
-      <div class="rows">${FIREBALLS.map(f => `<span><b>Fireball</b> over ${esc(f.place)} · ${esc(f.when)}</span>`).join('')}</div><div class="prog" id="prog"></div>`;
+      <div class="rows">${FIREBALLS.slice(0, 3).map(f => `<span><b>Fireball</b> ${esc(f.when)} · ${esc(f.place)} · logged by NASA/JPL</span>`).join('') || '<span>No recent fireball reports loaded.</span>'}</div><div class="prog" id="prog"></div>`;
   }
   const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ROT_MS}ms linear`; pg.style.width = '100%'; })); }
 }
@@ -721,13 +778,14 @@ function applyHash() {
   const bc = location.hash !== '#page';
   document.body.classList.toggle('bc', bc); document.body.classList.toggle('preview', bc && location.hash !== '#stream');
   const fig = $('mapFig');
-  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); audience(); ticker(); if (!rotTimer) { showPanel(); rotTimer = setInterval(showPanel, ROT_MS); } }
+  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); audience(true); ticker(); if (!rotTimer) { showPanel(); rotTimer = setInterval(showPanel, ROT_MS); } }
   else { document.querySelector('.stage').prepend(fig); clearInterval(rotTimer); rotTimer = null; }
   requestAnimationFrame(drawMap);
 }
 document.addEventListener('keydown', e => { if (isBc() && e.key === 'ArrowRight') { clearInterval(rotTimer); showPanel(); rotTimer = setInterval(showPanel, ROT_MS); } });
 setInterval(() => { if (isBc()) clocks(); }, 10000);
-setInterval(() => { if (isBc()) audience(); }, 9000);
+setInterval(() => { if (isBc()) audience(false); }, 90000);
+setInterval(() => { if (isBc()) audience(true); }, 15 * 60000);
 setInterval(() => { if (isBc()) ticker(); }, 15 * 60000);
 window.addEventListener('hashchange', applyHash);
 new ResizeObserver(() => drawMap()).observe(fig);
@@ -735,12 +793,19 @@ new ResizeObserver(() => drawMap()).observe(fig);
 async function getImg(url) { const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); return im; }
 async function start() {
   if (!A) { $('lookTitle').textContent = 'Sky positions could not load'; return; }
-  renderGlobal(); paintPhoto(PHOTOS[0]); renderLook();
+  renderGlobal(); renderLook();
+  const live = Promise.all([loadAurora(), loadSlow(), loadOrbit()]);
   try {
     const r = await Promise.all([getImg('earth-day.jpg'), getImg('earth-night.jpg').catch(() => null)]);
     dayImg = r[0]; nightImg = r[1];
   } catch (e) { return; }
+  await live;
+  paintPhoto(PHOTOS[0]); renderLayers();
   applyHash();
+  const refresh = () => { renderLayers(); drawMap(); if (isBc()) ticker(); };
+  setInterval(() => loadAurora().then(refresh), 15 * 60000);
+  setInterval(() => loadSlow().then(refresh), 30 * 60000);
+  setInterval(() => loadOrbit().then(refresh), 4 * 3600e3);
 }
 start();
 }
