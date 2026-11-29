@@ -10,7 +10,7 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 - **Computed in the page:** day and night, the Moon (phase, where it's overhead, next full and new moon), the next meteor shower peak (usual date), planets, and every "Look up tonight" pick with its hint chart drawn from real star positions.
 - **Aurora and Kp:** NOAA SWPC (OVATION forecast and planetary K index), fetched by the page every 15 minutes.
 - **Space station:** CelesTrak orbit elements, position computed in the page with satellite.js.
-- **Clouds:** Open-Meteo weather model, current cloud cover on a 6° grid. Coarse, so it's drawn as a soft veil.
+- **Clouds:** satellite infrared (GOES-East, GOES-West, Himawari) through NASA GIBS, fetched by the page every 10 minutes; GIBS publishes each picture about 30–60 min after it's taken. Cold pixels are drawn as cloud. No GIBS layer covers Europe, Africa, the Middle East or India, and the views fade out near the poles, so the Open-Meteo weather model (current cloud cover, 6° grid, soft veil) fills those in. Tuning constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`.
 - **Meteors:** [Global Meteor Network](https://globalmeteornetwork.org/) (CC BY 4.0). Meteors filmed by GMN cameras worldwide in the latest full day of their trajectory data (`traj_summary_yesterday.txt`), the brightest 900 drawn on the map, plus shower names and the 24-hour visual ZHR forecast from the [GMN meteor shower flux page](https://globalmeteornetwork.org/flux/). Reference: Vida, D. et al. (2021), *The Global Meteor Network: Methodology and first results*, Monthly Notices of the Royal Astronomical Society 506(4), 5046–5074.
 - **Viewer photos:** unlock at 100 subscribers (`PHOTO_UNLOCK` in `index.html`). Privacy: pinned to the middle of the sender's **country, or continent if they prefer**, never a town. Add an approved photo (image in `photos/`, location data stripped) to `photos.json` as `{"lat": .., "lon": .., "place": "Norway", "who": "name or @handle", "what": "short caption", "src": "photos/file.jpg"}` using the country or continent centre point.
 - **Usual shower rates:** a fixed table of each major shower's usual peak ZHR, after the International Meteor Organization's shower calendar (`SHOWERS` in `index.html`). Used only in the "What does this mean?" panel, labelled "usual rate".
@@ -30,7 +30,8 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 - Global Meteor Network — meteor trajectories, shower names and activity forecast, CC BY 4.0. https://globalmeteornetwork.org/
 - NOAA Space Weather Prediction Center — OVATION aurora forecast and planetary K index. https://www.swpc.noaa.gov/
 - CelesTrak — space station orbit elements. https://celestrak.org/
-- Open-Meteo — cloud cover, CC BY 4.0. https://open-meteo.com/
+- NASA GIBS — satellite cloud imagery (GOES-East and GOES-West from NOAA, Himawari from JMA). "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api
+- Open-Meteo — cloud cover where the satellites can't see, CC BY 4.0. https://open-meteo.com/
 - Astronomy Engine (Don Cross, MIT) and satellite.js (MIT) — sky and orbit maths.
 - NASA Earth Observatory — Blue Marble and Black Marble imagery.
 - International Meteor Organization — usual peak rates per meteor shower. https://www.imo.net/

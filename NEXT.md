@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (Phase 2 session)._
+_Last updated Nov 29, 2026 (Phase 3 session)._
 
 ## Stephanie needs to execute
 
@@ -25,6 +25,12 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 ### Check the usual shower rates
 - The `SHOWERS` table in `index.html` holds each shower's usual peak ZHR (Quadrantids 80, Lyrids 18, Eta Aquariids 50, Perseids 100, Draconids varies, Orionids 20, Leonids 15, Geminids 150, Ursids 10). These were entered from memory of the IMO calendar because imo.net was blocked from the build machine. Compare them with the current IMO Meteor Shower Calendar (imo.net) and fix any that differ.
 
+### Satellite clouds (Phase 3, after the PR is merged, about 10 min)
+1. Watch the stream for a few minutes after the page reloads in OBS. The clouds over the Americas, Pacific and Asia should be crisp and white; Europe, Africa and India keep the soft grey veil.
+2. Check the Map key strip says "Cloud · satellite, N min old · model … over Europe, Africa, India and the poles". N is usually 30–60.
+3. Look at northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud, so they may look more clouded than they are. If it looks wrong, say so: the fix is tuning (`GEO_WARM`, `GEO_COLD`) or a smarter clear-sky reference, not a bug hunt.
+4. Tell Claude if the satellite clouds ever vanish for long (the page falls back to the model on its own when NASA is down or the pictures are over 3 h old).
+
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
@@ -40,17 +46,23 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 - **What does this mean?** (Phase 2, if merged): a panel in the rotation explains two terms per visit (Kp, aurora chance, ZHR, magnitude, shower vs sporadic, Moon phase), each with today's number and whether it's live, forecast, yesterday or a usual rate. `#page` lists all of them under "What the numbers mean". Constants: `MEAN_MS`, `MEANS_PER_VISIT`.
 - `chat.html` (Phase 2, if merged): YouTube chat for OBS that follows the live video ID through the Worker.
 
-Phase 1 is done. Phase 2 is in a pull request; chat goes on air only after the moderation step above.
+- **Satellite clouds** (Phase 3, if merged): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view; the Open-Meteo model fills Europe, Africa, the Middle East, India and the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`.
+
+Phases 1 and 2 are done. Phase 3 is in a pull request.
 
 ## Next
 - Phase 2 leftovers: where the chat sits in the frame; the Worker's optional `/chat` route (off) only if chat needs filtering or commands (reading every 60 s ≈ 7,200 of 10,000 daily units, every 120 s ≈ 3,600). A per-date historical meteor average would be a data project.
 
-Phase 3 is the NASA GIBS satellite layer alternating with the cloud veil (check the Europe/Africa gap). Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
+- Phase 3 leftovers: (1) the Europe/Africa/India gap. Checked: GIBS has no Meteosat layer (its geostationary layers are only GOES-East, GOES-West and Himawari). EUMETSAT publishes Meteosat imagery itself; whether it's free to use on a stream, needs no key, and lets a browser read the pixels is not checked. (2) Cold ground read as cloud in winter (see above). (3) Built as one blended layer, satellite where it can see and model elsewhere, not the "alternating" in the original plan.
+
+Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
 
 ## Smaller ideas not yet built
 - Durable viewer record: keep the peak in Cloudflare KV so it survives cache clears and shows on `#page` ("Peak today" / "All-time").
 
 ## Useful facts
+- GIBS (no key): latest time per layer from `/wmts/epsg4326/best/1.0.0/{layer}/default/2km/all/{from}--{to}.xml`; whole-globe picture from the WMS `GetMap` with an explicit `TIME`. A time GIBS hasn't drawn yet comes back as an empty 4 KB PNG with status 200, so the page steps back 10 min. Colours map to °C through `/colormaps/v1.3/Clean_Longwave_Infrared_Window_Band.xml`. CORS is open (`*`).
+- The "Look Up - Live" cloud environment now allows `gibs.earthdata.nasa.gov`, so future sessions can check GIBS.
 - Worker: `https://eyes-up-youtube.stephanieasavard.workers.dev`. `/` is a health check (`"key": true`), `/audience` returns `{now, sub, live, videoId}`. It allows `https://savarsa530.github.io` and localhost origins.
 - Worker caching: viewers 1 min, subscribers 15 min, live-video lookup 10 min (30 min while offline). The audience route uses about 1,800 of the 10,000 daily quota units.
 - YouTube rounds subscriber counts over 1,000 to three significant figures (from memory).
