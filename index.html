@@ -159,8 +159,8 @@ body.bc.preview .ctl{display:flex}
     </div>
     <div class="bc-rot" id="rot"></div>
     <div class="bc-take" id="take" hidden>
-      <div class="big">Seen something beautiful up there tonight?</div>
-      <div class="how">Email one sky photo to the stream.<br>Put your <b>town</b> and <b>name or handle</b> in the subject.<br>A real person checks it, then it goes on the map.</div>
+      <div class="big" id="takeBig">Your sky, on this map</div>
+      <div class="how" id="takeHow"></div>
     </div>
   </div>
 </div>
@@ -242,8 +242,9 @@ body.bc.preview .ctl{display:flex}
   </div>
   <div class="card">
     <h2>Send your sky</h2>
+    <p class="note" id="unlockNote"></p>
     <ol class="steps">
-      <li>Email one photo to the stream’s address (to be set up).</li>
+      <li>Email one photo to the stream’s address (shared when photos unlock).</li>
       <li>Put your town and first name or handle in the subject.</li>
       <li>It goes on the map after a human checks it, pinned to the town, never your exact spot.</li>
     </ol>
@@ -471,6 +472,9 @@ function renderGlobal() {
 // Slow-changing files are refreshed every 6 hours by a GitHub Action (scripts/update_data.py)
 // and read from the repo. Aurora and Kp change faster, so the page asks NOAA directly.
 const RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/main/';
+// Viewer photos open once the channel reaches this many subscribers. Until then the photo panel
+// and the "send your sky" banner show it as a goal. Set to 0 to open them now.
+const PHOTO_UNLOCK = 100;
 let PHOTOS = [];          // photos.json: [{lat, lon, place, who, what, src}] — add approved photos there
 let FIREBALLS = [];       // data/fireballs.json
 let CLOUD = null;         // data/clouds.json
@@ -522,7 +526,7 @@ function renderLayers() {
     {name: 'Space station', ok: !!SAT, state: st(SAT), note: 'Position worked out in the page from CelesTrak’s published orbit, refreshed every few hours.'},
     {name: 'Clear skies', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Current cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours.'},
     {name: 'Fireballs', ok: FIREBALLS.length > 0, state: st(FIREBALLS.length, LIVE.fire), note: 'The latest big fireballs logged by NASA/JPL from US government sensors. These reports often appear weeks after the event.'},
-    {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : 'None yet', note: 'Emailed in, checked by hand, pinned to the town.'}
+    {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'None yet', note: 'Emailed in, checked by hand, pinned to the town.'}
   ];
   $('layers').innerHTML = LAYERS.map(l => `<div class="layer"><b>${l.name}</b><span class="chip ${l.ok ? 'on' : ''}">${esc(l.state)}</span><p class="note">${l.note}</p></div>`).join('');
 }
@@ -669,9 +673,11 @@ function paintPhoto(p, cid = 'ph', wid = 'phWho') {
   x.fillStyle = '#020610'; x.fillRect(0, 0, W, H);
   if (!p) {
     x.fillStyle = '#9fb0c6'; x.font = '500 22px Fraunces, Georgia, serif'; x.textAlign = 'center';
-    x.fillText('No viewer photos yet', W / 2, H / 2 - 6);
-    x.font = '15px IBM Plex Sans, sans-serif'; x.fillText('Yours could be the first on the map', W / 2, H / 2 + 22);
-    $(wid).innerHTML = 'Send one sky photo with your <b>town</b> and <b>name or handle</b> in the subject.';
+    const locked = photosLocked();
+    x.fillText(locked ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'No viewer photos yet', W / 2, H / 2 - 6);
+    x.font = '15px IBM Plex Sans, sans-serif'; x.fillText(locked ? subProgress() || 'Subscribe to help unlock it' : 'Yours could be the first on the map', W / 2, H / 2 + 22);
+    $(wid).innerHTML = locked ? `Viewer sky photos open at <b>${PHOTO_UNLOCK} subscribers</b>: send yours and it gets pinned to your town on the map. Subscribe to help get there.`
+      : 'Send one sky photo with your <b>town</b> and <b>name or handle</b> in the subject.';
     return;
   }
   const draw = im => { const sc = Math.max(W / im.width, H / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
@@ -702,6 +708,16 @@ function clocks() {
 const YT = {key: '', channelId: ''};
 const AUD = {now: null, sub: null, rec: 0, vid: null};
 try { AUD.rec = +localStorage.getItem('eyesup-record') || 0; } catch (e) {}
+const photosLocked = () => !PHOTOS.length && PHOTO_UNLOCK > 0 && !(AUD.sub >= PHOTO_UNLOCK);
+const subProgress = () => AUD.sub != null ? `${AUD.sub} of ${PHOTO_UNLOCK} so far` : '';
+function renderUnlock() {
+  const locked = photosLocked();
+  $('takeBig').textContent = locked ? `Your sky, on this map · at ${PHOTO_UNLOCK} subscribers` : 'Seen something beautiful up there tonight?';
+  $('takeHow').innerHTML = locked
+    ? `When the channel reaches <b>${PHOTO_UNLOCK} subscribers</b>, viewers can send in sky photos.<br>Each one is checked by a real person, then pinned to the sender’s town.${AUD.sub != null ? `<br><b>${AUD.sub}</b> of ${PHOTO_UNLOCK} so far. Subscribe to help unlock it.` : '<br>Subscribe to help unlock it.'}`
+    : 'Email one sky photo to the stream.<br>Put your <b>town</b> and <b>name or handle</b> in the subject.<br>A real person checks it, then it goes on the map.';
+  $('unlockNote').textContent = locked ? `Opens when the channel reaches ${PHOTO_UNLOCK} subscribers.` : '';
+}
 const kfmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'K' : n.toLocaleString('en-US');
 async function ytGet(path) { return getJSON(`https://www.googleapis.com/youtube/v3/${path}&key=${encodeURIComponent(YT.key)}`); }
 async function findLive() {
@@ -725,6 +741,7 @@ async function audience(subsToo) {
     $('aRec').textContent = AUD.rec ? kfmt(AUD.rec) : '–';
     $('aSub').textContent = AUD.sub == null ? '–' : kfmt(AUD.sub);
     $('aud').hidden = AUD.now == null && AUD.sub == null;
+    renderUnlock();
   } catch (e) { console.warn('audience', e); }
 }
 const vs = (n, a) => n > a * 1.15 ? 'above' : n < a * .85 ? 'below' : 'about';
@@ -740,7 +757,7 @@ function ticker() {
     ...(KP ? [`<b>Aurora</b> Kp ${KP.kp.toFixed(1)} from NOAA: ${esc(kpWords(KP.kp))}`] : []),
     ...(fb ? [`<b>Latest big fireball</b> logged by NASA/JPL: ${esc(fb.when)}, ${esc(fb.place)}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
-    `<b>Send your sky</b> email a photo with your town in the subject`
+    photosLocked() ? `<b>Your sky, on this map</b> viewer photos unlock at ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` · ${AUD.sub} so far` : ''}` : `<b>Send your sky</b> email a photo with your town in the subject`
   ].map(t => `<span>${t}</span>`).join('');
   $('tick').innerHTML = items + items;                  // doubled so the loop is seamless
 }
@@ -757,7 +774,7 @@ function showPanel() {
     renderLook(); drawMarks();
   } else if (kind === 'photo') {
     if (PHOTOS.length) { bcPhoto = (bcPhoto + 1) % PHOTOS.length; photo = bcPhoto; }
-    rot.innerHTML = `<div class="head"><h2>From a viewer’s sky</h2><span class="cap">Sent in and checked by hand</span></div><div class="photo"><canvas id="ph2" width="480" height="300" style="aspect-ratio:16/10"></canvas><p class="who" id="ph2Who"></p></div><div class="prog" id="prog"></div>`;
+    rot.innerHTML = `<div class="head"><h2>From a viewer’s sky</h2><span class="cap">${photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : "Sent in and checked by hand"}</span></div><div class="photo"><canvas id="ph2" width="480" height="300" style="aspect-ratio:16/10"></canvas><p class="who" id="ph2Who"></p></div><div class="prog" id="prog"></div>`;
     paintPhoto(PHOTOS[photo], 'ph2', 'ph2Who'); drawMarks();
   } else if (kind === 'space') {
     const iss = issAt(Date.now()), mph = issMph();
@@ -802,9 +819,9 @@ async function start() {
     dayImg = r[0]; nightImg = r[1];
   } catch (e) { return; }
   await live;
-  paintPhoto(PHOTOS[0]); renderLayers();
+  renderUnlock(); paintPhoto(PHOTOS[0]); renderLayers();
   applyHash();
-  const refresh = () => { renderLayers(); drawMap(); if (isBc()) ticker(); };
+  const refresh = () => { renderUnlock(); renderLayers(); drawMap(); if (isBc()) ticker(); };
   setInterval(() => loadAurora().then(refresh), 15 * 60000);
   setInterval(() => loadSlow().then(refresh), 30 * 60000);
   setInterval(() => loadOrbit().then(refresh), 4 * 3600e3);
