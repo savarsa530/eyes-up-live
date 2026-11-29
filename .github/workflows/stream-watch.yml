@@ -1,0 +1,77 @@
+name: Stream watch
+
+# Every 15 minutes, ask the Eyes Up Worker whether the YouTube stream is live.
+# Not live → open one issue that @-mentions the channel owner (GitHub notifies by
+# email / the GitHub app, per your notification settings). Live again → comment and close it.
+# Delays to expect: GitHub runs scheduled jobs late at busy times (often 5–20 min), and the
+# Worker caches "is it live" for up to 10 min (30 min while it's offline), so an alert can
+# take up to ~45 min, and the all-clear can lag a bit more.
+#
+# Pause it: Actions tab → Stream watch → ··· → Disable workflow.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+
+permissions:
+  issues: write
+
+concurrency:
+  group: stream-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WORKER: https://eyes-up-youtube.stephanieasavard.workers.dev
+      NOTIFY: savarsa530
+      LABEL: stream-down
+    steps:
+      - name: Check the stream
+        run: |
+          set -euo pipefail
+          now=$(date -u '+%H:%M UTC, %a %d %b')
+          if ! j=$(curl -fsS --max-time 20 "$WORKER/audience"); then
+            echo "::warning::Worker unreachable; not treating this as the stream being down."
+            exit 0
+          fi
+          if [ -n "$(jq -r '.error // empty' <<<"$j")" ]; then
+            echo "::warning::Worker answered with an error: $(jq -r .error <<<"$j")"
+            exit 0
+          fi
+          live=$(jq -r '.live' <<<"$j")
+          echo "Worker says live=$live ($j)"
+
+          gh label create "$LABEL" --color d62f3c --description "Opened by Stream watch when the YouTube stream is offline" --force >/dev/null
+          open=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          # The latest closed outage that hasn't had its "Back live" note yet (i.e. closed by hand mid-outage).
+          unended=$(gh issue list --label "$LABEL" --state closed --limit 1 --json number,comments \
+            --jq '.[0] // empty | select([.comments[].body | startswith("Back live")] | any | not) | .number')
+
+          if [ "$live" = "true" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Back live as of $now. Closing."
+              gh issue close "$open"
+            elif [ -n "$unended" ]; then
+              gh issue comment "$unended" --body "Back live as of $now."
+            fi
+          elif [ -n "$unended" ]; then
+            echo "Closed by hand in #$unended and not live since; staying quiet."
+          elif [ -z "$open" ]; then
+            gh issue create --label "$LABEL" \
+              --title "Stream is offline (noticed $now)" \
+              --body "@$NOTIFY the Eyes Up stream isn't live on YouTube.
+
+          Things to check at home: is OBS still streaming, is the internet up, did the computer sleep or restart?
+
+          This issue closes itself when the stream is back. If you stopped the stream on purpose, close it yourself; it won't reopen until the stream has been live again and then drops.
+
+          _Opened by the Stream watch workflow (.github/workflows/stream-watch.yml)._"
+          else
+            echo "Already reported in #$open; staying quiet."
+          fi
