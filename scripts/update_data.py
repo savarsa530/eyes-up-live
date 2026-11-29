@@ -109,8 +109,8 @@ def meteors():
         except ValueError:
             continue
         m = rows[-1]
-        # drop solver failures: impossible brightness or speed, or a position at 0,0
-        if not (-15 < m["mag"] < 9 and 9 < m["v"] < 75 and abs(m["la"]) <= 90 and abs(m["la2"]) <= 90
+        # drop solver failures: impossible brightness, faster than the ~72.8 km/s physical limit, or a position at 0,0
+        if not (-15 < m["mag"] < 9 and 9 < m["v"] < 73 and abs(m["la"]) <= 90 and abs(m["la2"]) <= 90
                 and not (abs(m["la"]) < .5 and abs(m["lo"]) < .5)):
             rows.pop()
             continue
