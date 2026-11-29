@@ -95,6 +95,9 @@ body.bc>.top,body.bc>.banner,body.bc>.stage,body.bc>.extras,body.bc>footer{displ
 #bcMap .credits{font-size:12px}
 .bc-rot .nums{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,300px));gap:18px 40px;transition:opacity .45s}
 .bc-rot .nums.fade{opacity:0}
+.bc-rot .cheer{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.bc-rot .cheer .big{font:500 38px/1.15 var(--title);color:var(--home)}
+.bc-rot .cheer p{font-size:19px;color:var(--muted);margin:0}
 .bc-rot .nums .stat b{font-size:40px}
 .bc-rot .nums .stat span{font-size:12px}
 .bc-rot .nums .stat i{display:block;font:500 11px var(--mono);font-style:normal;color:var(--faint);margin-top:6px;letter-spacing:.06em}
@@ -891,7 +894,7 @@ async function audience() {
     AUD.vid = j.live && j.videoId ? j.videoId : null;
     AUD.now = j.now == null ? null : +j.now;
     if (j.sub != null) AUD.sub = +j.sub;
-    renderWatch();
+    renderWatch(); checkMilestone();
     // Only the OBS copy keeps the record: a visitor's browser only knows what it happened to see.
     if (location.hash === '#stream' && AUD.now != null && AUD.now > AUD.rec) { AUD.rec = AUD.now; try { localStorage.setItem('eyesup-record', AUD.rec); } catch (e) {} }
     $('aNow').textContent = AUD.now == null ? '–' : kfmt(AUD.now);
@@ -907,6 +910,22 @@ function renderWatch() {
   w.hidden = false; w.classList.toggle('on', !!AUD.vid);
   w.href = AUD.vid ? `https://www.youtube.com/watch?v=${encodeURIComponent(AUD.vid)}` : `https://www.youtube.com/channel/${YT.channelId}`;
   w.innerHTML = AUD.vid ? `<i></i>Watch the stream live${AUD.now != null ? ` · ${kfmt(AUD.now)} watching` : ''}` : 'Stream offline · visit the channel';
+}
+// Milestones: when the subscriber count crosses one, a thank-you panel joins the rotation for CHEER_HOURS.
+// The first time a browser sees the count it just remembers where things stand, so a reload never celebrates twice.
+// (YouTube rounds counts over 1,000 to three figures, which is why the big milestones are round numbers.)
+const MILESTONES = [10, 25, 50, 75, 100, 150, 200, 250, 500, 750, 1000, 2500, 5000, 10000];
+const CHEER_HOURS = 6;
+let CHEER = null, cheerPreview = false;
+try { CHEER = JSON.parse(localStorage.getItem('eyesup-cheer') || 'null'); } catch (e) {}
+const cheerActive = () => !!(CHEER && CHEER.n && Date.now() - CHEER.t < CHEER_HOURS * 3600e3);
+function checkMilestone() {
+  if (AUD.sub == null) return;
+  const hit = MILESTONES.filter(m => AUD.sub >= m).pop() || 0;
+  if (!CHEER) CHEER = {n: hit, t: 0};                  // first sighting: remember, don't celebrate
+  else if (hit > CHEER.n) { CHEER = {n: hit, t: Date.now()}; step = PANELS.length - 1; if (isBc()) ticker(); }   // the cheer panel comes next
+  else return;
+  try { localStorage.setItem('eyesup-cheer', JSON.stringify(CHEER)); } catch (e) {}
 }
 const vs = (n, a) => n > a * 1.15 ? 'above' : n < a * .85 ? 'below' : 'about';
 function ticker() {
@@ -926,6 +945,7 @@ function ticker() {
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
     `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine`,
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
+    ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
     photosLocked() ? `<b>Your sky, on this map</b> viewer photos unlock at ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` · ${AUD.sub} so far` : ''}` : `<b>Send your sky</b> email a photo with your country or continent in the subject`
   ].map(t => `<span>${t}</span>`).join('');
   $('tick').innerHTML = items + items;                  // doubled so the loop is seamless
@@ -950,7 +970,8 @@ function numberSets() {
 }
 function nextPanel() { clearTimeout(rotTimer); rotTimer = setTimeout(nextPanel, showPanel()); }
 function showPanel() {
-  step = (step + 1) % PANELS.length; const kind = PANELS[step], rot = $('rot');
+  const list = cheerActive() || cheerPreview ? [...PANELS, 'cheer'] : PANELS;
+  step = (step + 1) % list.length; const kind = list[step], rot = $('rot');
   clearInterval(numTimer); numTimer = null;
   $('take').hidden = kind !== 'take';
   if (kind === 'look') {
@@ -967,6 +988,13 @@ function showPanel() {
       n.classList.add('fade'); setTimeout(() => { n.style.setProperty('--n', s.xs.length); n.innerHTML = s.xs.map(tile).join(''); $('numsCap').textContent = s.g; n.classList.remove('fade'); }, 450); };
     rot.innerHTML = `<div class="head"><h2>By the numbers</h2><span class="cap" id="numsCap"></span></div><div class="nums" id="nums"></div><div class="prog" id="prog"></div>`;
     show(); numTimer = setInterval(show, SET_MS);
+  } else if (kind === 'cheer') {
+    const n = cheerPreview && !cheerActive() ? (MILESTONES.filter(m => (AUD.sub || 0) >= m).pop() || MILESTONES[0]) : CHEER.n;
+    const next = MILESTONES.find(m => m > n);
+    const extra = n === PHOTO_UNLOCK ? 'Viewer photos are open: email one sky photo with your country or continent in the subject, and it goes on the map.'
+      : next ? `Next stop: ${next.toLocaleString('en-US')}${next === PHOTO_UNLOCK ? ', when viewer photos open' : ''}.` : '';
+    rot.innerHTML = `<div class="head"><h2>${n.toLocaleString('en-US')} subscribers</h2><span class="cap">Milestone${cheerPreview ? ' · preview' : ''}</span></div><div class="cheer"><div class="big">🎉 Thank you. ${n.toLocaleString('en-US')} of you are keeping your eyes up with us.</div><p>${extra}</p></div><div class="prog" id="prog"></div>`;
+    cheerPreview = false;
   }
   const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : ROT_MS;
   const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); }
@@ -985,7 +1013,11 @@ function applyHash() {
   audience();
   requestAnimationFrame(drawMap);
 }
-document.addEventListener('keydown', e => { if (isBc() && e.key === 'ArrowRight') nextPanel(); });
+document.addEventListener('keydown', e => {
+  if (!isBc()) return;
+  if (e.key === 'ArrowRight') nextPanel();
+  if (e.key === 'm' || e.key === 'M') { cheerPreview = true; step = PANELS.length - 1; nextPanel(); }   // preview the milestone panel (stores nothing)
+});
 setInterval(() => { if (isBc()) clocks(); }, 10000);
 // OBS (#stream) asks every 90 s. Everyone else every 5 min, and not at all while their tab is in the background.
 setInterval(() => { if (location.hash === '#stream' || (!document.hidden && Date.now() - (AUD.at || 0) > 5 * 60e3)) audience(); }, 90000);
