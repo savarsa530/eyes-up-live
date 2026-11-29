@@ -101,6 +101,16 @@ body.bc>.top,body.bc>.banner,body.bc>.stage,body.bc>.extras,body.bc>footer{displ
 .bc-rot .nums .stat b{font-size:40px}
 .bc-rot .nums .stat span{font-size:12px}
 .bc-rot .nums .stat i{display:block;font:500 11px var(--mono);font-style:normal;color:var(--faint);margin-top:6px;letter-spacing:.06em}
+.bc-rot .means{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;transition:opacity .45s}
+.bc-rot .means.fade{opacity:0}
+.mean{display:flex;flex-direction:column;gap:6px}
+.mean h3{font-size:24px;color:var(--ink)}
+.mean h3 small{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.mean p{font-size:17px;line-height:1.42;color:var(--muted)}
+.mean .now{font:500 15px/1.4 var(--mono);color:var(--mint)}
+.mean .now em{font-style:normal;color:var(--faint)}
+#means{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 24px}
+#means .mean h3{font-size:18px}#means .mean p{font-size:15px}#means .mean .now{font-size:13px}
 .mock{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--home);border:1px solid rgba(233,189,102,.45);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .bc-tick{height:40px;flex:none;overflow:hidden;position:relative;background:#081426;border-bottom:1px solid var(--line);display:flex;align-items:center}
 .bc-tick .lab{flex:none;height:100%;display:flex;align-items:center;padding:0 16px;font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#06101f;background:var(--mint);z-index:1}
@@ -241,7 +251,7 @@ body.bc.preview .ctl{display:flex}
       <span><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
       <span><i style="background:var(--photo)"></i>Viewer photo</span><span><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
-    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine</div>
+    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
 
   <section class="band">
@@ -297,6 +307,10 @@ body.bc.preview .ctl{display:flex}
     </ol>
     <p class="note">Sending a photo means you’re happy for it to be shown on the stream with your name or handle.</p>
   </div>
+  <div class="card wide">
+    <h2>What the numbers mean</h2>
+    <div id="means"></div>
+  </div>
   <div class="card">
     <h2>Layers</h2>
     <div id="layers"></div>
@@ -304,7 +318,7 @@ body.bc.preview .ctl{display:flex}
 </section>
 
 <footer>
-  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Cloud cover: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks.</p>
+  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Cloud cover: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
 </footer>
 
 <script src="astronomy.browser.min.js"></script>
@@ -499,8 +513,11 @@ function renderLook() {
 $('regionBtns').innerHTML = REGIONS.map((r, i) => `<button type="button" data-i="${i}">${esc(r.name)}</button>`).join('');
 $('regionBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { region = +b.dataset.i; renderLook(); drawMap(); } });
 
-// Meteor showers: usual peak dates (they shift by a day or so each year).
-const SHOWERS = [['Quadrantids', 0, 3], ['Lyrids', 3, 22], ['Eta Aquariids', 4, 6], ['Perseids', 7, 12], ['Draconids', 9, 8], ['Orionids', 9, 21], ['Leonids', 10, 17], ['Geminids', 11, 14], ['Ursids', 11, 22]];
+// Meteor showers: usual peak dates (they shift by a day or so each year) and usual peak ZHR,
+// as the International Meteor Organization lists them (null = varies too much year to year).
+// ZHR values entered from memory of the IMO shower calendar; check against imo.net before relying on them.
+const SHOWERS = [['Quadrantids', 0, 3, 80], ['Lyrids', 3, 22, 18], ['Eta Aquariids', 4, 6, 50], ['Perseids', 7, 12, 100], ['Draconids', 9, 8, null], ['Orionids', 9, 21, 20], ['Leonids', 10, 17, 15], ['Geminids', 11, 14, 150], ['Ursids', 11, 22, 10]];
+const usualZhr = n => (SHOWERS.find(x => x[0] === n) || [])[3] ?? null;
 const fmtDate = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
 let G = {};
 function renderGlobal() {
@@ -954,7 +971,7 @@ function ticker() {
                `<b>Why they cluster</b> meteors fall everywhere; the map shows them where Global Meteor Network cameras are watching`] : []),
     ...(top ? [`<b>Busiest shower</b> ${esc(showerName(top.code))}: ${top.n} meteors in that day (GMN)`] : []),
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
-    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine`,
+    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
     ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
     ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
@@ -963,7 +980,32 @@ function ticker() {
   $('tick').innerHTML = items + items;                  // doubled so the loop is seamless
 }
 const tierHTML = s => s.picks.map((p, i) => `<div class="tier bt">${chartSVG(p.name, 170, 170)}<div class="tx"><div class="rank">${rankSvg(i + 1)}<span>${TIERS[i].title}</span></div><h3>${esc(p.name)}</h3><div class="where">${p.low ? 'Below the horizon at 9 pm' : `${height(p.alt)} in the ${dir(p.az)}`}</div><p>${esc(p.find)}</p></div></div>`).join('');
-const PANELS = ['look', 'photo', 'space', 'look', 'photo', 'take'];
+// "What does this mean": plain-language definitions, each with today's number and where it comes from.
+// Fixed text plus data the page already has; nothing is generated. Each "now" line says live, forecast or yesterday.
+function meanings() {
+  const out = [], add = (k, sub, d, now) => out.push({k, sub, d, now});
+  add('Kp index', 'aurora', 'A 0 to 9 score for how hard the solar wind is shaking Earth’s magnetic field, measured every 3 hours. The higher it goes, the farther from the poles aurora can reach. 5 or more counts as a geomagnetic storm.',
+    KP ? `Now: Kp ${KP.kp.toFixed(1)}, ${esc(kpWords(KP.kp).split(',')[0])} <em>· latest 3-hour reading, NOAA SWPC</em>` : '');
+  const an = auroraMax(true);
+  add('Aurora chance', 'aurora', 'NOAA’s OVATION model estimates the chance of seeing aurora overhead at each spot, if the sky there is dark and clear. It is a forecast for the next half hour or so, not a sighting.',
+    an != null ? `Now: up to ${an}% in the northern sky <em>· forecast, NOAA SWPC</em>` : '');
+  const nx = usualZhr(G.showerName);
+  add('ZHR', 'zenithal hourly rate', 'How many meteors one person would see in an hour under a perfectly dark sky with the shower’s source straight overhead. Real skies have city light, haze and the Moon, so most people count fewer.',
+    (MET?.zhr24 != null ? `Next 24 h: about ${MET.zhr24} an hour at best <em>· forecast, GMN</em>` : '') +
+    (nx ? `${MET?.zhr24 != null ? '<br>' : ''}${esc(G.showerName)} at peak: usually about ${nx} <em>· usual rate, IMO</em>` : ''));
+  add('Magnitude', 'brightness', 'Astronomers’ brightness scale runs backwards: smaller is brighter, and very bright things go negative. Vega is about 0, Venus about −4. A meteor brighter than −4 is called a fireball.',
+    MET?.brightest ? `Yesterday’s brightest meteor: mag ${fmtMag(MET.brightest.mag)}${MET.brightest.mag <= -4 ? ', a fireball' : ''} <em>· yesterday, GMN</em>` : '');
+  add('Shower or sporadic', 'meteors', 'Shower meteors are crumbs from one comet or asteroid, all streaming from the same patch of sky (the radiant), and the shower is named after the constellation there. Sporadic meteors are loose dust arriving from any direction, every night.',
+    MET ? `Yesterday: ${Math.round(MET.shower_count / MET.count * 100)}% of ${MET.count.toLocaleString('en-US')} meteors belonged to a known shower <em>· yesterday, GMN</em>` : '');
+  add('Moon phase', 'moonlight', 'How much of the Moon’s face is lit. A bright Moon washes out faint stars and meteors, so the darkest nights for looking up are the days around the new moon.',
+    G.moon ? `Now: ${G.moon} lit, ${esc((G.moonL || '').toLowerCase())}; new moon ${esc(G.newMoon)} <em>· computed</em>` : '');
+  return out;
+}
+const meanHTML = m => `<div class="mean"><h3>${esc(m.k)}<small>${esc(m.sub)}</small></h3><p>${esc(m.d)}</p>${m.now ? `<div class="now">${m.now}</div>` : ''}</div>`;
+function renderMeans() { const el = $('means'); if (el) el.innerHTML = meanings().map(meanHTML).join(''); }
+const MEAN_MS = 24000, MEANS_PER_VISIT = 2;
+let meanI = 0;
+const PANELS = ['look', 'photo', 'space', 'look', 'mean', 'photo', 'take'];
 let numTimer = null;
 let step = -1, bcRegion = -1, bcPhoto = -1, rotTimer = null;
 const ROT_MS = 18000;
@@ -1007,9 +1049,12 @@ function showPanel() {
   } else if (kind === 'space') {
     const tile = x => `<div class="stat"><b>${esc(x.v)}</b><span>${esc(x.l)}</span><i>${esc(x.src)}</i></div>`;
     const show = () => { const n = $('nums'), sets = numberSets(); if (!n || !sets.length) return; const s = sets[numI++ % sets.length];
-      n.classList.add('fade'); setTimeout(() => { n.style.setProperty('--n', s.xs.length); n.innerHTML = s.xs.map(tile).join(''); $('numsCap').textContent = s.g; n.classList.remove('fade'); }, 450); };
+      n.classList.add('fade'); setTimeout(() => { if (!n.isConnected) return; n.style.setProperty('--n', s.xs.length); n.innerHTML = s.xs.map(tile).join(''); $('numsCap').textContent = s.g; n.classList.remove('fade'); }, 450); };
     rot.innerHTML = `<div class="head"><h2>By the numbers</h2><span class="cap" id="numsCap"></span></div><div class="nums" id="nums"></div><div class="prog" id="prog"></div>`;
     show(); numTimer = setInterval(show, SET_MS);
+  } else if (kind === 'mean') {
+    const ms = meanings(), pick = Array.from({length: MEANS_PER_VISIT}, (_, i) => ms[(meanI + i) % ms.length]); meanI = (meanI + MEANS_PER_VISIT) % ms.length;
+    rot.innerHTML = `<div class="head"><h2>What does this mean?</h2><span class="cap">Plain words for the numbers on screen</span></div><div class="means">${pick.map(meanHTML).join('')}</div><div class="prog" id="prog"></div>`;
   } else if (kind === 'cheer') {
     const n = cheerPreview && !cheerActive() ? (MILESTONES.filter(m => (AUD.sub || 0) >= m).pop() || MILESTONES[0]) : CHEER.n;
     const next = MILESTONES.find(m => m > n);
@@ -1019,7 +1064,7 @@ function showPanel() {
     cheerPreview = false;
   }
   drawMarks();                                         // circle and panel text change together
-  const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : ROT_MS;
+  const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : kind === 'mean' ? MEAN_MS : ROT_MS;
   const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); }
   return ms;
 }
@@ -1058,10 +1103,10 @@ async function start() {
     dayImg = r[0]; nightImg = r[1];
   } catch (e) { return; }
   await live;
-  renderUnlock(); paintPhoto(PHOTOS[0]); renderLayers();
+  renderUnlock(); paintPhoto(PHOTOS[0]); renderLayers(); renderMeans();
   topStats(); setInterval(() => { if (isBc()) topStats(); }, 8000);
   applyHash();
-  const refresh = () => { renderUnlock(); renderLayers(); drawMap(); if (isBc()) ticker(); };
+  const refresh = () => { renderUnlock(); renderLayers(); renderMeans(); drawMap(); if (isBc()) ticker(); };
   setInterval(() => loadAurora().then(refresh), 15 * 60000);
   setInterval(() => loadSlow().then(refresh), 30 * 60000);
   setInterval(() => loadOrbit().then(refresh), 4 * 3600e3);

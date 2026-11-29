@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026._
+_Last updated Nov 29, 2026 (Phase 2 session)._
 
 ## Stephanie needs to execute
 
@@ -16,6 +16,15 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 5. **Check after the next fresh start.** Open the live video's description and confirm the credit survived. That answers which place keeps it.
 6. Changing artist or source later: update `MUSIC_CREDIT` in `index.html` and the README credits.
 
+### Chat on screen (after the Phase 2 PR is merged, about 20 min)
+1. **Moderation first.** YouTube Studio → Settings → Community → Automated filters: add blocked words, and set *Hold potentially inappropriate messages for review*. Unattended 24/7, anything that gets through is on air.
+2. **Add the chat.** OBS → Sources → + → **Browser** → URL `https://savarsa530.github.io/eyes-up-live/chat.html` (check the exact Pages address). Start around 420 × 640.
+3. **Decide where it sits.** The 1920×1080 frame has no empty space, so the chat will cover part of the map. The Pacific edge on the right is the least busy area. Moving the layout to make room is a separate change; say so if you want it.
+4. **Check it during a live broadcast**, then again after the next fresh start (new video ID). Not tested from here: YouTube isn't reachable from the build machine and there was no live stream to test against. If the box stays blank, use YouTube's pop-out chat URL directly in OBS (`https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID`) and tell Claude what happened.
+
+### Check the usual shower rates
+- The `SHOWERS` table in `index.html` holds each shower's usual peak ZHR (Quadrantids 80, Lyrids 18, Eta Aquariids 50, Perseids 100, Draconids varies, Orionids 20, Leonids 15, Geminids 150, Ursids 10). These were entered from memory of the IMO calendar because imo.net was blocked from the build machine. Compare them with the current IMO Meteor Shower Calendar (imo.net) and fix any that differ.
+
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
@@ -28,13 +37,15 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 - Look up tonight on one clock: the map highlights only what the bottom panel is about.
 - Map legend and credits moved into the **Map key** strip under the Tonight ticker (broadcast view only).
 
-Phase 1 is done.
+- **What does this mean?** (Phase 2, if merged): a panel in the rotation explains two terms per visit (Kp, aurora chance, ZHR, magnitude, shower vs sporadic, Moon phase), each with today's number and whether it's live, forecast, yesterday or a usual rate. `#page` lists all of them under "What the numbers mean". Constants: `MEAN_MS`, `MEANS_PER_VISIT`.
+- `chat.html` (Phase 2, if merged): YouTube chat for OBS that follows the live video ID through the Worker.
 
-## Next: Phase 2 (from the enhancement-priorities doc)
-1. **"What does this mean" box**: rotating plain-language definitions (Kp, ZHR, meteor rates), using numbers already loaded plus a small fixed table of usual shower rates (IMO). No Claude calls. Start simple; a per-date historical average would be a data project.
-2. **YouTube chat on screen**: YouTube's pop-out chat page as an OBS browser source costs no API quota. Before it goes up, turn on blocked words and hold-for-review in YouTube Studio. The Worker has an optional `/chat` route (off) for filtering or commands later; reading chat every 60 s would use about 7,200 of the 10,000 daily units, every 120 s about 3,600.
+Phase 1 is done. Phase 2 is in a pull request; chat goes on air only after the moderation step above.
 
-Later: Phase 3 is the NASA GIBS satellite layer alternating with the cloud veil (check the Europe/Africa gap). Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
+## Next
+- Phase 2 leftovers: where the chat sits in the frame; the Worker's optional `/chat` route (off) only if chat needs filtering or commands (reading every 60 s ≈ 7,200 of 10,000 daily units, every 120 s ≈ 3,600). A per-date historical meteor average would be a data project.
+
+Phase 3 is the NASA GIBS satellite layer alternating with the cloud veil (check the Europe/Africa gap). Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
 
 ## Smaller ideas not yet built
 - Durable viewer record: keep the peak in Cloudflare KV so it survives cache clears and shows on `#page` ("Peak today" / "All-time").
@@ -43,4 +54,4 @@ Later: Phase 3 is the NASA GIBS satellite layer alternating with the cloud veil 
 - Worker: `https://eyes-up-youtube.stephanieasavard.workers.dev`. `/` is a health check (`"key": true`), `/audience` returns `{now, sub, live, videoId}`. It allows `https://savarsa530.github.io` and localhost origins.
 - Worker caching: viewers 1 min, subscribers 15 min, live-video lookup 10 min (30 min while offline). The audience route uses about 1,800 of the 10,000 daily quota units.
 - YouTube rounds subscriber counts over 1,000 to three significant figures (from memory).
-- Constants to tweak in `index.html`: `PHOTO_UNLOCK`, `MILESTONES`, `CHEER_HOURS`, `SET_MS`, `SETS_PER_VISIT`, `ROT_MS`, `MUSIC_CREDIT`.
+- Constants to tweak in `index.html`: `PHOTO_UNLOCK`, `MILESTONES`, `CHEER_HOURS`, `SET_MS`, `SETS_PER_VISIT`, `ROT_MS`, `MEAN_MS`, `MEANS_PER_VISIT`, `SHOWERS`, `MUSIC_CREDIT`.
