@@ -112,6 +112,15 @@ body.bc>.top,body.bc>.banner,body.bc>.stage,body.bc>.extras,body.bc>footer{displ
 #bcMap{flex:1;min-height:0;position:relative}
 #bcMap .mapwrap{aspect-ratio:auto;height:100%}
 #bcMap .legend{bottom:10px;font-size:12px}
+#bcMap .legend,#bcMap .credits{display:none}
+.bc-key{height:32px;background:#050e1c}
+.bc-key .lab{background:#14243b;color:var(--ink);font-size:12px}
+.bc-key .track{font:500 14px var(--mono);color:var(--ink);animation-duration:80s}
+.bc-key .track span{padding:0 24px}
+.bc-key .track i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+.bc-key .track i.grad{width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff);vertical-align:1px}
+.bc-key .track em{font-style:normal;color:var(--faint)}
+.bc-key .track .src{color:var(--muted)}
 .bc-bot{height:290px;flex:none;position:relative;display:grid;grid-template-columns:400px minmax(0,1fr);background:#040b17;border-top:1px solid var(--line)}
 .bc-fixed{padding:18px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .bc-fixed h2{font-size:24px}
@@ -179,6 +188,7 @@ body.bc.preview .ctl{display:flex}
     </div>
   </div>
   <div class="bc-tick"><div class="lab">Tonight</div><div class="rail"><div class="track" id="tick"></div></div></div>
+  <div class="bc-tick bc-key"><div class="lab">Map key</div><div class="rail"><div class="track" id="keyTrack"></div></div></div>
   <div id="bcMap"></div>
   <div class="bc-bot">
     <div class="bc-fixed">
@@ -227,7 +237,7 @@ body.bc.preview .ctl{display:flex}
     <svg id="marks" aria-hidden="true"></svg>
     <div class="replay" id="replay" hidden></div>
     <div class="legend">
-      <span><i style="background:var(--aurora)"></i>Aurora <em id="agAur">· forecast</em></span><span><i style="background:#cfd6e2"></i>Cloud <em id="agCld">· model</em></span>
+      <span><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
       <span><i style="background:var(--photo)"></i>Viewer photo</span><span><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
@@ -467,7 +477,9 @@ function chartSVG(name, W = 160, H = 130) {
 // ---- Rank marks: one, two or three small stars.
 const rankSvg = n => `<svg width="${n * 14}" height="12" viewBox="0 0 ${n * 14} 12" aria-hidden="true">${Array.from({length: n}, (_, i) => `<path transform="translate(${i * 14 + 6},6)" d="M0,-5.5 1.6,-1.7 5.5,-1.7 2.4,.8 3.5,4.8 0,2.4 -3.5,4.8 -2.4,.8 -5.5,-1.7 -1.6,-1.7Z" fill="#86efc9"/>`).join('')}</svg>`;
 
-let region = 0;
+let region = 0, bcKind = null;   // bcKind: the broadcast panel on screen now
+const inBc = () => document.body.classList.contains('bc');
+const shows = k => !inBc() || bcKind === k;    // in the broadcast view the map highlights only what the panel is talking about
 function renderLook() {
   const r = REGIONS[region], s = picks(r);
   $('lookTitle').textContent = `Look up tonight · ${r.name}`;
@@ -740,9 +752,8 @@ function replayFrame(now) {
 requestAnimationFrame(replayFrame);
 // legend ages
 function legendAges() {
-  const a = $('agAur'), c = $('agCld');
-  if (a) a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast';
-  if (c) c.textContent = CLOUD ? `· model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : '· model';
+  document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
+  document.querySelectorAll('.agCld').forEach(c => { c.textContent = CLOUD ? `· model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : '· model'; });
 }
 setInterval(legendAges, 60000);
 function drawMap() {
@@ -808,20 +819,20 @@ function drawMarks() {
     out.push(`<line x1="${x - s}" y1="${y - s * .7}" x2="${x}" y2="${y}" stroke="#ff9f5a" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="${big ? 4 : 3}" fill="#ffd9a8"/>`);
     labels.push({x, y, top: mag <= -4 ? 'Fireball' : 'Bright meteor', sub: `mag ${fmtMag(mag)}${code ? ' · ' + showerName(code) : ''} · ${metWhen(i)} · GMN`, color: '#ff9f5a', pri: 0}); }
   // photos
-  PHOTOS.forEach((p, i) => { const [x, y] = P(p.lat, p.lon, W, H), s = big ? 9 : 6, on = i === photo;
+  PHOTOS.forEach((p, i) => { const [x, y] = P(p.lat, p.lon, W, H), s = big ? 9 : 6, on = i === photo && shows('photo');
     out.push(`<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="2" fill="#c9a8ff" stroke="#06101f" stroke-width="1.5"/>`);
     if (on) { out.push(`<rect class="pulse" x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}" rx="4" fill="none" stroke="#c9a8ff" stroke-width="1.5"/>`);
       labels.push({x, y, top: p.place, sub: 'viewer photo', color: '#c9a8ff', pri: 2}); } });
   // look-up region and home
-  const r = REGIONS[region], [rx, ry] = P(r.lat, r.lon, W, H);
+  if (shows('look')) { const r = REGIONS[region], [rx, ry] = P(r.lat, r.lon, W, H);
   out.push(`<circle cx="${rx}" cy="${ry}" r="${big ? 18 : 12}" fill="none" stroke="#86efc9" stroke-width="2"/>`);
-  labels.push({x: rx, y: ry, top: r.name, sub: 'look up tonight', color: '#86efc9', pri: 4, gap: big ? 22 : 15});
+  labels.push({x: rx, y: ry, top: r.name, sub: 'look up tonight', color: '#86efc9', pri: 4, gap: big ? 22 : 15}); }
   labels.sort((a, b) => b.pri - a.pri);
   for (const l of labels) {
     if (W < 420 && l.pri < 3) continue;
     const g = l.gap || 12, lw = Math.max(l.top.length * fs * .6, l.sub.length * small * .56) + 8, left = l.x + g + lw > W;
     const tx = left ? l.x - g : l.x + g, box = [left ? l.x - g - lw : l.x + g, l.y - fs, left ? l.x - g : l.x + g + lw, l.y + small + 6];
-    if (box[3] > H - 44 || box[1] < 2 || placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    if (box[3] > H - (inBc() ? 8 : 44) || box[1] < 2 || placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
     placed.push(box);
     out.push(`<text x="${tx}" y="${l.y}" text-anchor="${left ? 'end' : 'start'}" fill="${l.color}" font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="500" font-size="${fs}" paint-order="stroke" stroke="#06101f" stroke-width="${fs / 4}" stroke-linejoin="round">${esc(l.top)}</text>`,
       `<text x="${tx}" y="${l.y + small + 3}" text-anchor="${left ? 'end' : 'start'}" fill="#eef3fa" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="${small}" paint-order="stroke" stroke="#06101f" stroke-width="${small / 3}" stroke-linejoin="round">${esc(l.sub)}</text>`);
@@ -944,6 +955,7 @@ function ticker() {
     ...(top ? [`<b>Busiest shower</b> ${esc(showerName(top.code))}: ${top.n} meteors in that day (GMN)`] : []),
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
     `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine`,
+    ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
     ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
     photosLocked() ? `<b>Your sky, on this map</b> viewer photos unlock at ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` · ${AUD.sub} so far` : ''}` : `<b>Send your sky</b> email a photo with your country or continent in the subject`
@@ -955,6 +967,16 @@ const PANELS = ['look', 'photo', 'space', 'look', 'photo', 'take'];
 let numTimer = null;
 let step = -1, bcRegion = -1, bcPhoto = -1, rotTimer = null;
 const ROT_MS = 18000;
+// Music played under the stream (set up in OBS). Shown in the map key strip and the ticker; '' hides it.
+const MUSIC_CREDIT = 'Music: Scott Buckley, scottbuckley.com.au (CC BY 4.0)';
+// Map key strip (broadcast view): the map's legend and data credits, moved off the map so they never cover it.
+function renderKey() {
+  const items = [...document.querySelectorAll('#mapFig .legend > span')].map(e => e.outerHTML);
+  items.push(`<span class="src">${document.querySelector('#mapFig .credits').innerHTML}</span>`);
+  if (MUSIC_CREDIT) items.push(`<span class="src">${esc(MUSIC_CREDIT)}</span>`);
+  $('keyTrack').innerHTML = items.join('') + items.join('');   // doubled so the loop is seamless
+  legendAges();
+}
 // By the numbers: one topic per set (meteors, aurora, space station, tonight's sky), 15 s each, two sets per visit.
 // The next visit carries on where this one stopped, so every set gets its turn.
 const SET_MS = 15000, SETS_PER_VISIT = 2;
@@ -971,7 +993,7 @@ function numberSets() {
 function nextPanel() { clearTimeout(rotTimer); rotTimer = setTimeout(nextPanel, showPanel()); }
 function showPanel() {
   const list = cheerActive() || cheerPreview ? [...PANELS, 'cheer'] : PANELS;
-  step = (step + 1) % list.length; const kind = list[step], rot = $('rot');
+  step = (step + 1) % list.length; const kind = list[step], rot = $('rot'); bcKind = kind;
   clearInterval(numTimer); numTimer = null;
   $('take').hidden = kind !== 'take';
   if (kind === 'look') {
@@ -996,6 +1018,7 @@ function showPanel() {
     rot.innerHTML = `<div class="head"><h2>${n.toLocaleString('en-US')} subscribers</h2><span class="cap">Milestone${cheerPreview ? ' · preview' : ''}</span></div><div class="cheer"><div class="big">🎉 Thank you. ${n.toLocaleString('en-US')} of you are keeping your eyes up with us.</div><p>${extra}</p></div><div class="prog" id="prog"></div>`;
     cheerPreview = false;
   }
+  drawMarks();                                         // circle and panel text change together
   const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : ROT_MS;
   const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); }
   return ms;
@@ -1008,8 +1031,8 @@ function applyHash() {
   const bc = location.hash !== '#page';
   document.body.classList.toggle('bc', bc); document.body.classList.toggle('preview', bc && location.hash !== '#stream');
   const fig = $('mapFig');
-  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); if (!rotTimer) nextPanel(); }
-  else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; }
+  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); renderKey(); if (!rotTimer) nextPanel(); }
+  else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; bcKind = null; }
   audience();
   requestAnimationFrame(drawMap);
 }
