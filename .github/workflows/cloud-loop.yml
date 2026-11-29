@@ -42,6 +42,12 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Nothing new since the last run (same frames, same mosaic, same orbits): leave the branch alone,
+          # so the page doesn't see a change. The loop's own "N min old" tag keeps counting either way.
+          if [ -f ../sat-prev/cloud-loop.json ] && diff -rq --exclude=README.md ../sat-prev . >/dev/null; then
+            echo "Nothing new since the last run; sat branch left as it is."
+            exit 0
+          fi
           git init -q -b sat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -62,6 +62,10 @@ CELESTRAK = "https://celestrak.org/NORAD/elements/gp.php"
 SAT_GROUPS = [("visual", "GROUP=visual"), ("css", "CATNR=48274"), ("hst", "CATNR=20580"), ("starlink", "GROUP=starlink")]
 STARLINK_EVERY = 6                    # keep 1 Starlink in 6: enough to show the shells without slowing the page
 SATS_MAX_AGE = 6 * 3600
+# A frame with a source missing is rebuilt each run (the source may have caught up), but only while its hour is
+# this recent. After that it's kept as it is, so a satellite that's down for a day doesn't mean re-downloading
+# five hours of pictures every 30 minutes. NASA and NOAA normally post within ~1.5 hours.
+RETRY_HOURS = 2
 
 
 def get(url, timeout=90):
@@ -312,35 +316,59 @@ def main(out, prev=None):
             print("  previous loop unreadable: %s" % e, file=sys.stderr)
     cmap = colormap()
     model, model_time = model_cloud()
-    now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    clock = datetime.now(timezone.utc)
+    now = clock.replace(minute=0, second=0, microsecond=0)
 
-    # The newest hour: the latest one (looking back 4 hours) that has every source, or that was complete last run.
-    end, made, gm_end = None, {}, None
+    def have_prev(p):
+        return p and os.path.exists(os.path.join(prev, p["file"]))
+
+    def settled(t, p):
+        """A previous frame to copy as it is: complete, or too old to be worth retrying."""
+        return have_prev(p) and (not p["missing"] or clock - t > timedelta(hours=RETRY_HOURS))
+
+    # The newest hour. Newest first, looking back 4 hours:
+    #   - complete last run: that's the end
+    #   - incomplete and past retrying (in last run's loop, or built now and older than RETRY_HOURS): use it as it is,
+    #     so a satellite that's down doesn't stop the loop; the model fills that region and the frame says so
+    #   - otherwise build it: complete is the end; incomplete and still recent, try an older hour (and this one next run)
+    end, made, gm_end, fallback = None, {}, None, None
     for back in range(0, 5):
         t = now - timedelta(hours=back)
         p = prev_loop.get(iso(t))
-        if p and not p["missing"] and os.path.exists(os.path.join(prev, p["file"])):
+        if have_prev(p) and not p["missing"]:
             end = t
+            break
+        if settled(t, p):
+            end = t
+            print(f"  {iso(t)}: ending here as it is (missing {', '.join(p['missing'])}; past retrying)")
             break
         if not gmgsi_key(t):            # cheap check first: NOAA posts ~35 min after the hour
             continue
         r = build_hour(t, cmap, model)
-        if r and not r[1]["missing"]:
+        if r and (not r[1]["missing"] or clock - t > timedelta(hours=RETRY_HOURS)):
             end, made[iso(t)], gm_end = t, r, r[2]
+            if r[1]["missing"]:
+                print(f"  {iso(t)}: ending here with {', '.join(r[1]['missing'])} missing (past retrying)")
             break
+        if r and fallback is None:
+            fallback = (t, r)
         print(f"  {iso(t)}: not complete yet ({r[1]['missing'] if r else 'nothing'})")
+    if end is None and fallback:        # nothing better within 4 hours: the newest hour that has something
+        end, r = fallback
+        made[iso(end)], gm_end = r, r[2]
+        print(f"  no complete hour in the last 4 hours; ending at {iso(end)} with sources missing")
     if end is None:
-        raise RuntimeError("no complete hour in the last 4 hours")
+        raise RuntimeError("no usable hour in the last 4 hours")
 
     frames = []
     for k in range(HOURS - 1, -1, -1):
         t = end - timedelta(hours=k)
         key, name = iso(t), t.strftime("loop-%Y%m%dT%HZ.png")
         p = prev_loop.get(key)
-        if key not in made and p and not p["missing"] and os.path.exists(os.path.join(prev, p["file"])):
+        if key not in made and settled(t, p):
             shutil.copy(os.path.join(prev, p["file"]), os.path.join(out, name))
             frames.append({**p, "file": name})
-            print(f"  {key}: kept")
+            print(f"  {key}: kept" + (f" (still missing {', '.join(p['missing'])}; past retrying)" if p["missing"] else ""))
             continue
         r = made.get(key) or build_hour(t, cmap, model)
         if not r:
@@ -356,12 +384,35 @@ def main(out, prev=None):
             "model": model_time,
             "source": "NASA GIBS infrared (GOES-East, GOES-West: NOAA; Himawari: JMA), NOAA/NESDIS GMGSI mosaic "
                       "(incl. EUMETSAT Meteosat), Open-Meteo model near the poles; blended by Eyes Up"}
+    prev_meta = None
+    if prev_loop:
+        with open(os.path.join(prev, "cloud-loop.json"), encoding="utf-8") as f:
+            prev_meta = json.load(f)
+    if prev_meta and prev_meta.get("end") == meta["end"] and prev_meta.get("frames") == frames:
+        meta = prev_meta                # same frames as last run: keep its file as it was, so nothing looks new
     with open(os.path.join(out, "cloud-loop.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=0)
 
     # The page's live cloud layer (#page) reads the newest NOAA mosaic on its own.
-    gm = gm_end or gmgsi(end)
-    if gm:
+    # If the last run already saved the mosaic for this same hour, copy it instead of downloading 7 MB again.
+    prev_gap = None
+    if prev and os.path.exists(os.path.join(prev, "gap-clouds.json")) and os.path.exists(os.path.join(prev, "gap-clouds.png")):
+        try:
+            with open(os.path.join(prev, "gap-clouds.json"), encoding="utf-8") as f:
+                prev_gap = json.load(f)
+        except Exception:
+            prev_gap = None
+    gm, gap_kept = gm_end, False
+    if not gm and prev_gap and prev_gap.get("time", "")[:13] == iso(end)[:13]:
+        for n in ("gap-clouds.png", "gap-clouds.json"):
+            shutil.copy(os.path.join(prev, n), os.path.join(out, n))
+        gap_kept = True
+        print(f"  NOAA mosaic for {iso(end)}: kept")
+    elif not gm:
+        gm = gmgsi(end)
+    if gap_kept:
+        pass
+    elif gm:
         mean, have, gkey = gm
         la = np.dstack([np.round(mean).clip(0, 255).astype("uint8"), np.where(have, 255, 0).astype("uint8")])
         Image.fromarray(la, "LA").save(os.path.join(out, "gap-clouds.png"), optimize=True)

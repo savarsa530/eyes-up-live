@@ -270,7 +270,7 @@ body.bc.preview .ctl{display:flex}
     <div class="replay" id="replay" hidden></div>
     <div class="legend">
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
-      <span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, last 6 hours <em class="agLoop">· satellite infrared, one picture an hour</em></span>
+      <span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 6-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
       <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
       <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
@@ -935,7 +935,7 @@ function refreshGeo() { if (on('live')) loadGeo().then(() => { drawMap(); render
 function setMapView(k, instant) {
   const changed = k !== mapView, wrap = $('mapFig');
   const go = () => {
-    mapView = k; FIRE_ON = new Set(); lastClock = ''; loopKey = ''; loopStart = performance.now();
+    mapView = k; FIRE_ON = new Set(); lastClock = ''; loopKey = ''; loopCard = ''; skyCard = ''; loopStart = performance.now();
     document.querySelectorAll('#mapFig .legend > span').forEach(s => { s.hidden = !(s.dataset.v || '').split(' ').includes(k); });
     document.querySelectorAll('#viewBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
     if (on('loop')) loadLoop(); if (on('sats')) loadSats(); if (on('live') && !GEO) refreshGeo();
@@ -956,15 +956,23 @@ const viewCard = (title, tag, clock, mid, foot) => `<div class="vt">${tag ? `<sp
 // one whole-globe picture per hour, each blended from NASA GIBS, NOAA's mosaic and the model at the poles, saved on
 // the `sat` branch. Frames dissolve into each other over a second; that's a transition, not an invented picture.
 const LOOP_STEP = 5000, LOOP_FADE = 1000, LOOP_HOLD = 2000;   // ms per hour, dissolve, extra pause on the newest hour
-let LOOP = null, loopStart = 0, loopKey = '', loopLoading = null;
+// Normally the newest hour is 40–90 min old (up to ~2.5 h if a satellite is down). Past this, the loop is stale:
+// the title stops saying "last 6 hours" and names the real window instead.
+const LOOP_STALE = 3 * 3600e3;
+let LOOP = null, loopStart = 0, loopKey = '', loopLoading = null, loopCard = '';
+// What makes a loop "new": its frames (hour + when each was made), not when the job last ran.
+const loopSig = frames => frames.map(f => `${f.t}@${f.made || ''}`).join(',');
 async function loadLoop() {
   if (loopLoading) return loopLoading;
   loopLoading = (async () => {
     try {
       const meta = await getJSON(SAT_RAW + 'cloud-loop.json');
-      if (!meta?.frames?.length || LOOP?.made === meta.made) return;
-      const frames = await Promise.all(meta.frames.map(async f => ({...f, time: Date.parse(f.t), img: await geoImg(SAT_RAW + f.file + '?v=' + encodeURIComponent(f.made || meta.made))})));
-      LOOP = {made: meta.made, end: Date.parse(meta.end), model: meta.model, frames}; LIVE.loop = LOOP.end; loopKey = '';
+      if (!meta?.frames?.length || LOOP?.sig === loopSig(meta.frames)) return;
+      // Frames already on hand are reused; only new ones are downloaded.
+      const have = new Map((LOOP?.frames || []).map(f => [`${f.t}@${f.made || ''}`, f.img]));
+      const frames = await Promise.all(meta.frames.map(async f => ({...f, time: Date.parse(f.t),
+        img: have.get(`${f.t}@${f.made || ''}`) || await geoImg(SAT_RAW + f.file + '?v=' + encodeURIComponent(f.made || meta.made))})));
+      LOOP = {made: meta.made, sig: loopSig(meta.frames), end: Date.parse(meta.end), model: meta.model, frames}; LIVE.loop = LOOP.end; loopKey = '';
       if (loopMissing) { loopMissing = false; drawMap(); }
       renderLayers();
     } catch (e) {
@@ -979,7 +987,7 @@ const hhmm = t => new Date(t).toISOString().slice(11, 16) + ' UTC';
 function loopFrame(now) {
   requestAnimationFrame(loopFrame);
   const c = $('cld'), W = fig.clientWidth, H = fig.clientHeight;
-  if (!on('loop') || !LOOP || !dayImg || !W) { if (loopKey !== 'off') { loopKey = 'off'; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
+  if (!on('loop') || !LOOP || !dayImg || !W) { loopCard = ''; if (loopKey !== 'off') { loopKey = 'off'; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
   const fr = LOOP.frames, n = fr.length, cyc = n * LOOP_STEP + LOOP_HOLD;
   let t = REDUCED ? cyc - 1 : (now - loopStart) % cyc, i = Math.min(n - 1, Math.floor(t / LOOP_STEP)), into = t - i * LOOP_STEP;
   // dissolve into the next hour at the end of each step; the newest hour holds, then dips out and the loop starts again
@@ -994,14 +1002,19 @@ function loopFrame(now) {
     x.globalAlpha = a * (1 - f); drawImageView(x, fr[i].img, W, H);
     if (b != null) { x.globalAlpha = f; drawImageView(x, fr[b].img, W, H); }
     x.globalAlpha = 1;
-    const m = Math.round((Date.now() - LOOP.end) / 60000), age = m < 90 ? `${m} min old` : `${Math.floor(m / 60)} h ${m % 60} min old`;
-    const cur = fr[f > .5 && b != null ? b : i];
-    const miss = cur.missing?.length ? `<div class="cov miss">${hhmm(cur.time)}: ${esc(cur.missing.join(', '))} missing this hour, weather model there</div>` : '';
-    $('replay').innerHTML = viewCard('Clouds · last 6 hours', ['age', age],
-      `${hhmm(cur.time)}<span>${cur.time === LOOP.end ? 'newest hour' : `${Math.round((LOOP.end - cur.time) / 3600e3)} h before`} · 6 hours to ${hhmm(LOOP.end)}</span>`,
-      `<div class="ticks">${fr.map(q => `<i class="${q === cur ? 'on' : q.missing?.length ? 'miss' : ''}"></i>`).join('')}</div>${miss}`,
-      'Weather satellites’ infrared, one picture an hour · not live · NASA GIBS (GOES, Himawari) · NOAA mosaic over Europe, Africa and India · model at the poles');
   }
+  // The corner card changes far less often than the picture (once per hour shown, and as the age ticks over),
+  // so it's only rewritten when its text actually changes.
+  const ms = Date.now() - LOOP.end, m = Math.round(ms / 60000), stale = ms > LOOP_STALE;
+  const age = m < 90 ? `${m} min old` : `${Math.floor(m / 60)} h ${m % 60} min old`;
+  const cur = fr[f > .5 && b != null ? b : i];
+  const miss = cur.missing?.length ? `<div class="cov miss">${hhmm(cur.time)}: ${esc(cur.missing.join(', '))} missing this hour, weather model there</div>` : '';
+  const card = viewCard(stale ? `Clouds · 6 hours to ${hhmm(LOOP.end)}` : 'Clouds · last 6 hours', ['age', stale ? `Stale · ${age}` : age],
+    `${hhmm(cur.time)}<span>${cur.time === LOOP.end ? 'newest hour' : `${Math.round((LOOP.end - cur.time) / 3600e3)} h before`} · 6 hours to ${hhmm(LOOP.end)}</span>`,
+    `<div class="ticks">${fr.map(q => `<i class="${q === cur ? 'on' : q.missing?.length ? 'miss' : ''}"></i>`).join('')}</div>${miss}`,
+    (stale ? 'The newest satellite pictures haven’t arrived; this is the last loop that was made · ' : '') +
+    'Weather satellites’ infrared, one picture an hour · not live · NASA GIBS (GOES, Himawari) · NOAA mosaic over Europe, Africa and India · model at the poles');
+  if (card !== loopCard) { loopCard = card; $('replay').innerHTML = card; }
 }
 requestAnimationFrame(loopFrame);
 
@@ -1010,7 +1023,7 @@ requestAnimationFrame(loopFrame);
 // and the space station, Tiangong and Hubble labelled. The space station itself comes from data/iss.tle as before.
 const SKY_TRAIL = 10, SKY_MS = 1000;
 const SAT_IDS = {iss: '25544', css: '48274', hst: '20580'};
-let SKY = null, skyLoading = null, lastSky = 0, skyMarks = 0;
+let SKY = null, skyLoading = null, lastSky = 0, skyMarks = 0, skyCard = '';
 async function loadSats() {
   if (SKY && Date.now() - SKY.at < 3 * 3600e3) return; if (skyLoading) return skyLoading;
   skyLoading = (async () => {
@@ -1036,7 +1049,7 @@ function satAt(rec, ms) { const d = new Date(ms), pv = satellite.propagate(rec, 
 function skyFrame(now) {
   requestAnimationFrame(skyFrame);
   const c = $('sky'), W = fig.clientWidth, H = fig.clientHeight;
-  if (!on('sats') || !dayImg || !W) { if (lastSky) { lastSky = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
+  if (!on('sats') || !dayImg || !W) { skyCard = ''; if (lastSky) { lastSky = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
   if (now - lastSky < SKY_MS) return; lastSky = now;
   const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
@@ -1045,10 +1058,17 @@ function skyFrame(now) {
     x.fillStyle = 'rgba(127,184,255,.7)';                       // Starlink: small dots, no trails
     const sz = big ? 2.4 : 1.6;
     for (const s of SKY.list) { if (s.kind !== 'stl') continue; const p = satAt(s.rec, t); if (!p) continue; const [px, py] = P(p[0], p[1], W, H); x.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
-    for (const s of SKY.list) {                                  // the brightest: a fading trail of the last 10 minutes, then a dot
+    // The brightest: a fading trail of the last 10 minutes, then a dot. The trail's points sit on whole minutes and
+    // are worked out once a minute (kept as lat/lon, so a resize still draws them right); only the dot moves each second.
+    const minute = Math.floor(t / 60e3) * 60e3;
+    for (const s of SKY.list) {
       if (s.kind === 'stl' || s.kind === 'iss') continue;
-      const col = s.kind === 'css' ? '255,210,122' : s.kind === 'hst' ? '185,216,255' : '232,240,255', pts = [];
-      for (let m = SKY_TRAIL; m >= 0; m--) { const p = satAt(s.rec, t - m * 60e3); if (p) pts.push(P(p[0], p[1], W, H)); }
+      const col = s.kind === 'css' ? '255,210,122' : s.kind === 'hst' ? '185,216,255' : '232,240,255';
+      if (s.trailAt !== minute) {
+        s.trailAt = minute; s.trail = [];
+        for (let m = SKY_TRAIL - 1; m >= 0; m--) { const p = satAt(s.rec, minute - m * 60e3); if (p) s.trail.push(p); }
+      }
+      const head = satAt(s.rec, t), pts = (head ? [...s.trail, head] : s.trail).map(p => P(p[0], p[1], W, H));
       if (pts.length < 2) continue;
       for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; if (Math.abs(x1 - x0) > W / 2) continue;
         x.strokeStyle = `rgba(${col},${(.05 + .4 * k / pts.length).toFixed(3)})`; x.lineWidth = big ? 1.4 : 1; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
@@ -1057,10 +1077,11 @@ function skyFrame(now) {
     }
   }
   if (now - skyMarks > 5000) { skyMarks = now; drawMarks(); }      // Tiangong and Hubble labels keep up
-  if (!SKY) $('replay').innerHTML = viewCard('Satellites · live now', ['live', 'Live'], '', '', 'Only the space station for now: the satellite list hasn’t loaded yet · CelesTrak orbits');
-  else $('replay').innerHTML = viewCard('Satellites · live now', ['live', 'Live'],
-    `${SKY.nBright} bright satellites<span>+ ${SKY.nStl.toLocaleString('en-US')} Starlink (1 in ${SKY.every} shown)</span>`, '',
-    `Positions worked out right now from CelesTrak orbits${SKY.updated ? ` fetched ${esc(ago(SKY.updated))}` : ''} · trails show the last ${SKY_TRAIL} minutes`);
+  const card = !SKY ? viewCard('Satellites · live now', ['live', 'Live'], '', '', 'Only the space station for now: the satellite list hasn’t loaded yet · CelesTrak orbits')
+    : viewCard('Satellites · live now', ['live', 'Live'],
+      `${SKY.nBright} bright satellites<span>+ ${SKY.nStl.toLocaleString('en-US')} Starlink (1 in ${SKY.every} shown)</span>`, '',
+      `Positions worked out right now from CelesTrak orbits${SKY.updated ? ` fetched ${esc(ago(SKY.updated))}` : ''} · trails show the last ${SKY_TRAIL} minutes`);
+  if (card !== skyCard) { skyCard = card; $('replay').innerHTML = card; }   // only when the text changes
 }
 requestAnimationFrame(skyFrame);
 // legend ages. Each cloud source is named with its own age, so the two satellite feeds never pass for one.
@@ -1075,7 +1096,7 @@ function legendAges() {
   document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
-  document.querySelectorAll('.agLoop').forEach(c => { c.textContent = LOOP ? `· satellite infrared, one picture an hour, 6 hours to ${hhmm(LOOP.end)} (${ago(LOOP.end).replace(' ago', ' old')}) · model at the poles` : loopMissing ? `· loop unavailable, newest picture instead ${cloudSources('model')}` : '· satellite infrared, one picture an hour'; });
+  document.querySelectorAll('.agLoop').forEach(c => { c.textContent = LOOP ? `· ${Date.now() - LOOP.end > LOOP_STALE ? 'stale, ' : ''}satellite infrared, one picture an hour, 6 hours to ${hhmm(LOOP.end)} (${ago(LOOP.end).replace(' ago', ' old')}) · model at the poles` : loopMissing ? `· loop unavailable, newest picture instead ${cloudSources('model')}` : '· satellite infrared, one picture an hour'; });
   document.querySelectorAll('.agSat').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nBright} brightest` : '· live'; });
   document.querySelectorAll('.agStl').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nStl.toLocaleString('en-US')} shown (1 in ${SKY.every})` : '· live'; });
 }
