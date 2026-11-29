@@ -728,7 +728,8 @@ async function findLive() {
   return id;
 }
 async function audience(subsToo) {
-  if (!YT.key || !YT.channelId) return;
+  // Only the stream copy (#stream, the one OBS shows) asks YouTube, so visitors to the page don't use up the daily quota.
+  if (!YT.key || !YT.channelId || location.hash !== '#stream') return;
   try {
     AUD.vid = AUD.vid || await findLive();
     if (AUD.vid) { const j = await ytGet(`videos?part=liveStreamingDetails&id=${AUD.vid}`);
