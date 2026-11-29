@@ -93,7 +93,7 @@ body.bc>.top,body.bc>.banner,body.bc>.stage,body.bc>.extras,body.bc>footer{displ
 .tstats .clk i{color:var(--faint)}
 .credits{position:absolute;right:12px;bottom:10px;font:500 11px var(--mono);color:var(--muted);background:rgba(6,16,31,.75);padding:6px 10px;border-radius:8px;border:1px solid var(--line);max-width:58%;text-align:right;line-height:1.4}
 #bcMap .credits{font-size:12px}
-.bc-rot .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;transition:opacity .45s}
+.bc-rot .nums{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,300px));gap:18px 40px;transition:opacity .45s}
 .bc-rot .nums.fade{opacity:0}
 .bc-rot .nums .stat b{font-size:40px}
 .bc-rot .nums .stat span{font-size:12px}
@@ -151,7 +151,12 @@ body.bc.preview .ctl{display:flex}
 #bcMap .replay{font-size:14px;top:14px}#bcMap .replay .cov{font-size:12.5px}
 .legend i.grad{width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff);vertical-align:1px}
 .legend em{font-style:normal;color:var(--faint)}
-@media(prefers-reduced-motion:no-preference){.livepill i{animation:pulse 1.6s ease-in-out infinite}}
+.watch{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:500 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.watch:hover{border-color:var(--mint);color:var(--ink)}
+.watch.on{border-color:#ff6b6b;color:#fff;background:rgba(214,47,60,.18)}
+.watch.on i{width:8px;height:8px;border-radius:50%;background:#ff6b6b}
+.watch[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.livepill i,.watch.on i{animation:pulse 1.6s ease-in-out infinite}}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}}
 </style>
 </head>
@@ -201,6 +206,7 @@ body.bc.preview .ctl{display:flex}
     </svg>
     <div><h1>Eyes Up<span class="livepill" title="Live: this page updates itself around the clock"><i></i>LIVE</span></h1><div class="cap">Lights off, eyes up</div></div>
   </div>
+  <a class="watch" id="watch" hidden target="_blank" rel="noopener"></a>
   <div class="inst">
     <span class="home">Today <b id="tHome">–</b></span>
     <span>Moon <b id="tMoon">–</b></span>
@@ -558,7 +564,8 @@ function clearNight() {   // share of night-side grid points with under 30% clou
 function issAltKm() { if (!SAT) return null; const d = new Date(), pv = satellite.propagate(SAT, d); if (!pv.position) return null; return Math.round(satellite.eciToGeodetic(pv.position, satellite.gstime(d)).height); }
 // Every number on screen says where it comes from.
 function liveStats() {
-  const out = [], add = (v, l, src) => { if (v != null && v !== '') out.push({v, l, src}); };
+  let g = 'Meteors · yesterday';
+  const out = [], add = (v, l, src) => { if (v != null && v !== '') out.push({v, l, src, g}); };
   if (MET) {
     add(MET.count.toLocaleString('en-US'), `meteors filmed in a day, to ${metDay()}`, 'Global Meteor Network');
     add(MET.zhr24 != null ? MET.zhr24 + '/hr' : null, 'meteors expected per hour at the peak, next 24 h, dark sky', 'GMN forecast');
@@ -568,13 +575,16 @@ function liveStats() {
     add('mag ' + fmtMag(MET.brightest.mag), `brightest meteor, ${fmtDate(new Date(MET.brightest.t))}${MET.brightest.code ? ', ' + showerName(MET.brightest.code) : ''}`, 'Global Meteor Network');
     add(Math.round(MET.fastest.v) + ' km/s', 'fastest meteor hitting the air', 'Global Meteor Network');
   }
+  g = 'Aurora · right now';
   if (KP) add('Kp ' + KP.kp.toFixed(1), KP.kp < 3 ? 'geomagnetic activity, quiet' : KP.kp < 5 ? 'geomagnetic activity, active' : 'geomagnetic storm', 'NOAA SWPC');
   const an = auroraMax(true), as = auroraMax(false);
   add(an != null ? an + '%' : null, 'highest aurora chance, northern sky', 'NOAA SWPC OVATION');
   add(as != null ? as + '%' : null, 'highest aurora chance, southern sky', 'NOAA SWPC OVATION');
+  g = 'Space station · right now';
   const mph = issMph(), alt = issAltKm();
   add(mph ? mph.toLocaleString('en-US') + ' mph' : null, 'space station speed', 'CelesTrak orbit');
   add(alt ? alt + ' km' : null, 'space station height above Earth', 'CelesTrak orbit');
+  g = 'Tonight’s sky';
   const cn = clearNight(); add(cn != null ? cn + '%' : null, 'of the night side has clear skies (under 30% cloud)', 'Open-Meteo model');
   add(G.moon, `of the Moon lit, ${(G.moonL || '').toLowerCase()}`, 'computed');
   add(G.shower, `until the ${G.showerName} peak`, 'usual date');
@@ -867,25 +877,36 @@ function renderUnlock() {
   $('takeHow').innerHTML = locked
     ? `When the channel reaches <b>${PHOTO_UNLOCK} subscribers</b>, viewers can send in sky photos.<br>Each one is checked by a real person, then pinned to the sender’s country or continent, never their town.${AUD.sub != null ? `<br><b>${AUD.sub}</b> of ${PHOTO_UNLOCK} so far. Subscribe to help unlock it.` : '<br>Subscribe to help unlock it.'}`
     : 'Email one sky photo to the stream.<br>Put your <b>country</b> (or just your continent) and <b>name or handle</b> in the subject.<br>A real person checks it, then it goes on the map, pinned to the middle of your country or continent.';
-  $('unlockNote').textContent = locked ? `Opens when the channel reaches ${PHOTO_UNLOCK} subscribers.` : '';
+  $('unlockNote').textContent = locked ? `Opens when the channel reaches ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` (${AUD.sub} so far)` : ''}.` : '';
 }
 const kfmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'K' : n.toLocaleString('en-US');
 async function audience() {
-  // Only the stream copy (#stream, the one OBS shows) asks, so page visitors don't add load. The Worker caches anyway.
-  if (!YT.proxy || location.hash !== '#stream') return;
+  // Every view asks: the Worker caches, so however many visitors there are, YouTube is asked at most once a minute.
+  // Visitors on #page poll less often (see the timer below) to stay well inside Cloudflare's free request allowance.
+  if (!YT.proxy) return;
+  AUD.at = Date.now();
   try {
     const j = await getJSON(YT.proxy.replace(/\/$/, '') + '/audience');
     if (j.error) throw new Error(j.error);
-    AUD.vid = j.videoId || null;
+    AUD.vid = j.live && j.videoId ? j.videoId : null;
     AUD.now = j.now == null ? null : +j.now;
     if (j.sub != null) AUD.sub = +j.sub;
-    if (AUD.now != null && AUD.now > AUD.rec) { AUD.rec = AUD.now; try { localStorage.setItem('eyesup-record', AUD.rec); } catch (e) {} }
+    renderWatch();
+    // Only the OBS copy keeps the record: a visitor's browser only knows what it happened to see.
+    if (location.hash === '#stream' && AUD.now != null && AUD.now > AUD.rec) { AUD.rec = AUD.now; try { localStorage.setItem('eyesup-record', AUD.rec); } catch (e) {} }
     $('aNow').textContent = AUD.now == null ? '–' : kfmt(AUD.now);
     $('aRec').textContent = AUD.rec ? kfmt(AUD.rec) : '–';
     $('aSub').textContent = AUD.sub == null ? '–' : kfmt(AUD.sub);
     $('aud').hidden = AUD.now == null && AUD.sub == null;
     renderUnlock();
   } catch (e) { console.warn('audience', e); }
+}
+// The "watch live" link in the page header (#page only; the header is hidden in the broadcast views).
+function renderWatch() {
+  const w = $('watch'); if (!w) return;
+  w.hidden = false; w.classList.toggle('on', !!AUD.vid);
+  w.href = AUD.vid ? `https://www.youtube.com/watch?v=${encodeURIComponent(AUD.vid)}` : `https://www.youtube.com/channel/${YT.channelId}`;
+  w.innerHTML = AUD.vid ? `<i></i>Watch the stream live${AUD.now != null ? ` · ${kfmt(AUD.now)} watching` : ''}` : 'Stream offline · visit the channel';
 }
 const vs = (n, a) => n > a * 1.15 ? 'above' : n < a * .85 ? 'below' : 'about';
 function ticker() {
@@ -914,6 +935,20 @@ const PANELS = ['look', 'photo', 'space', 'look', 'photo', 'take'];
 let numTimer = null;
 let step = -1, bcRegion = -1, bcPhoto = -1, rotTimer = null;
 const ROT_MS = 18000;
+// By the numbers: one topic per set (meteors, aurora, space station, tonight's sky), 15 s each, two sets per visit.
+// The next visit carries on where this one stopped, so every set gets its turn.
+const SET_MS = 15000, SETS_PER_VISIT = 2;
+let numI = 0;
+function numberSets() {
+  const by = new Map(); liveStats().forEach(s => { if (!by.has(s.g)) by.set(s.g, []); by.get(s.g).push(s); });
+  const sets = [];
+  for (const [g, xs] of by) {                         // split big topics evenly: 7 → 3, 2, 2 (no lonely single tile)
+    const k = Math.ceil(xs.length / 3); let at = 0;
+    for (let j = 0; j < k; j++) { const n = Math.ceil((xs.length - at) / (k - j)); sets.push({g, xs: xs.slice(at, at + n)}); at += n; }
+  }
+  return sets;
+}
+function nextPanel() { clearTimeout(rotTimer); rotTimer = setTimeout(nextPanel, showPanel()); }
 function showPanel() {
   step = (step + 1) % PANELS.length; const kind = PANELS[step], rot = $('rot');
   clearInterval(numTimer); numTimer = null;
@@ -927,15 +962,15 @@ function showPanel() {
     rot.innerHTML = `<div class="head"><h2>From a viewer’s sky</h2><span class="cap">${photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : "Sent in and checked by hand"}</span></div><div class="photo"><canvas id="ph2" width="480" height="300" style="aspect-ratio:16/10"></canvas><p class="who" id="ph2Who"></p></div><div class="prog" id="prog"></div>`;
     paintPhoto(PHOTOS[photo], 'ph2', 'ph2Who'); drawMarks();
   } else if (kind === 'space') {
-    const top = new Set(TOP_KEYS), all = liveStats(), pool = all.filter(x => ![...top].some(k => x.l.startsWith(k))).concat(all.filter(x => [...top].some(k => x.l.startsWith(k))));
-    let i = 0;
     const tile = x => `<div class="stat"><b>${esc(x.v)}</b><span>${esc(x.l)}</span><i>${esc(x.src)}</i></div>`;
-    const show = () => { const n = $('nums'); if (!n) return; const g = [0, 1, 2].map(k => pool[(i + k) % pool.length]); i = (i + 3) % pool.length;
-      n.classList.add('fade'); setTimeout(() => { n.innerHTML = g.map(tile).join(''); n.classList.remove('fade'); }, 450); };
-    rot.innerHTML = `<div class="head"><h2>By the numbers</h2><span class="cap">Live from every connected source</span></div><div class="nums" id="nums"></div><div class="prog" id="prog"></div>`;
-    if (pool.length) { show(); numTimer = setInterval(show, ROT_MS / 3); }
+    const show = () => { const n = $('nums'), sets = numberSets(); if (!n || !sets.length) return; const s = sets[numI++ % sets.length];
+      n.classList.add('fade'); setTimeout(() => { n.style.setProperty('--n', s.xs.length); n.innerHTML = s.xs.map(tile).join(''); $('numsCap').textContent = s.g; n.classList.remove('fade'); }, 450); };
+    rot.innerHTML = `<div class="head"><h2>By the numbers</h2><span class="cap" id="numsCap"></span></div><div class="nums" id="nums"></div><div class="prog" id="prog"></div>`;
+    show(); numTimer = setInterval(show, SET_MS);
   }
-  const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ROT_MS}ms linear`; pg.style.width = '100%'; })); }
+  const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : ROT_MS;
+  const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); }
+  return ms;
 }
 function fit() { const bc = $('bc'), sc = Math.min(innerWidth / 1920, innerHeight / 1080);
   bc.style.transform = `translate(${(innerWidth - 1920 * sc) / 2}px,${location.hash === '#stream' ? (innerHeight - 1080 * sc) / 2 : Math.max(0, (innerHeight - 1080 * sc) / 2 - 30)}px) scale(${sc})`; }
@@ -945,13 +980,15 @@ function applyHash() {
   const bc = location.hash !== '#page';
   document.body.classList.toggle('bc', bc); document.body.classList.toggle('preview', bc && location.hash !== '#stream');
   const fig = $('mapFig');
-  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); audience(); ticker(); if (!rotTimer) { showPanel(); rotTimer = setInterval(showPanel, ROT_MS); } }
-  else { document.querySelector('.stage').prepend(fig); clearInterval(rotTimer); rotTimer = null; }
+  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); if (!rotTimer) nextPanel(); }
+  else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; }
+  audience();
   requestAnimationFrame(drawMap);
 }
-document.addEventListener('keydown', e => { if (isBc() && e.key === 'ArrowRight') { clearInterval(rotTimer); showPanel(); rotTimer = setInterval(showPanel, ROT_MS); } });
+document.addEventListener('keydown', e => { if (isBc() && e.key === 'ArrowRight') nextPanel(); });
 setInterval(() => { if (isBc()) clocks(); }, 10000);
-setInterval(() => { if (isBc()) audience(); }, 90000);
+// OBS (#stream) asks every 90 s. Everyone else every 5 min, and not at all while their tab is in the background.
+setInterval(() => { if (location.hash === '#stream' || (!document.hidden && Date.now() - (AUD.at || 0) > 5 * 60e3)) audience(); }, 90000);
 setInterval(() => { if (isBc()) ticker(); }, 15 * 60000);
 window.addEventListener('hashchange', applyHash);
 new ResizeObserver(() => drawMap()).observe(fig);
