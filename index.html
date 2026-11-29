@@ -705,7 +705,7 @@ function clocks() {
 }
 // Audience: real numbers from the YouTube Data API. Hidden until YT.key is filled in.
 // Make a browser API key in Google Cloud (YouTube Data API v3), restrict it to this site's address, paste it here.
-const YT = {key: '', channelId: ''};
+const YT = {key: '', channelId: 'UCHO7H13eWqsDds85cwBDu3Q'};   // channelId: Integration Mode (@pinkinfinityonhigh)
 const AUD = {now: null, sub: null, rec: 0, vid: null};
 try { AUD.rec = +localStorage.getItem('eyesup-record') || 0; } catch (e) {}
 const photosLocked = () => !PHOTOS.length && PHOTO_UNLOCK > 0 && !(AUD.sub >= PHOTO_UNLOCK);
