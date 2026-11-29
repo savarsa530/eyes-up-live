@@ -13,7 +13,7 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 - **Clouds:** Open-Meteo weather model, current cloud cover on a 6° grid. Coarse, so it's drawn as a soft veil.
 - **Meteors:** [Global Meteor Network](https://globalmeteornetwork.org/) (CC BY 4.0). Meteors filmed by GMN cameras worldwide in the latest full day of their trajectory data (`traj_summary_yesterday.txt`), the brightest 900 drawn on the map, plus shower names and the 24-hour visual ZHR forecast from the [GMN meteor shower flux page](https://globalmeteornetwork.org/flux/). Reference: Vida, D. et al. (2021), *The Global Meteor Network: Methodology and first results*, Monthly Notices of the Royal Astronomical Society 506(4), 5046–5074.
 - **Viewer photos:** unlock at 100 subscribers (`PHOTO_UNLOCK` in `index.html`). Privacy: pinned to the middle of the sender's **country, or continent if they prefer**, never a town. Add an approved photo (image in `photos/`, location data stripped) to `photos.json` as `{"lat": .., "lon": .., "place": "Norway", "who": "name or @handle", "what": "short caption", "src": "photos/file.jpg"}` using the country or continent centre point.
-- **Watching / Record / Subscribers:** hidden until a YouTube Data API key and channel ID are filled in (`const YT` in `index.html`).
+- **Watching / Record / Subscribers:** YouTube Data API, read through the Eyes Up Cloudflare Worker (`worker/`), which keeps the API key private. The page only knows the Worker's address (`const YT` in `index.html`). Milestones and the photo unlock use the same count.
 
 `data/` (clouds, meteors, space station orbit) is refreshed every 6 hours by the **Update live data** GitHub Action (`scripts/update_data.py`). It can also be run by hand from the Actions tab.
 
@@ -31,8 +31,9 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 - Open-Meteo — cloud cover, CC BY 4.0. https://open-meteo.com/
 - Astronomy Engine (Don Cross, MIT) and satellite.js (MIT) — sky and orbit maths.
 - NASA Earth Observatory — Blue Marble and Black Marble imagery.
+- Scott Buckley — music under the stream, CC BY 4.0. https://www.scottbuckley.com.au/
 
-The stream shows a credits line on the map and a credits item in the ticker; the page lists every source in its footer.
+The stream shows the credits in the Map key strip and the ticker; the page lists every source in its footer.
 
 ## Files
 - `index.html`: the page.
