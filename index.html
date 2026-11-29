@@ -600,9 +600,9 @@ function drawMap() {
       let au = Math.max(0, Math.min(1, (auroraAt(latd, lond) - 4) / 36));
       au *= .25 + .75 * (1 - day);
       // cloud
-      const cl = Math.max(0, (cloudAt(latd, lond) - .35) / .65);
+      const cl = Math.max(0, (cloudAt(latd, lond) - .5) / .5);
       if (au > .15) { fd.data.set([93, 252, 154, Math.round(Math.min(.7, au * .8) * 255)], k); }
-      if (cl > 0) { const a = Math.min(.5, cl * .6) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
+      if (cl > 0) { const a = Math.min(.3, cl * .34) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
         fd.data[k] = Math.round(93 * mix + 207 * (1 - mix)); fd.data[k + 1] = Math.round(252 * mix + 214 * (1 - mix)); fd.data[k + 2] = Math.round(154 * mix + 226 * (1 - mix));
         fd.data[k + 3] = Math.max(fd.data[k + 3], Math.round(a * 255)); }
     } }
@@ -611,7 +611,7 @@ function drawMap() {
   const dc = day.getContext('2d'); dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.imageSmoothingQuality = 'high';
   drawImageView(dc, dayImg, W, H); dc.globalCompositeOperation = 'destination-in'; dc.drawImage(mask, 0, 0, W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(day, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.filter = `blur(${(W / mw * .8).toFixed(1)}px)`; ctx.drawImage(fx, 0, 0, W, H); ctx.filter = 'none';
+  ctx.filter = `blur(${(W / mw * 1.6).toFixed(1)}px)`; ctx.drawImage(fx, 0, 0, W, H); ctx.filter = 'none';
   drawMarks();
 }
 function drawMarks() {
