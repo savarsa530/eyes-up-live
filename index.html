@@ -526,7 +526,7 @@ async function loadOrbit() {
       if (!rec.error) { SAT = rec; LIVE.orbit = Date.now(); return; } } catch (e) { console.warn('orbit', u, e); }
   }
 }
-const showerName = c => (MET?.showers || []).find(x => x.code === c)?.name || (MET?.active || []).find(a => a[0] === c)?.[1] || c;
+const showerName = c => (MET?.showers || []).find(x => x.code === c)?.name || (MET?.active || []).find(a => a[0] === c)?.[1] || `${c} shower`;
 const metDay = () => MET ? fmtDate(new Date(MET.to)) : '';
 const fmtMag = m => (m < 0 ? '−' : '+') + Math.abs(m).toFixed(1);
 function auroraMax(north) { if (!OVA) return null; let mx = 0; for (let lo = 0; lo < 360; lo++) for (let la = north ? 40 : -90; la <= (north ? 90 : -40); la++) mx = Math.max(mx, OVA[lo * 181 + la + 90]); return Math.round(mx); }

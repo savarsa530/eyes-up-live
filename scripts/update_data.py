@@ -106,9 +106,15 @@ def meteors():
             rows.append({"t": r[2][:19].replace(" ", "T") + "Z", "code": r[4] if r[3] != "-1" else "",
                          "la": float(r[63]), "lo": float(r[65]), "la2": float(r[69]), "lo2": float(r[71]),
                          "mag": float(r[76]), "v": float(r[59])})
-            stations.update(s for s in r[85].split(",") if s)
         except ValueError:
             continue
+        m = rows[-1]
+        # drop solver failures: impossible brightness or speed, or a position at 0,0
+        if not (-15 < m["mag"] < 9 and 9 < m["v"] < 75 and abs(m["la"]) <= 90 and abs(m["la2"]) <= 90
+                and not (abs(m["la"]) < .5 and abs(m["lo"]) < .5)):
+            rows.pop()
+            continue
+        stations.update(s for s in r[85].split(",") if s)
     if len(rows) < 50:
         raise ValueError("only %d meteors parsed" % len(rows))
     try:
