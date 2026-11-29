@@ -26,10 +26,11 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 - The `SHOWERS` table in `index.html` holds each shower's usual peak ZHR (Quadrantids 80, Lyrids 18, Eta Aquariids 50, Perseids 100, Draconids varies, Orionids 20, Leonids 15, Geminids 150, Ursids 10). These were entered from memory of the IMO calendar because imo.net was blocked from the build machine. Compare them with the current IMO Meteor Shower Calendar (imo.net) and fix any that differ.
 
 ### Satellite clouds (Phase 3, after the PR is merged, about 10 min)
-1. Watch the stream for a few minutes after the page reloads in OBS. The clouds over the Americas, Pacific and Asia should be crisp and white; Europe, Africa and India keep the soft grey veil.
-2. Check the Map key strip says "Cloud · satellite, N min old · model … over Europe, Africa, India and the poles". N is usually 30–60.
-3. Look at northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud, so they may look more clouded than they are. If it looks wrong, say so: the fix is tuning (`GEO_WARM`, `GEO_COLD`) or a smarter clear-sky reference, not a bug hunt.
-4. Tell Claude if the satellite clouds ever vanish for long (the page falls back to the model on its own when NASA is down or the pictures are over 3 h old).
+1. **Start the hourly job once.** GitHub → Actions → **Gap clouds (hourly)** → Run workflow. It runs by itself at :47 past every hour after that, but the first run makes the `sat` branch the page reads. Until it has run, Europe, Africa and India show the old model veil (and the Map key says so).
+2. Check the run went green and that a `sat` branch now exists with `gap-clouds.png` in it.
+3. Watch the stream for a few minutes after OBS reloads the page. Clouds everywhere except near the poles should be crisp; the Map key should read "NASA satellite, every 10 min, N min old · NOAA hourly mosaic over Europe, Africa and India, N min old · model … at the poles".
+4. Look at northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud, so they may look more clouded than they are. If it looks wrong, say so: it's tuning (`GEO_WARM`, `GEO_COLD`), not a bug hunt.
+5. If the Gap clouds Action starts failing, GitHub emails the repo owner by default. The page falls back to the model on its own when a picture is over 3 h old.
 
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
@@ -46,14 +47,14 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 - **What does this mean?** (Phase 2, if merged): a panel in the rotation explains two terms per visit (Kp, aurora chance, ZHR, magnitude, shower vs sporadic, Moon phase), each with today's number and whether it's live, forecast, yesterday or a usual rate. `#page` lists all of them under "What the numbers mean". Constants: `MEAN_MS`, `MEANS_PER_VISIT`.
 - `chat.html` (Phase 2, if merged): YouTube chat for OBS that follows the live video ID through the Worker.
 
-- **Satellite clouds** (Phase 3, if merged): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view; the Open-Meteo model fills Europe, Africa, the Middle East, India and the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`.
+- **Satellite clouds** (Phase 3, if merged): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view. NOAA's hourly GMGSI mosaic (with Meteosat) fills Europe, Africa, the Middle East and India through the **Gap clouds** Action and the `sat` branch. The Open-Meteo model is left only near the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`, `GAP_T`.
 
 Phases 1 and 2 are done. Phase 3 is in a pull request.
 
 ## Next
 - Phase 2 leftovers: where the chat sits in the frame; the Worker's optional `/chat` route (off) only if chat needs filtering or commands (reading every 60 s ≈ 7,200 of 10,000 daily units, every 120 s ≈ 3,600). A per-date historical meteor average would be a data project.
 
-- Phase 3 leftovers: (1) the Europe/Africa/India gap. Checked: GIBS has no Meteosat layer (its geostationary layers are only GOES-East, GOES-West and Himawari). EUMETSAT publishes Meteosat imagery itself; whether it's free to use on a stream, needs no key, and lets a browser read the pixels is not checked. (2) Cold ground read as cloud in winter (see above). (3) Built as one blended layer, satellite where it can see and model elsewhere, not the "alternating" in the original plan.
+- Phase 3 leftovers: (1) cold ground read as cloud in winter (see above). (2) The NOAA mosaic is hourly and coarser (about 8 km vs 2 km), so the gap area is a little softer and older; the Map key shows both ages. (3) `GAP_T` (NOAA's 0–255 scale to °C) was matched against NASA's GOES-East picture for one hour on Nov 29; if Europe/Africa look much cloudier or clearer than the Americas, that table is the place to tune. (4) Built as one blended layer, not the "alternating" in the original plan (Steph confirmed the blend).
 
 Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
 
@@ -62,6 +63,7 @@ Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commerc
 
 ## Useful facts
 - GIBS (no key): latest time per layer from `/wmts/epsg4326/best/1.0.0/{layer}/default/2km/all/{from}--{to}.xml`; whole-globe picture from the WMS `GetMap` with an explicit `TIME`. A time GIBS hasn't drawn yet comes back as an empty 4 KB PNG with status 200, so the page steps back 10 min. Colours map to °C through `/colormaps/v1.3/Clean_Longwave_Infrared_Window_Band.xml`. CORS is open (`*`).
+- GMGSI: `https://noaa-gmgsi-pds.s3.amazonaws.com`, files under `GMGSI_LW/YYYY/MM/DD/HH/`, about 7 MB NetCDF each, posted about 35 min after the hour. Grid is 4999 × 3000, regular in longitude, uneven (Mercator-like) in latitude, 72.7°S to 72.7°N. Its 0–255 value rises as it gets colder. NOAA asks for credit and that altered data isn't called original NOAA data.
 - The "Look Up - Live" cloud environment now allows `gibs.earthdata.nasa.gov`, so future sessions can check GIBS.
 - Worker: `https://eyes-up-youtube.stephanieasavard.workers.dev`. `/` is a health check (`"key": true`), `/audience` returns `{now, sub, live, videoId}`. It allows `https://savarsa530.github.io` and localhost origins.
 - Worker caching: viewers 1 min, subscribers 15 min, live-video lookup 10 min (30 min while offline). The audience route uses about 1,800 of the 10,000 daily quota units.

@@ -238,7 +238,7 @@ body.bc.preview .ctl{display:flex}
   </div>
 </header>
 
-<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds over the Americas, the Pacific, East Asia and Australia come from weather satellites’ infrared pictures, about half an hour to an hour old and refreshed every 10 minutes. Over Europe, Africa, India and the poles, where those satellites can’t see, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers.</div>
+<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds are weather satellites’ infrared pictures, not live but recent: NASA’s, refreshed every 10 minutes and about half an hour to an hour old, over the Americas, the Pacific, East Asia and Australia; NOAA’s hourly mosaic, about an hour old, over Europe, Africa and India. Near the poles, where no satellite sees well, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers.</div>
 
 <div class="stage">
   <div class="mapwrap" id="mapFig">
@@ -251,7 +251,7 @@ body.bc.preview .ctl{display:flex}
       <span><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
       <span><i style="background:var(--photo)"></i>Viewer photo</span><span><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
-    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak · NASA GIBS satellite clouds (GOES: NOAA · Himawari: JMA) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
+    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
 
   <section class="band">
@@ -280,7 +280,7 @@ body.bc.preview .ctl{display:flex}
       <h2>Reading the map</h2>
       <div class="key">
         <span><i style="background:var(--aurora)"></i>Green glow is NOAA’s forecast of where aurora is likely in the next hour.</span>
-        <span><i style="background:#cfd6e2"></i>White is cloud. Over the Americas, the Pacific, East Asia and Australia it’s the latest infrared picture from the GOES-East, GOES-West and Himawari weather satellites, about half an hour to an hour old: cold cloud tops show up best; low, warm cloud can be missed and very cold ground can look like cloud. Over Europe, Africa, India and the poles the satellites used here can’t see, so the softer grey there is a weather model’s estimate on a coarse grid. Dark patches on the night side are clear skies.</span>
+        <span><i style="background:#cfd6e2"></i>White is cloud. Over the Americas, the Pacific, East Asia and Australia it’s the latest infrared picture from the GOES-East, GOES-West and Himawari weather satellites, about half an hour to an hour old: cold cloud tops show up best; low, warm cloud can be missed and very cold ground can look like cloud. Over Europe, Africa and India it’s NOAA’s hourly satellite mosaic instead (it includes Europe’s Meteosat satellites): a little softer and up to an hour older. Near the poles no satellite sees well, so the blurry grey there is a weather model’s estimate on a coarse grid. The Map key gives each source’s age. Dark patches on the night side are clear skies.</span>
         <span><i style="background:var(--iss)"></i>The white dot is the space station; the dashed line is its next orbit.</span>
         <span><i style="background:linear-gradient(90deg,#b2412d,#ffe2a6,#f4f8ff)"></i>Meteors are a replay of yesterday’s sky: real meteors filmed by the Global Meteor Network’s cameras, shown in the order they happened, about a day squeezed into a few minutes. Colour shows brightness, from dim ember red to white-hot. They cluster where GMN has cameras (Europe, the US, Australia and New Zealand), not where most meteors fall; meteors hit the air all over the planet.</span>
         <span><i style="background:var(--photo)"></i>Purple squares are viewer photos, pinned to the middle of the sender’s country or continent, never where they live.</span>
@@ -318,7 +318,7 @@ body.bc.preview .ctl{display:flex}
 </section>
 
 <footer>
-  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Cloud cover elsewhere: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
+  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Satellite clouds over Europe, Africa and India: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery (GMGSI), from the <a href="https://registry.opendata.aws/noaa-gmgsi/">NOAA Open Data Dissemination program</a>, which blends GOES, Himawari and EUMETSAT’s Meteosat-10 and Meteosat-9; averaged and recoloured by Eyes Up, so not the original NOAA product. Cloud cover near the poles: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
 </footer>
 
 <script src="astronomy.browser.min.js"></script>
@@ -642,8 +642,9 @@ function renderLayers() {
     {name: 'Moon, day and night', ok: true, state: 'Computed', note: 'Computed from the date and time.'},
     {name: 'Aurora', ok: !!OVA, state: st(OVA, LIVE.aurora), note: 'NOAA SWPC OVATION forecast for the next half hour to hour. Checked every 15 minutes.'},
     {name: 'Space station', ok: !!SAT, state: st(SAT), note: 'Position worked out in the page from CelesTrak’s published orbit, refreshed every few hours.'},
-    {name: 'Satellite clouds', ok: !!GEO, state: GEO ? `Picture from ${ago(GEO.time)}` : 'Loading or unavailable', note: `Infrared pictures from ${GEO ? GEO.names.join(', ') : 'GOES-East, GOES-West and Himawari'} through NASA GIBS, checked every 10 minutes; GIBS publishes each picture about half an hour to an hour after it’s taken. Covers the Americas, the Pacific, East Asia and Australia.`},
-    {name: 'Clear skies (model)', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours. Drawn where the satellites can’t see (Europe, Africa, India, the poles), and used for the clear-skies number.'},
+    {name: 'Satellite clouds (NASA)', ok: !!GEO?.nasa, state: GEO?.nasa ? `Picture from ${ago(GEO.nasa.time)}` : 'Loading or unavailable', note: `Infrared pictures from ${GEO?.nasa ? GEO.nasa.names.join(', ') : 'GOES-East, GOES-West and Himawari'} through NASA GIBS, checked every 10 minutes; GIBS publishes each picture about half an hour to an hour after it’s taken. Covers the Americas, the Pacific, East Asia and Australia, and comes first wherever it reaches.`},
+    {name: 'Satellite clouds (NOAA, the gap)', ok: !!GEO?.noaa, state: GEO?.noaa ? `Mosaic from ${ago(GEO.noaa.time)}` : 'Loading or unavailable', note: 'NOAA’s hourly global mosaic of weather satellites (GMGSI), which includes EUMETSAT’s Meteosat over Europe, Africa and the Indian Ocean. Coarser (about 8 km) and hourly, so it’s used only where NASA’s feed can’t see. Averaged to a quarter degree by Eyes Up every hour.'},
+    {name: 'Clear skies (model)', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours. Drawn only where no satellite picture reaches (near the poles, or a satellite feed is down), and used for the clear-skies number.'},
     {name: 'Meteors', ok: !!MET, state: MET ? `Yesterday · ${metSpan()}` : 'Loading or unavailable', note: 'Global Meteor Network (CC BY 4.0): meteors filmed by its cameras worldwide in the latest full day of data, replayed on the map in the order they happened, plus its 24-hour shower activity forecast. Not live: GMN publishes each day once it’s done. Checked every 6 hours.'},
     {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'None yet', note: 'Emailed in, checked by hand, pinned to the middle of the sender’s country or continent.'}
   ];
@@ -679,8 +680,8 @@ function cloudAt(lat, lon) {
 // ---- Satellite clouds: NASA GIBS infrared from three weather satellites, a new picture every 10 minutes.
 // Infrared sees temperature: cloud tops are cold, ground and sea are warm, so cold pixels become the white veil.
 // Low, warm cloud is hard to tell from the ground, and very cold ground (winter nights inland) can pass for cloud.
-// No GIBS layer covers Europe, Africa, the Middle East or India, and the views fade out near the poles,
-// so the weather model's veil stays there. Each satellite's weight fades out towards the edge of its view.
+// No GIBS layer covers Europe, Africa, the Middle East or India, so NOAA's hourly mosaic fills that gap (see loadGap);
+// the views fade out near the poles, where the weather model's veil stays. Each satellite's weight fades out towards the edge of its view.
 const GIBS = 'https://gibs.earthdata.nasa.gov';
 const GEO_SATS = [   // sub-satellite longitudes: GOES-19, GOES-18, Himawari-9
   {id: 'GOES-East_ABI_Band13_Clean_Infrared', name: 'GOES-East', lon: -75.2},
@@ -740,20 +741,50 @@ async function loadGeo() {
       throw new Error('only empty pictures');
     } catch (e) { console.warn('satellite', s.name, e); }
   }));
-  const sats = GEO_SATS.filter(s => GEO_FRAMES[s.id] && Date.now() - GEO_FRAMES[s.id].time < 3 * 3600e3);  // older than 3 h: let the model take over
-  if (!sats.length) { GEO = null; return; }
+  await loadGap();
+  const fresh = f => f && Date.now() - f.time < 3 * 3600e3;   // older than 3 h: let the next source take over
+  const sats = GEO_SATS.filter(s => fresh(GEO_FRAMES[s.id])), gap = fresh(GAP) ? GAP : null;
+  if (!sats.length && !gap) { GEO = null; return; }
+  // NASA wherever a satellite sees well; NOAA's hourly mosaic for the rest; the model only where neither reaches.
   const k = document.createElement('canvas'); k.width = GEO_W; k.height = GEO_H; const kc = k.getContext('2d'), out = kc.createImageData(GEO_W, GEO_H), o = out.data;
+  const cover = new Float32Array(GEO_W * GEO_H), alpha = cl => Math.min(.62, Math.pow(cl, 1.15) * .7);
   for (let y = 0; y < GEO_H; y++) { const lat = 90 - (y + .5) * 180 / GEO_H;
     for (let x = 0; x < GEO_W; x++) { const lon = -180 + (x + .5) * 360 / GEO_W, i = y * GEO_W + x;
       let sw = 0, sc = 0, wmax = 0;
       for (const s of sats) { const v = GEO_FRAMES[s.id].c[i]; if (v < 0) continue; const w = geoWeight(lat, lon, s.lon); if (!w) continue; sw += w; sc += w * v; wmax = Math.max(wmax, w); }
-      if (!sw) continue; const cl = sc / sw, j = i * 4;
-      o[j] = 232; o[j + 1] = 238; o[j + 2] = 246; o[j + 3] = Math.round(wmax * Math.min(.62, Math.pow(cl, 1.15) * .7) * 255); } }
+      const gv = gap ? gap.c[i] : -1, wg = gv >= 0 ? 1 - wmax : 0;
+      const a = (sw ? wmax * alpha(sc / sw) : 0) + (wg ? wg * alpha(gv) : 0); cover[i] = wmax + wg;
+      if (!cover[i]) continue; const j = i * 4;
+      o[j] = 232; o[j + 1] = 238; o[j + 2] = 246; o[j + 3] = Math.round(a * 255); } }
   kc.putImageData(out, 0, 0);
-  const wt = new Float32Array(360 * 180);
-  for (let y = 0; y < 180; y++) for (let x = 0; x < 360; x++) { let w = 0; for (const s of sats) w = Math.max(w, geoWeight(89.5 - y, -179.5 + x, s.lon)); wt[y * 360 + x] = w; }
-  GEO = {img: k, wt, time: Math.min(...sats.map(s => GEO_FRAMES[s.id].time)), names: sats.map(s => s.name)};
+  const wt = new Float32Array(360 * 180), sx = GEO_W / 360, sy = GEO_H / 180;
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 360; x++) wt[y * 360 + x] = cover[Math.floor((y + .5) * sy) * GEO_W + Math.floor((x + .5) * sx)];
+  const nasa = sats.length ? {time: Math.min(...sats.map(s => GEO_FRAMES[s.id].time)), names: sats.map(s => s.name)} : null;
+  GEO = {img: k, wt, nasa, noaa: gap ? {time: gap.time} : null, time: Math.min(...[nasa?.time, gap?.time].filter(Boolean))};
   LIVE.geo = GEO.time;
+}
+// ---- Gap clouds: NOAA's hourly global mosaic (GMGSI), which includes EUMETSAT's Meteosat over Europe, Africa and
+// the Indian Ocean. The "Gap clouds" Action averages it to 0.25° and saves it on the `sat` branch (scripts/gap_clouds.py).
+// Grey value = GMGSI's 0-255 infrared scale; GAP_T turns it into °C. Matched against NASA's GOES-East picture
+// of the same hour (Nov 29, 2026, about 180,000 points, median of each step).
+const SAT_RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/sat/';
+const GAP_T = [[40, 35], [60, 26], [80, 14], [100, 4], [120, -5], [140, -14], [160, -24], [180, -36], [200, -54], [210, -62], [255, -90]];
+let GAP = null;                           // {time, c (cloud 0..1, or -1 where no data)}
+function gapTemp(v) { if (v <= GAP_T[0][0]) return GAP_T[0][1];
+  for (let k = 1; k < GAP_T.length; k++) if (v <= GAP_T[k][0]) { const [v0, t0] = GAP_T[k - 1], [v1, t1] = GAP_T[k]; return t0 + (t1 - t0) * (v - v0) / (v1 - v0); }
+  return GAP_T[GAP_T.length - 1][1]; }
+async function loadGap() {
+  try {
+    const meta = await getJSON(SAT_RAW + 'gap-clouds.json'), time = Date.parse(meta.time);
+    if (!isFinite(time) || GAP?.time === time) return;
+    const im = await geoImg(SAT_RAW + 'gap-clouds.png?t=' + time);
+    const k = document.createElement('canvas'); k.width = GEO_W; k.height = GEO_H; const kc = k.getContext('2d', {willReadFrequently: true});
+    kc.drawImage(im, 0, 0, GEO_W, GEO_H); const px = kc.getImageData(0, 0, GEO_W, GEO_H).data;
+    const c = new Float32Array(GEO_W * GEO_H);
+    for (let i = 0, j = 0; i < c.length; i++, j += 4)
+      c[i] = px[j + 3] < 128 ? -1 : Math.max(0, Math.min(1, (GEO_WARM - gapTemp(px[j])) / (GEO_WARM - GEO_COLD)));
+    GAP = {time, c};
+  } catch (e) { console.warn('gap clouds', e); }
 }
 const geoWt = (lat, lon) => GEO ? GEO.wt[Math.max(0, Math.min(179, Math.floor(90 - lat))) * 360 + ((Math.floor(lon + 180) % 360) + 360) % 360] : 0;
 // Aurora: NOAA's percent chance, nearest 1° grid point.
@@ -848,11 +879,18 @@ function replayFrame(now) {
   const bar = $('rpBar'); if (bar) bar.style.width = (phase / REPLAY_MS * 100).toFixed(2) + '%';
 }
 requestAnimationFrame(replayFrame);
-// legend ages
+// legend ages. Each cloud source is named with its own age, so the two satellite feeds never pass for one.
+function cloudSources(model) {
+  const age = t => ago(t).replace(' ago', ' old'), n = GEO?.nasa, o = GEO?.noaa;
+  if (n && o) return `· NASA satellite, every 10 min, ${age(n.time)} · NOAA hourly mosaic over Europe, Africa and India, ${age(o.time)} · ${model} at the poles`;
+  if (n) return `· NASA satellite, every 10 min, ${age(n.time)} · ${model} over Europe, Africa, India and the poles`;
+  if (o) return `· NOAA hourly satellite mosaic, ${age(o.time)} · ${model} at the poles`;
+  return `· ${model}`;
+}
 function legendAges() {
   document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
-  document.querySelectorAll('.agCld').forEach(c => { c.textContent = GEO ? `· satellite, ${ago(GEO.time).replace(' ago', ' old')} · ${model} over Europe, Africa, India and the poles` : `· ${model}`; });
+  document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
 }
 setInterval(legendAges, 60000);
 function drawMap() {
@@ -1054,7 +1092,7 @@ function ticker() {
                `<b>Why they cluster</b> meteors fall everywhere; the map shows them where Global Meteor Network cameras are watching`] : []),
     ...(top ? [`<b>Busiest shower</b> ${esc(showerName(top.code))}: ${top.n} meteors in that day (GMN)`] : []),
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
-    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · NASA GIBS satellite clouds (NOAA GOES, JMA Himawari) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
+    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
     ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
     ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
