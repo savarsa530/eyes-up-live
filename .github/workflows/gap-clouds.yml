@@ -1,0 +1,44 @@
+name: Gap clouds (hourly)
+
+# NOAA's hourly satellite mosaic, saved as a small picture for the parts of the map
+# NASA GIBS doesn't cover (Europe, Africa, the Middle East, India). See scripts/gap_clouds.py.
+# The picture goes to the `sat` branch, which is replaced every run (one commit, no history),
+# so main stays clean and the repo doesn't grow.
+
+on:
+  schedule:
+    - cron: "47 * * * *"   # NOAA posts each hour's mosaic about 35 minutes after the hour
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gap-clouds
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install numpy netCDF4 Pillow
+      - name: Make the picture
+        run: python scripts/gap_clouds.py sat-out
+      - name: Replace the sat branch
+        working-directory: sat-out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b sat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf 'Made every hour by the "Gap clouds" Action from NOAA GMGSI. Replaced each run; do not edit.\n' > README.md
+          git add -A
+          git commit -q -m "Gap clouds $(python -c 'import json;print(json.load(open("gap-clouds.json"))["time"])')"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sat
