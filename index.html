@@ -170,9 +170,29 @@ body.bc.preview .ctl{display:flex}
 .replay .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff)}
 .replay .cov{font-size:11px;color:var(--faint)}
 .mapwrap .legend{bottom:50px}#bcMap .legend{bottom:48px}
-#bcMap .replay{font-size:14px;top:14px}#bcMap .replay .cov{font-size:12.5px}
+#bcMap .replay{font-size:14px;top:14px;left:18px}#bcMap .replay .cov{font-size:12.5px}
 .legend i.grad{width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff);vertical-align:1px}
 .legend em{font-style:normal;color:var(--faint)}
+/* Map views (#9): one thing at a time on the map, with a title card in the corner */
+#cld,#met,#sky{transition:opacity .6s}
+.mapwrap.vfade #cld,.mapwrap.vfade #met,.mapwrap.vfade #sky,.mapwrap.vfade .replay{opacity:0}
+.replay{transition:opacity .6s}
+.replay .vt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.replay .vt b{font:500 15px/1.2 var(--title);color:var(--ink);letter-spacing:.01em}
+#bcMap .replay .vt b{font-size:22px}
+.vtag{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:4px;font:600 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.vtag.live{background:#d62f3c;color:#fff}.vtag.live i{width:6px;height:6px;border-radius:50%;background:#fff}
+.vtag.rp{background:rgba(255,159,90,.2);color:#ffd9a8;border:1px solid rgba(255,159,90,.45)}
+.vtag.age{background:rgba(220,232,250,.1);color:var(--ink);border:1px solid var(--line)}
+#bcMap .vtag{font-size:12px;padding:3px 9px}
+.replay .clock{font:500 15px var(--mono);color:var(--ink);margin-top:5px;font-variant-numeric:tabular-nums}
+.replay .clock span{display:block;color:var(--muted);font-size:max(12px,.55em);margin-top:2px}
+#bcMap .replay .clock{font-size:26px}
+.replay .ticks{display:flex;gap:4px;margin:6px 0 5px}
+.replay .ticks i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+.replay .ticks i.on{background:#e8eef6}.replay .ticks i.miss{background:rgba(233,189,102,.6)}
+.replay .miss{color:var(--home)}
+#bcMap .replay{max-width:560px}#bcMap .replay .cov{font-size:14px}
 .watch{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:500 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .watch:hover{border-color:var(--mint);color:var(--ink)}
 .watch.on{border-color:#ff6b6b;color:#fff;background:rgba(214,47,60,.18)}
@@ -238,20 +258,25 @@ body.bc.preview .ctl{display:flex}
   </div>
 </header>
 
-<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds are weather satellites’ infrared pictures, not live but recent: NASA’s, refreshed every 10 minutes and about half an hour to an hour old, over the Americas, the Pacific, East Asia and Australia; NOAA’s hourly mosaic, about an hour old, over Europe, Africa and India. Near the poles, where no satellite sees well, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers.</div>
+<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds are weather satellites’ infrared pictures, not live but recent: NASA’s, refreshed every 10 minutes and about half an hour to an hour old, over the Americas, the Pacific, East Asia and Australia; NOAA’s hourly mosaic, about an hour old, over Europe, Africa and India. Near the poles, where no satellite sees well, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers. On the stream the map takes turns: the last 6 hours of clouds (one satellite picture an hour, the newest usually 40 to 90 minutes old), yesterday’s meteors, then the satellites overhead right now, worked out live from their published orbits.</div>
 
 <div class="stage">
   <div class="mapwrap" id="mapFig">
     <canvas id="map" aria-label="Satellite map of Earth with aurora, clouds, the space station, meteors and viewer sky photos"></canvas>
+    <canvas id="cld" aria-hidden="true"></canvas>
     <canvas id="met" aria-hidden="true"></canvas>
+    <canvas id="sky" aria-hidden="true"></canvas>
     <svg id="marks" aria-hidden="true"></svg>
     <div class="replay" id="replay" hidden></div>
     <div class="legend">
-      <span><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
-      <span><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
-      <span><i style="background:var(--photo)"></i>Viewer photo</span><span><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
+      <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
+      <span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, last 6 hours <em class="agLoop">· satellite infrared, one picture an hour</em></span>
+      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
+      <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
+      <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
+      <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
-    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
+    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
 
   <section class="band">
@@ -281,7 +306,9 @@ body.bc.preview .ctl{display:flex}
       <div class="key">
         <span><i style="background:var(--aurora)"></i>Green glow is NOAA’s forecast of where aurora is likely in the next hour.</span>
         <span><i style="background:#cfd6e2"></i>White is cloud. Over the Americas, the Pacific, East Asia and Australia it’s the latest infrared picture from the GOES-East, GOES-West and Himawari weather satellites, about half an hour to an hour old: cold cloud tops show up best; low, warm cloud can be missed and very cold ground can look like cloud. Over Europe, Africa and India it’s NOAA’s hourly satellite mosaic instead (it includes Europe’s Meteosat satellites): a little softer and up to an hour older. Near the poles no satellite sees well, so the blurry grey there is a weather model’s estimate on a coarse grid. The Map key gives each source’s age. Dark patches on the night side are clear skies.</span>
+        <span><i style="background:#e8eef6"></i>The Clouds view plays the last 6 hours, one satellite picture an hour, each dissolving into the next over a second (the dissolve is a transition, not a picture). The clock in the corner gives each picture’s real hour.</span>
         <span><i style="background:var(--iss)"></i>The white dot is the space station; the dashed line is its next orbit.</span>
+        <span><i style="background:#e8f0ff"></i>The Satellites view shows the ~160 brightest satellites with a trail of their last 10 minutes, one Starlink satellite in six as small blue dots, and Tiangong (gold) and Hubble labelled, all worked out live from CelesTrak’s published orbits.</span>
         <span><i style="background:linear-gradient(90deg,#b2412d,#ffe2a6,#f4f8ff)"></i>Meteors are a replay of yesterday’s sky: real meteors filmed by the Global Meteor Network’s cameras, shown in the order they happened, about a day squeezed into a few minutes. Colour shows brightness, from dim ember red to white-hot. They cluster where GMN has cameras (Europe, the US, Australia and New Zealand), not where most meteors fall; meteors hit the air all over the planet.</span>
         <span><i style="background:var(--photo)"></i>Purple squares are viewer photos, pinned to the middle of the sender’s country or continent, never where they live.</span>
         <span><i style="background:#cfd6e2;border-radius:50%"></i>The small grey disc is where the Moon is straight overhead.</span>
@@ -296,6 +323,11 @@ body.bc.preview .ctl{display:flex}
     <div class="seg" role="group" aria-label="Region" id="regionBtns"></div>
     <p class="note">The stream steps through these every 20 seconds. Each pick is checked for this evening at 9 pm local time: high enough to see, and away from the Moon for the harder ones.</p>
     <p><a href="#stream">Open the broadcast view</a>, the 16:9 screen for the stream. Add <code>#stream</code> to the address for a clean version with no buttons.</p>
+  </div>
+  <div class="card">
+    <h2>Map view</h2>
+    <div class="seg" role="group" aria-label="Map view" id="viewBtns"></div>
+    <p class="note">The stream takes turns: clouds over the last 6 hours (2 min), yesterday’s meteors replayed (3 min), then the satellites overhead right now (2 min). Here you can pick one, or see everything at once with the newest clouds.</p>
   </div>
   <div class="card">
     <h2>Send your sky</h2>
@@ -644,6 +676,8 @@ function renderLayers() {
     {name: 'Space station', ok: !!SAT, state: st(SAT), note: 'Position worked out in the page from CelesTrak’s published orbit, refreshed every few hours.'},
     {name: 'Satellite clouds (NASA)', ok: !!GEO?.nasa, state: GEO?.nasa ? `Picture from ${ago(GEO.nasa.time)}` : 'Loading or unavailable', note: `Infrared pictures from ${GEO?.nasa ? GEO.nasa.names.join(', ') : 'GOES-East, GOES-West and Himawari'} through NASA GIBS, checked every 10 minutes; GIBS publishes each picture about half an hour to an hour after it’s taken. Covers the Americas, the Pacific, East Asia and Australia, and comes first wherever it reaches.`},
     {name: 'Satellite clouds (NOAA, the gap)', ok: !!GEO?.noaa, state: GEO?.noaa ? `Mosaic from ${ago(GEO.noaa.time)}` : 'Loading or unavailable', note: 'NOAA’s hourly global mosaic of weather satellites (GMGSI), which includes EUMETSAT’s Meteosat over Europe, Africa and the Indian Ocean. Coarser (about 8 km) and hourly, so it’s used only where NASA’s feed can’t see. Averaged to a quarter degree by Eyes Up every hour.'},
+    {name: 'Cloud loop, last 6 hours', ok: !!LOOP, state: LOOP ? `6 hours to ${hhmm(LOOP.end)}` : 'Loads with the Clouds view', note: 'One whole-globe picture per hour for the last 6 hours, from the same NASA and NOAA satellite pictures and the model at the poles, built every 30 minutes by a GitHub Action. Each hour dissolves into the next over a second; nothing in between is drawn. The newest hour is usually 40 to 90 minutes old, because NOAA posts its mosaic about 35 minutes after the hour.'},
+    {name: 'Satellites', ok: !!SKY, state: SKY ? `Live · orbits fetched ${ago(SKY.updated || SKY.at)}` : 'Loads with the Satellites view', note: 'The ~160 brightest satellites with a 10-minute trail, one Starlink satellite in six, Tiangong and Hubble, worked out live in the page from CelesTrak’s published orbits (refreshed every 6 hours).'},
     {name: 'Clear skies (model)', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours. Drawn only where no satellite picture reaches (near the poles, or a satellite feed is down), and used for the clear-skies number.'},
     {name: 'Meteors', ok: !!MET, state: MET ? `Yesterday · ${metSpan()}` : 'Loading or unavailable', note: 'Global Meteor Network (CC BY 4.0): meteors filmed by its cameras worldwide in the latest full day of data, replayed on the map in the order they happened, plus its 24-hour shower activity forecast. Not live: GMN publishes each day once it’s done. Checked every 6 hours.'},
     {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'None yet', note: 'Emailed in, checked by hand, pinned to the middle of the sender’s country or continent.'}
@@ -764,7 +798,7 @@ async function loadGeo() {
   LIVE.geo = GEO.time;
 }
 // ---- Gap clouds: NOAA's hourly global mosaic (GMGSI), which includes EUMETSAT's Meteosat over Europe, Africa and
-// the Indian Ocean. The "Gap clouds" Action averages it to 0.25° and saves it on the `sat` branch (scripts/gap_clouds.py).
+// the Indian Ocean. The "Cloud loop" Action averages it to 0.25° and saves it on the `sat` branch (scripts/cloud_loop.py, gap_clouds.py).
 // Grey value = GMGSI's 0-255 infrared scale; GAP_T turns it into °C. Matched against NASA's GOES-East picture
 // of the same hour (Nov 29, 2026, about 180,000 points, median of each step).
 const SAT_RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/sat/';
@@ -854,11 +888,13 @@ function streak(m, W, H, head, alpha) {
 function drawMetStatic() {   // reduced motion: the whole day at once, faint first so the bright ones sit on top
   const W = fig.clientWidth, H = fig.clientHeight; mctx.setTransform(metDpr, 0, 0, metDpr, 0, 0); mctx.clearRect(0, 0, W, H);
   if (!MET) return; for (let i = MET.m.length - 1; i >= 0; i--) streak(MET.m[i], W, H, 1, .35 + .6 * metB(MET.m[i][4]));
-  const rp = $('replay'); rp.hidden = false; rp.innerHTML = `<b>Yesterday’s meteors</b> · ${esc(metSpan())} · Global Meteor Network<div class="cov">Shown where GMN cameras watch, not where meteors fall</div>`;
+  const rp = $('replay'); rp.hidden = false; rp.innerHTML = viewCard('Meteors · yesterday', ['rp', 'Not live'], esc(metSpan()), '', 'Global Meteor Network cameras · shown where cameras watch, not where meteors fall');
 }
-let lastFrame = 0, lastClock = '';
+let lastFrame = 0, lastClock = '', metShown = false;
 function replayFrame(now) {
   requestAnimationFrame(replayFrame);
+  if (!on('met')) { if (metShown) { metShown = false; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, mc.width, mc.height); } return; }
+  metShown = true;
   if (REDUCED || !MET || !dayImg || now - lastFrame < 33) return; lastFrame = now;   // about 30 frames a second
   const W = fig.clientWidth, H = fig.clientHeight, ord = order(), span = metSecs();
   const phase = (Date.now() % REPLAY_MS), scale = REPLAY_MS / span;       // ms of replay per second of real time
@@ -875,10 +911,158 @@ function replayFrame(now) {
   const at = new Date(Date.parse(MET.from) + phase / scale * 1000), clock = hasTimes() ? `${at.toISOString().slice(11, 16)} UTC, ${fmtDate(at)}` : `the day to ${metDay()}`;
   const rp = $('replay'); rp.hidden = false;
   if (clock !== lastClock) { lastClock = clock;
-    rp.innerHTML = `<b>Replaying yesterday’s meteors</b> · ${esc(clock)}<div class="bar"><i id="rpBar"></i></div><div class="cov">Global Meteor Network cameras · not live · shown where cameras watch, not where meteors fall</div>`; }
+    rp.innerHTML = viewCard('Meteors · yesterday, replayed', ['rp', 'Replay'], esc(clock), '<div class="bar"><i id="rpBar"></i></div>', 'Global Meteor Network cameras · not live · a day in 5 minutes · shown where cameras watch, not where meteors fall'); }
   const bar = $('rpBar'); if (bar) bar.style.width = (phase / REPLAY_MS * 100).toFixed(2) + '%';
 }
 requestAnimationFrame(replayFrame);
+// ---- Map views (#9). On the stream the map takes turns showing one thing at a time:
+// A clouds over the last 6 hours, B yesterday's meteors replayed, C satellites right now.
+// Day and night, the Moon, the Look up tonight circle and viewer photos stay in every view.
+// #page shows everything at once ('all', with the live cloud layer) unless a view is picked.
+const MAP_VIEWS = [
+  {k: 'clouds', ms: 2 * 60000, name: 'Clouds, last 6 h'},
+  {k: 'meteors', ms: 3 * 60000, name: 'Meteors'},
+  {k: 'sats', ms: 2 * 60000, name: 'Satellites'}];
+// What each view draws. 'live' is the newest-picture cloud layer (#7); 'loop' is the 6-hour cloud loop.
+const VIEW_LAYERS = {all: ['aurora', 'live', 'met', 'iss'], clouds: ['aurora', 'loop'], meteors: ['met'], sats: ['aurora', 'sats', 'iss']};
+// Broadcast views that should ALSO show the newest clouds, e.g. ['sats']. Empty: clouds only in the clouds view.
+const LIVE_CLOUDS_IN = [];
+let mapView = 'all', pageView = 'all', viewI = -1, viewTimer = null;
+// If the loop can't be loaded (e.g. before the Cloud loop Action's first run), the clouds view shows the newest picture instead, and says so.
+let loopMissing = false;
+const on = l => VIEW_LAYERS[mapView].includes(l) || (l === 'live' && (LIVE_CLOUDS_IN.includes(mapView) || (mapView === 'clouds' && loopMissing && !LOOP)));
+function refreshGeo() { if (on('live')) loadGeo().then(() => { drawMap(); renderLayers(); }); }   // the page's own 10-min GIBS fetch, only while it's drawn
+function setMapView(k, instant) {
+  const changed = k !== mapView, wrap = $('mapFig');
+  const go = () => {
+    mapView = k; FIRE_ON = new Set(); lastClock = ''; loopKey = ''; loopStart = performance.now();
+    document.querySelectorAll('#mapFig .legend > span').forEach(s => { s.hidden = !(s.dataset.v || '').split(' ').includes(k); });
+    document.querySelectorAll('#viewBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
+    if (on('loop')) loadLoop(); if (on('sats')) loadSats(); if (on('live') && !GEO) refreshGeo();
+    $('replay').hidden = !(on('met') || on('loop') || on('sats'));
+    if (k === 'clouds') $('replay').innerHTML = loopMissing && !LOOP ? loopMissingCard() : viewCard('Clouds · last 6 hours', null, '', '', 'Loading the last 6 hours of satellite pictures…');
+    drawMap(); if (document.body.classList.contains('bc')) renderKey();
+    wrap.classList.remove('vfade');
+  };
+  if (changed && !instant && !REDUCED) { wrap.classList.add('vfade'); setTimeout(go, 600); } else go();
+}
+function nextView(instant) { clearTimeout(viewTimer); viewI = (viewI + 1) % MAP_VIEWS.length; setMapView(MAP_VIEWS[viewI].k, instant === true); viewTimer = setTimeout(nextView, MAP_VIEWS[viewI].ms); }
+$('viewBtns').innerHTML = [{k: 'all', name: 'Everything'}, ...MAP_VIEWS].map(v => `<button type="button" data-v="${v.k}">${esc(v.name)}</button>`).join('');
+$('viewBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pageView = b.dataset.v; setMapView(pageView); } });
+// The title card in the map's top-left corner. tag: ['live'|'rp'|'age', text]
+const viewCard = (title, tag, clock, mid, foot) => `<div class="vt">${tag ? `<span class="vtag ${tag[0]}">${tag[0] === 'live' ? '<i></i>' : ''}${esc(tag[1])}</span>` : ''}<b>${esc(title)}</b></div>${clock ? `<div class="clock">${clock}</div>` : ''}${mid || ''}${foot ? `<div class="cov">${foot}</div>` : ''}`;
+
+// ---- View A: the 6-hour cloud loop. Built every 30 minutes by the "Cloud loop" Action (scripts/cloud_loop.py):
+// one whole-globe picture per hour, each blended from NASA GIBS, NOAA's mosaic and the model at the poles, saved on
+// the `sat` branch. Frames dissolve into each other over a second; that's a transition, not an invented picture.
+const LOOP_STEP = 5000, LOOP_FADE = 1000, LOOP_HOLD = 2000;   // ms per hour, dissolve, extra pause on the newest hour
+let LOOP = null, loopStart = 0, loopKey = '', loopLoading = null;
+async function loadLoop() {
+  if (loopLoading) return loopLoading;
+  loopLoading = (async () => {
+    try {
+      const meta = await getJSON(SAT_RAW + 'cloud-loop.json');
+      if (!meta?.frames?.length || LOOP?.made === meta.made) return;
+      const frames = await Promise.all(meta.frames.map(async f => ({...f, time: Date.parse(f.t), img: await geoImg(SAT_RAW + f.file + '?v=' + encodeURIComponent(f.made || meta.made))})));
+      LOOP = {made: meta.made, end: Date.parse(meta.end), model: meta.model, frames}; LIVE.loop = LOOP.end; loopKey = '';
+      if (loopMissing) { loopMissing = false; drawMap(); }
+      renderLayers();
+    } catch (e) {
+      console.warn('cloud loop', e);
+      if (!LOOP && !loopMissing) { loopMissing = true; if (mapView === 'clouds') { $('replay').innerHTML = loopMissingCard(); refreshGeo(); drawMap(); } }
+    }
+  })();
+  try { await loopLoading; } finally { loopLoading = null; }
+}
+const loopMissingCard = () => viewCard('Clouds · newest picture', ['age', 'Not live'], '', '', 'The 6-hour loop isn’t available right now, so this is the newest satellite picture instead · NASA GIBS · NOAA mosaic · model at the poles');
+const hhmm = t => new Date(t).toISOString().slice(11, 16) + ' UTC';
+function loopFrame(now) {
+  requestAnimationFrame(loopFrame);
+  const c = $('cld'), W = fig.clientWidth, H = fig.clientHeight;
+  if (!on('loop') || !LOOP || !dayImg || !W) { if (loopKey !== 'off') { loopKey = 'off'; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
+  const fr = LOOP.frames, n = fr.length, cyc = n * LOOP_STEP + LOOP_HOLD;
+  let t = REDUCED ? cyc - 1 : (now - loopStart) % cyc, i = Math.min(n - 1, Math.floor(t / LOOP_STEP)), into = t - i * LOOP_STEP;
+  // dissolve into the next hour at the end of each step; the newest hour holds, then dips out and the loop starts again
+  let a = 1, b = null, f = 0;
+  if (i < n - 1 && into > LOOP_STEP - LOOP_FADE) { b = i + 1; f = (into - (LOOP_STEP - LOOP_FADE)) / LOOP_FADE; }
+  else if (i === n - 1 && t > cyc - 500) a = (cyc - t) / 500;
+  else if (i === 0 && into < 500 && !REDUCED) a = into / 500;
+  const key = `${W}x${H}:${i}:${b}:${Math.round(f * 24)}:${Math.round(a * 12)}`;
+  const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); loopKey = ''; }
+  if (key !== loopKey) {
+    loopKey = key; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+    x.globalAlpha = a * (1 - f); drawImageView(x, fr[i].img, W, H);
+    if (b != null) { x.globalAlpha = f; drawImageView(x, fr[b].img, W, H); }
+    x.globalAlpha = 1;
+    const m = Math.round((Date.now() - LOOP.end) / 60000), age = m < 90 ? `${m} min old` : `${Math.floor(m / 60)} h ${m % 60} min old`;
+    const cur = fr[f > .5 && b != null ? b : i];
+    const miss = cur.missing?.length ? `<div class="cov miss">${hhmm(cur.time)}: ${esc(cur.missing.join(', '))} missing this hour, weather model there</div>` : '';
+    $('replay').innerHTML = viewCard('Clouds · last 6 hours', ['age', age],
+      `${hhmm(cur.time)}<span>${cur.time === LOOP.end ? 'newest hour' : `${Math.round((LOOP.end - cur.time) / 3600e3)} h before`} · 6 hours to ${hhmm(LOOP.end)}</span>`,
+      `<div class="ticks">${fr.map(q => `<i class="${q === cur ? 'on' : q.missing?.length ? 'miss' : ''}"></i>`).join('')}</div>${miss}`,
+      'Weather satellites’ infrared, one picture an hour · not live · NASA GIBS (GOES, Himawari) · NOAA mosaic over Europe, Africa and India · model at the poles');
+  }
+}
+requestAnimationFrame(loopFrame);
+
+// ---- View C: satellites, worked out live in the page from CelesTrak orbits (sats.tle on the `sat` branch,
+// refreshed every 6 hours by the Cloud loop Action): the ~160 brightest with a 10-minute trail, 1 in 6 Starlink,
+// and the space station, Tiangong and Hubble labelled. The space station itself comes from data/iss.tle as before.
+const SKY_TRAIL = 10, SKY_MS = 1000;
+const SAT_IDS = {iss: '25544', css: '48274', hst: '20580'};
+let SKY = null, skyLoading = null, lastSky = 0, skyMarks = 0;
+async function loadSats() {
+  if (SKY && Date.now() - SKY.at < 3 * 3600e3) return; if (skyLoading) return skyLoading;
+  skyLoading = (async () => {
+    try {
+      const [txt, meta] = await Promise.all([getText(SAT_RAW + 'sats.tle'), getJSON(SAT_RAW + 'sats.json').catch(() => ({}))]);
+      const l = txt.trim().split(/\r?\n/), list = [];
+      for (let k = 0; k + 2 < l.length; k += 3) {
+        if (!l[k + 1]?.startsWith('1 ') || !l[k + 2]?.startsWith('2 ')) continue;
+        const rec = satellite.twoline2satrec(l[k + 1].trim(), l[k + 2].trim()); if (rec.error) continue;
+        const name = l[k].trim(), cat = l[k + 1].slice(2, 7).trim();
+        list.push({name, cat, rec, kind: cat === SAT_IDS.iss ? 'iss' : cat === SAT_IDS.css ? 'css' : cat === SAT_IDS.hst ? 'hst' : /^STARLINK/.test(name) ? 'stl' : 'bright'});
+      }
+      if (list.length < 20) throw new Error('only ' + list.length + ' satellites');
+      SKY = {list, at: Date.now(), updated: Date.parse(meta.updated) || null, every: meta.starlink_every || 6,
+        nBright: list.filter(s => s.kind === 'bright' || s.kind === 'css' || s.kind === 'hst').length, nStl: list.filter(s => s.kind === 'stl').length};
+      LIVE.sats = SKY.updated; lastSky = 1; skyMarks = 0; renderLayers(); if (document.body.classList.contains('bc')) renderKey();
+    } catch (e) { console.warn('satellites', e); }
+  })();
+  try { await skyLoading; } finally { skyLoading = null; }
+}
+function satAt(rec, ms) { const d = new Date(ms), pv = satellite.propagate(rec, d); if (!pv || !pv.position) return null;
+  const g = satellite.eciToGeodetic(pv.position, satellite.gstime(d)); return [satellite.degreesLat(g.latitude), satellite.degreesLong(g.longitude)]; }
+function skyFrame(now) {
+  requestAnimationFrame(skyFrame);
+  const c = $('sky'), W = fig.clientWidth, H = fig.clientHeight;
+  if (!on('sats') || !dayImg || !W) { if (lastSky) { lastSky = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
+  if (now - lastSky < SKY_MS) return; lastSky = now;
+  const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const t = Date.now(), big = W > 900;
+  if (SKY) {
+    x.fillStyle = 'rgba(127,184,255,.7)';                       // Starlink: small dots, no trails
+    const sz = big ? 2.4 : 1.6;
+    for (const s of SKY.list) { if (s.kind !== 'stl') continue; const p = satAt(s.rec, t); if (!p) continue; const [px, py] = P(p[0], p[1], W, H); x.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
+    for (const s of SKY.list) {                                  // the brightest: a fading trail of the last 10 minutes, then a dot
+      if (s.kind === 'stl' || s.kind === 'iss') continue;
+      const col = s.kind === 'css' ? '255,210,122' : s.kind === 'hst' ? '185,216,255' : '232,240,255', pts = [];
+      for (let m = SKY_TRAIL; m >= 0; m--) { const p = satAt(s.rec, t - m * 60e3); if (p) pts.push(P(p[0], p[1], W, H)); }
+      if (pts.length < 2) continue;
+      for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; if (Math.abs(x1 - x0) > W / 2) continue;
+        x.strokeStyle = `rgba(${col},${(.05 + .4 * k / pts.length).toFixed(3)})`; x.lineWidth = big ? 1.4 : 1; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+      const [hx, hy] = pts[pts.length - 1], r = s.kind === 'bright' ? (big ? 2.3 : 1.6) : (big ? 4 : 3);
+      x.fillStyle = `rgb(${col})`; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill();
+    }
+  }
+  if (now - skyMarks > 5000) { skyMarks = now; drawMarks(); }      // Tiangong and Hubble labels keep up
+  if (!SKY) $('replay').innerHTML = viewCard('Satellites · live now', ['live', 'Live'], '', '', 'Only the space station for now: the satellite list hasn’t loaded yet · CelesTrak orbits');
+  else $('replay').innerHTML = viewCard('Satellites · live now', ['live', 'Live'],
+    `${SKY.nBright} bright satellites<span>+ ${SKY.nStl.toLocaleString('en-US')} Starlink (1 in ${SKY.every} shown)</span>`, '',
+    `Positions worked out right now from CelesTrak orbits${SKY.updated ? ` fetched ${esc(ago(SKY.updated))}` : ''} · trails show the last ${SKY_TRAIL} minutes`);
+}
+requestAnimationFrame(skyFrame);
 // legend ages. Each cloud source is named with its own age, so the two satellite feeds never pass for one.
 function cloudSources(model) {
   const age = t => ago(t).replace(' ago', ' old'), n = GEO?.nasa, o = GEO?.noaa;
@@ -891,6 +1075,9 @@ function legendAges() {
   document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
+  document.querySelectorAll('.agLoop').forEach(c => { c.textContent = LOOP ? `· satellite infrared, one picture an hour, 6 hours to ${hhmm(LOOP.end)} (${ago(LOOP.end).replace(' ago', ' old')}) · model at the poles` : loopMissing ? `· loop unavailable, newest picture instead ${cloudSources('model')}` : '· satellite infrared, one picture an hour'; });
+  document.querySelectorAll('.agSat').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nBright} brightest` : '· live'; });
+  document.querySelectorAll('.agStl').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nStl.toLocaleString('en-US')} shown (1 in ${SKY.every})` : '· live'; });
 }
 setInterval(legendAges, 60000);
 function drawMap() {
@@ -912,10 +1099,10 @@ function drawMap() {
       const cz = Math.sin(lat) * Math.sin(sun.dec) + Math.cos(lat) * Math.cos(sun.dec) * Math.cos(lon - sun.lon);
       const day = Math.max(0, Math.min(1, (cz + .08) / .16)); md.data[k + 3] = Math.round(day * 255);
       // aurora, only where dark
-      let au = Math.max(0, Math.min(1, (auroraAt(latd, lond) - 4) / 36));
+      let au = on('aurora') ? Math.max(0, Math.min(1, (auroraAt(latd, lond) - 4) / 36)) : 0;
       au *= .25 + .75 * (1 - day);
       // cloud
-      const cl = Math.max(0, (cloudAt(latd, lond) - .5) / .5) * (1 - geoWt(latd, lond));   // model only where satellites can't see
+      const cl = on('live') ? Math.max(0, (cloudAt(latd, lond) - .5) / .5) * (1 - geoWt(latd, lond)) : 0;   // model only where satellites can't see
       if (au > .15) { fd.data.set([93, 252, 154, Math.round(Math.min(.7, au * .8) * 255)], k); }
       if (cl > 0) { const a = Math.min(.3, cl * .34) * (1 - (au > .15 ? .5 : 0)); const mix = fd.data[k + 3] / 255;
         fd.data[k] = Math.round(93 * mix + 207 * (1 - mix)); fd.data[k + 1] = Math.round(252 * mix + 214 * (1 - mix)); fd.data[k + 2] = Math.round(154 * mix + 226 * (1 - mix));
@@ -926,9 +1113,10 @@ function drawMap() {
   const dc = day.getContext('2d'); dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.imageSmoothingQuality = 'high';
   drawImageView(dc, dayImg, W, H); dc.globalCompositeOperation = 'destination-in'; dc.drawImage(mask, 0, 0, W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(day, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (GEO) drawImageView(ctx, GEO.img, W, H);                // satellite clouds, under the aurora
+  if (GEO && on('live')) drawImageView(ctx, GEO.img, W, H);   // satellite clouds, under the aurora (the 6-hour loop has its own canvas)
   ctx.filter = `blur(${(W / mw * 1.6).toFixed(1)}px)`; ctx.drawImage(fx, 0, 0, W, H); ctx.filter = 'none';
-  sizeMet(W, H, dpr); if (REDUCED) drawMetStatic();
+  sizeMet(W, H, dpr); if (REDUCED) { if (on('met')) drawMetStatic(); else mctx.clearRect(0, 0, mc.width, mc.height); }
+  loopKey = '';
   drawMarks();
 }
 function drawMarks() {
@@ -937,7 +1125,7 @@ function drawMarks() {
   marks.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const out = [], labels = [], placed = [];
   // space station track ahead
-  const issNow = issAt(now);
+  const issNow = on('iss') ? issAt(now) : null;
   if (issNow) {
   let seg = [], prevX = null;
   for (let m = 0; m <= 95; m += 1) { const [la, lo] = issAt(now + m * 60e3), [x, y] = P(la, lo, W, H);
@@ -953,9 +1141,14 @@ function drawMarks() {
   out.push(`<circle cx="${mx}" cy="${my}" r="${big ? 9 : 6}" fill="#cfd6e2" stroke="#06101f" stroke-width="1.5" opacity=".9"/>`);
   labels.push({x: mx, y: my, top: 'Moon overhead', sub: $('tMoon').textContent, color: '#cfd6e2', pri: 1});
   // the brightest meteors of the day get a dot and a label
-  for (const [i, [la, lo, , , mag, code]] of (MET ? MET.m.slice(0, 3) : []).entries()) { if (!REDUCED && !FIRE_ON.has(i)) continue; const f = {lat: la, lon: lo}, [x, y] = P(f.lat, f.lon, W, H), s = big ? 14 : 9;
+  for (const [i, [la, lo, , , mag, code]] of (MET && on('met') ? MET.m.slice(0, 3) : []).entries()) { if (!REDUCED && !FIRE_ON.has(i)) continue; const f = {lat: la, lon: lo}, [x, y] = P(f.lat, f.lon, W, H), s = big ? 14 : 9;
     out.push(`<line x1="${x - s}" y1="${y - s * .7}" x2="${x}" y2="${y}" stroke="#ff9f5a" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="${big ? 4 : 3}" fill="#ffd9a8"/>`);
     labels.push({x, y, top: mag <= -4 ? 'Fireball' : 'Bright meteor', sub: `mag ${fmtMag(mag)}${code ? ' · ' + showerName(code) : ''} · ${metWhen(i)} · GMN`, color: '#ff9f5a', pri: 0}); }
+  // satellites view: Tiangong and Hubble get a ring and a label (the space station has its own above)
+  if (on('sats') && SKY) for (const s of SKY.list) { if (s.kind !== 'css' && s.kind !== 'hst') continue; const p = satAt(s.rec, now); if (!p) continue;
+    const [x, y] = P(p[0], p[1], W, H), col = s.kind === 'css' ? '#ffd27a' : '#b9d8ff';
+    out.push(`<circle cx="${x}" cy="${y}" r="${big ? 10 : 7}" fill="none" stroke="${col}" stroke-width="1.4"/>`);
+    labels.push({x, y, top: s.kind === 'css' ? 'Tiangong' : 'Hubble', sub: s.kind === 'css' ? 'Chinese space station · live' : 'space telescope · live', color: col, pri: 2.5}); }
   // photos
   PHOTOS.forEach((p, i) => { const [x, y] = P(p.lat, p.lon, W, H), s = big ? 9 : 6, on = i === photo && shows('photo');
     out.push(`<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="2" fill="#c9a8ff" stroke="#06101f" stroke-width="1.5"/>`);
@@ -1092,9 +1285,10 @@ function ticker() {
                `<b>Why they cluster</b> meteors fall everywhere; the map shows them where Global Meteor Network cameras are watching`] : []),
     ...(top ? [`<b>Busiest shower</b> ${esc(showerName(top.code))}: ${top.n} meteors in that day (GMN)`] : []),
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
-    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
+    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak orbits · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
     ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
+    `<b>On the map</b> three views take turns: the last 6 hours of clouds from weather satellites, yesterday’s meteors replayed, and the satellites overhead right now`,
     ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
     photosLocked() ? `<b>Your sky, on this map</b> viewer photos unlock at ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` · ${AUD.sub} so far` : ''}` : `<b>Send your sky</b> email a photo with your country or continent in the subject`
   ].map(t => `<span>${t}</span>`).join('');
@@ -1133,12 +1327,17 @@ const ROT_MS = 18000;
 // Music played under the stream (set up in OBS). Shown in the map key strip and the ticker; '' hides it.
 const MUSIC_CREDIT = 'Music: Scott Buckley, scottbuckley.com.au (CC BY 4.0)';
 // Map key strip (broadcast view): the map's legend and data credits, moved off the map so they never cover it.
+// Only the current view's legend and sources show.
+const VIEW_CREDITS = {
+  clouds: 'Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo model at the poles (CC BY 4.0) · Aurora: NOAA SWPC',
+  meteors: 'Meteors: Global Meteor Network (CC BY 4.0) · IMO (usual shower rates)',
+  sats: 'Orbits: CelesTrak · positions: satellite.js · Aurora: NOAA SWPC'};
 function renderKey() {
-  const items = [...document.querySelectorAll('#mapFig .legend > span')].map(e => e.outerHTML);
-  items.push(`<span class="src">${document.querySelector('#mapFig .credits').innerHTML}</span>`);
+  legendAges();
+  const items = [...document.querySelectorAll('#mapFig .legend > span')].filter(e => (e.dataset.v || '').split(' ').includes(mapView)).map(e => e.outerHTML.replace(' hidden=""', ''));
+  items.push(`<span class="src">${VIEW_CREDITS[mapView] ? `Data: ${esc(VIEW_CREDITS[mapView])} · NASA Blue Marble &amp; Black Marble · Astronomy Engine` : document.querySelector('#mapFig .credits').innerHTML}</span>`);
   if (MUSIC_CREDIT) items.push(`<span class="src">${esc(MUSIC_CREDIT)}</span>`);
   $('keyTrack').innerHTML = items.join('') + items.join('');   // doubled so the loop is seamless
-  legendAges();
 }
 // By the numbers: one topic per set (meteors, aurora, space station, tonight's sky), 15 s each, two sets per visit.
 // The next visit carries on where this one stopped, so every set gets its turn.
@@ -1197,14 +1396,16 @@ function applyHash() {
   const bc = location.hash !== '#page';
   document.body.classList.toggle('bc', bc); document.body.classList.toggle('preview', bc && location.hash !== '#stream');
   const fig = $('mapFig');
-  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); renderKey(); if (!rotTimer) nextPanel(); }
-  else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; bcKind = null; }
+  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); if (!viewTimer) nextView(true); renderKey(); if (!rotTimer) nextPanel(); }
+  else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; bcKind = null;
+    clearTimeout(viewTimer); viewTimer = null; viewI = -1; setMapView(pageView, true); }
   audience();
   requestAnimationFrame(drawMap);
 }
 document.addEventListener('keydown', e => {
   if (!isBc()) return;
   if (e.key === 'ArrowRight') nextPanel();
+  if (e.key === 'v' || e.key === 'V') nextView();    // next map view
   if (e.key === 'm' || e.key === 'M') { cheerPreview = true; step = PANELS.length - 1; nextPanel(); }   // preview the milestone panel (stores nothing)
 });
 setInterval(() => { if (isBc()) clocks(); }, 10000);
@@ -1231,8 +1432,9 @@ async function start() {
   setInterval(() => loadAurora().then(refresh), 15 * 60000);
   setInterval(() => loadSlow().then(refresh), 30 * 60000);
   setInterval(() => loadOrbit().then(refresh), 4 * 3600e3);
-  loadGeo().then(() => { drawMap(); renderLayers(); });       // satellite clouds arrive after the map is up
-  setInterval(() => loadGeo().then(() => { drawMap(); renderLayers(); }), 10 * 60000);
+  refreshGeo();                                               // newest satellite clouds, only if a view draws them
+  setInterval(refreshGeo, 10 * 60000);
+  setInterval(() => { if (on('loop') || isBc()) loadLoop(); }, 10 * 60000);   // the loop is rebuilt every 30 min
 }
 start();
 }

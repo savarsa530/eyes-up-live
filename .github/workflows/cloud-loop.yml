@@ -1,0 +1,51 @@
+name: Cloud loop (every 30 min)
+
+# The 6-hour cloud loop for the map's "Clouds" view: one whole-globe satellite picture per hour,
+# blended from NASA GIBS (GOES-East, GOES-West, Himawari), NOAA's GMGSI mosaic and the model near the poles.
+# See scripts/cloud_loop.py. Also keeps the newest NOAA mosaic for the page's live cloud layer (this job
+# replaced the hourly "Gap clouds" job) and the CelesTrak orbits for the "Satellites" view (refreshed every 6 h).
+# Everything goes to the `sat` branch, which is replaced every run (one commit, no history), so main stays
+# clean and the repo doesn't grow. Past hours are copied from the last run, so each run normally fetches one hour.
+
+on:
+  schedule:
+    - cron: "5,35 * * * *"   # NOAA posts each hour's mosaic ~35 min after the hour; GitHub often starts 5-20 min late
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-loop
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install numpy netCDF4 Pillow
+      - name: Get the last run's frames
+        run: |
+          mkdir -p sat-prev
+          if git fetch -q --depth 1 origin sat; then git archive FETCH_HEAD | tar -x -C sat-prev; fi
+          ls sat-prev
+      - name: Build the loop
+        run: python scripts/cloud_loop.py sat-out sat-prev
+      - name: Replace the sat branch
+        working-directory: sat-out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b sat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf 'Made every 30 minutes by the "Cloud loop" Action (scripts/cloud_loop.py). Replaced each run; do not edit.\n' > README.md
+          git add -A
+          git commit -q -m "Cloud loop to $(python -c 'import json;print(json.load(open("cloud-loop.json"))["end"])')"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sat

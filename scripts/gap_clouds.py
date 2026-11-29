@@ -1,4 +1,5 @@
-"""Fetch NOAA's hourly global satellite mosaic (GMGSI, longwave infrared) and save it
+"""(Used by cloud_loop.py; the hourly "Gap clouds" job it came from has been retired.)
+Fetch NOAA's hourly global satellite mosaic (GMGSI, longwave infrared) and save it
 as a small picture the page can read.
 
 Why: NASA GIBS (which the page reads directly, every 10 minutes) has no layer over

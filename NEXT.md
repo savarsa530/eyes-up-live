@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (Phase 3 session)._
+_Last updated Nov 29, 2026 (#9 rotating map views session)._
 
 ## Stephanie needs to execute
 
@@ -25,12 +25,14 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 ### Check the usual shower rates
 - The `SHOWERS` table in `index.html` holds each shower's usual peak ZHR (Quadrantids 80, Lyrids 18, Eta Aquariids 50, Perseids 100, Draconids varies, Orionids 20, Leonids 15, Geminids 150, Ursids 10). These were entered from memory of the IMO calendar because imo.net was blocked from the build machine. Compare them with the current IMO Meteor Shower Calendar (imo.net) and fix any that differ.
 
-### Satellite clouds (Phase 3, after the PR is merged, about 10 min)
-1. **Start the hourly job once.** GitHub → Actions → **Gap clouds (hourly)** → Run workflow. It runs by itself at :47 past every hour after that, but the first run makes the `sat` branch the page reads. Until it has run, Europe, Africa and India show the old model veil (and the Map key says so).
-2. Check the run went green and that a `sat` branch now exists with `gap-clouds.png` in it.
-3. Watch the stream for a few minutes after OBS reloads the page. Clouds everywhere except near the poles should be crisp; the Map key should read "NASA satellite, every 10 min, N min old · NOAA hourly mosaic over Europe, Africa and India, N min old · model … at the poles".
-4. Look at northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud, so they may look more clouded than they are. If it looks wrong, say so: it's tuning (`GEO_WARM`, `GEO_COLD`), not a bug hunt.
-5. If the Gap clouds Action starts failing, GitHub emails the repo owner by default. The page falls back to the model on its own when a picture is over 3 h old.
+### Rotating map views (#9, after the PR is merged, about 15 min)
+1. **Start the new job once.** GitHub → Actions → **Cloud loop (every 30 min)** → Run workflow. After that it runs by itself at :05 and :35. It replaces the old hourly **Gap clouds** job (removed in this PR), so the `sat` branch now holds the 6 hourly cloud frames, `cloud-loop.json`, `gap-clouds.png` and the satellite orbits (`sats.tle`).
+2. Check the run went green (about 1 min the first time, a few seconds after that) and that the `sat` branch holds `loop-…Z.png` files, `cloud-loop.json` and `sats.tle`. If `sats.tle` is missing, the log line starting `CelesTrak:` says why; the Satellites view then shows only the space station and says so. CelesTrak couldn't be reached from the build machine, so the satellite download is the one part not tested against the real service.
+3. **Watch one full cycle on the stream** after OBS reloads the page (7 minutes): Clouds · last 6 hours (2 min) → Meteors · yesterday, replayed (3 min) → Satellites · live now (2 min). In the broadcast preview, the **V** key skips to the next view.
+4. In the Clouds view, the corner card's clock should step through 6 hours and the newest hour should be about 40–90 minutes old. Until the job has run once, the Clouds view shows the newest single picture instead and says "The 6-hour loop isn't available right now".
+5. Still worth a look (from Phase 3): northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud. If it looks wrong, it's tuning (`GEO_WARM`, `GEO_COLD`, in both `index.html` and `scripts/cloud_loop.py`).
+6. If the Cloud loop Action starts failing, GitHub emails the repo owner by default. The loop on screen stays as it was, and its "N min old" tag keeps counting up, so it never passes for fresh.
+7. **Decisions (the defaults below are what's built; say if you want any changed):** time per view A 2 min / B 3 min / C 2 min (`MAP_VIEWS`); order A → B → C; clouds only in A (`LIVE_CLOUDS_IN = []`); day/night, Moon, Look up circle and viewer photos in every view; aurora in A and C, off in B (`VIEW_LAYERS`); bottom panels don't follow the view yet.
 
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
@@ -47,14 +49,18 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 - **What does this mean?** (Phase 2, if merged): a panel in the rotation explains two terms per visit (Kp, aurora chance, ZHR, magnitude, shower vs sporadic, Moon phase), each with today's number and whether it's live, forecast, yesterday or a usual rate. `#page` lists all of them under "What the numbers mean". Constants: `MEAN_MS`, `MEANS_PER_VISIT`.
 - `chat.html` (Phase 2, if merged): YouTube chat for OBS that follows the live video ID through the Worker.
 
-- **Satellite clouds** (Phase 3, if merged): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view. NOAA's hourly GMGSI mosaic (with Meteosat) fills Europe, Africa, the Middle East and India through the **Gap clouds** Action and the `sat` branch. The Open-Meteo model is left only near the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`, `GAP_T`.
+- **Rotating map views** (#9, if merged): the stream's map takes turns: **Clouds · last 6 hours** (one whole-globe satellite picture an hour, each dissolving into the next over 1 s, a clock and "6 hours to HH:00 UTC" in the corner, an "N min old" tag), **Meteors · yesterday, replayed** (the existing replay, nothing else on the map but day/night, Moon, Look up circle, photos), **Satellites · live now** (~160 brightest with 10-min trails, 1 Starlink in 6, the space station, Tiangong and Hubble labelled). Each view has its own title card and only its own legend and sources in the Map key strip. The page's own 10-min GIBS fetching is off in the broadcast view (no view there draws it). `#page` has a Map view picker; "Everything" (with the newest clouds) is its default. Built fresh: the parked `!satview` patch wasn't in the repo, so view C was written from its description. Constants: `MAP_VIEWS`, `VIEW_LAYERS`, `LIVE_CLOUDS_IN`, `LOOP_STEP`, `LOOP_FADE`, `LOOP_HOLD`, `SKY_TRAIL`; in the job, `HOURS`, `STARLINK_EVERY`.
 
-Phases 1 and 2 are done. Phase 3 is in a pull request.
+- **Satellite clouds** (Phase 3): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view. NOAA's hourly GMGSI mosaic (with Meteosat) fills Europe, Africa, the Middle East and India through the **Gap clouds** Action and the `sat` branch. The Open-Meteo model is left only near the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`, `GAP_T`.
+
+Phases 1–3 are done (Phase 3's setup step is done: the `sat` branch exists). #9 is in a pull request.
 
 ## Next
 - Phase 2 leftovers: where the chat sits in the frame; the Worker's optional `/chat` route (off) only if chat needs filtering or commands (reading every 60 s ≈ 7,200 of 10,000 daily units, every 120 s ≈ 3,600). A per-date historical meteor average would be a data project.
 
 - Phase 3 leftovers: (1) cold ground read as cloud in winter (see above). (2) The NOAA mosaic is hourly and coarser (about 8 km vs 2 km), so the gap area is a little softer and older; the Map key shows both ages. (3) `GAP_T` (NOAA's 0–255 scale to °C) was matched against NASA's GOES-East picture for one hour on Nov 29; if Europe/Africa look much cloudier or clearer than the Americas, that table is the place to tune. (4) Built as one blended layer, not the "alternating" in the original plan (Steph confirmed the blend).
+
+- #9 leftovers: (1) the bottom panels could follow the map view (meteor numbers during Meteors, etc.). (2) Thunderstorms that grow and vanish within an hour ghost in and out of the cloud loop rather than move; that's hourly frames, not a bug. (3) The 10-minute NASA frames aren't used by the loop; they're kept for Phase 4's regional zoom. (4) Each loop frame is ~540 KB (about 3.3 MB per load, every 30 min on the stream computer); fine for now, could shrink if it ever matters.
 
 Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
 
@@ -63,6 +69,7 @@ Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commerc
 
 ## Useful facts
 - GIBS (no key): latest time per layer from `/wmts/epsg4326/best/1.0.0/{layer}/default/2km/all/{from}--{to}.xml`; whole-globe picture from the WMS `GetMap` with an explicit `TIME`. A time GIBS hasn't drawn yet comes back as an empty 4 KB PNG with status 200, so the page steps back 10 min. Colours map to °C through `/colormaps/v1.3/Clean_Longwave_Infrared_Window_Band.xml`. CORS is open (`*`).
+- Cloud loop job: one run from scratch takes ~35 s here (24 fetches); a run that only copies takes ~3 s. Frames are named `loop-YYYYMMDDTHHZ.png`; `cloud-loop.json` lists each frame's hour, sources and anything missing. A frame with a source missing is rebuilt on the next run, so it heals once the source catches up.
 - GMGSI: `https://noaa-gmgsi-pds.s3.amazonaws.com`, files under `GMGSI_LW/YYYY/MM/DD/HH/`, about 7 MB NetCDF each, posted about 35 min after the hour. Grid is 4999 × 3000, regular in longitude, uneven (Mercator-like) in latitude, 72.7°S to 72.7°N. Its 0–255 value rises as it gets colder. NOAA asks for credit and that altered data isn't called original NOAA data.
 - The "Look Up - Live" cloud environment now allows `gibs.earthdata.nasa.gov`, so future sessions can check GIBS.
 - Worker: `https://eyes-up-youtube.stephanieasavard.workers.dev`. `/` is a health check (`"key": true`), `/audience` returns `{now, sub, live, videoId}`. It allows `https://savarsa530.github.io` and localhost origins.

@@ -10,11 +10,13 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 - **Computed in the page:** day and night, the Moon (phase, where it's overhead, next full and new moon), the next meteor shower peak (usual date), planets, and every "Look up tonight" pick with its hint chart drawn from real star positions.
 - **Aurora and Kp:** NOAA SWPC (OVATION forecast and planetary K index), fetched by the page every 15 minutes.
 - **Space station:** CelesTrak orbit elements, position computed in the page with satellite.js.
+- **Satellites view:** CelesTrak orbits for the ~160 brightest satellites (the "visual" group), Tiangong, Hubble and one Starlink satellite in six, fetched every 6 hours by the **Cloud loop** Action into `sats.tle` on the `sat` branch; positions and 10-minute trails are worked out live in the page.
 - **Clouds:** three sources, best first, each named with its own age in the Map key:
   1. NASA GIBS infrared (GOES-East, GOES-West, Himawari), fetched by the page every 10 minutes; GIBS publishes each picture about 30–60 min after it's taken. Covers the Americas, the Pacific, East Asia and Australia.
-  2. NOAA's hourly global mosaic (GMGSI, which includes EUMETSAT's Meteosat) for the gap GIBS doesn't cover: Europe, Africa, the Middle East, India. The **Gap clouds** Action (`.github/workflows/gap-clouds.yml`, `scripts/gap_clouds.py`) averages it to 0.25° every hour and saves `gap-clouds.png` + `gap-clouds.json` on the `sat` branch, which is replaced each run. The page reads them from there.
+  2. NOAA's hourly global mosaic (GMGSI, which includes EUMETSAT's Meteosat) for the gap GIBS doesn't cover: Europe, Africa, the Middle East, India. The **Cloud loop** Action (`.github/workflows/cloud-loop.yml`, `scripts/cloud_loop.py`, using `scripts/gap_clouds.py` for the download) averages it to 0.25° and saves `gap-clouds.png` + `gap-clouds.json` on the `sat` branch, which is replaced each run. The page reads them from there.
   3. The Open-Meteo weather model (6° grid, soft veil) only near the poles, where no geostationary satellite sees well, or wherever a feed is down.
-  Cold pixels are drawn as cloud. Tuning constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GAP_T`.
+  Cold pixels are drawn as cloud. Tuning constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GAP_T` (the same numbers are in `scripts/cloud_loop.py`; change both).
+- **Cloud loop (the stream's Clouds view):** every 30 minutes the **Cloud loop** Action builds one whole-globe picture per hour for the last 6 hours from the same three sources, taken at exactly that hour, and saves them with `cloud-loop.json` on the `sat` branch. Past hours are copied from the previous run, so each run normally fetches only the newest hour. The loop ends at the newest hour that has every source (usually 40–90 min old); if an older hour is missing a source, the model fills that region and the frame says so. The page plays the frames 5 s each with a 1 s dissolve.
 - **Meteors:** [Global Meteor Network](https://globalmeteornetwork.org/) (CC BY 4.0). Meteors filmed by GMN cameras worldwide in the latest full day of their trajectory data (`traj_summary_yesterday.txt`), the brightest 900 drawn on the map, plus shower names and the 24-hour visual ZHR forecast from the [GMN meteor shower flux page](https://globalmeteornetwork.org/flux/). Reference: Vida, D. et al. (2021), *The Global Meteor Network: Methodology and first results*, Monthly Notices of the Royal Astronomical Society 506(4), 5046–5074.
 - **Viewer photos:** unlock at 100 subscribers (`PHOTO_UNLOCK` in `index.html`). Privacy: pinned to the middle of the sender's **country, or continent if they prefer**, never a town. Add an approved photo (image in `photos/`, location data stripped) to `photos.json` as `{"lat": .., "lon": .., "place": "Norway", "who": "name or @handle", "what": "short caption", "src": "photos/file.jpg"}` using the country or continent centre point.
 - **Usual shower rates:** a fixed table of each major shower's usual peak ZHR, after the International Meteor Organization's shower calendar (`SHOWERS` in `index.html`). Used only in the "What does this mean?" panel, labelled "usual rate".
@@ -24,16 +26,16 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 
 - `index.html`: the broadcast frame, a fixed 1920×1080 screen scaled to fit, with Page view and Clean stream view buttons under it.
   - Top: world clocks with dates, Watching / Record / Subscribers once the YouTube API key is set, then a ticker.
-  - Middle: the whole Earth, full width.
+  - Middle: the whole Earth, full width. The map takes turns between three views, each with a title card in the corner and its own legend and sources in the Map key: **Clouds · last 6 hours** (2 min), **Meteors · yesterday, replayed** (3 min), **Satellites · live now** (2 min). Day and night, the Moon, the Look up tonight circle and viewer photos show in every view; aurora in Clouds and Satellites. The `V` key skips to the next view. Settings: `MAP_VIEWS`, `VIEW_LAYERS`, `LIVE_CLOUDS_IN` (views that should also show the newest clouds; empty by default), `LOOP_STEP`, `LOOP_FADE`, `LOOP_HOLD`.
   - Bottom: "The sky tonight" (Moon, next full moon, next meteor shower) stays put; beside it a panel rotates every 18 seconds (Look up tonight, a viewer photo, By the numbers, What does this mean?), and every sixth turn a "send your sky" message covers the whole banner. The right arrow key skips to the next panel.
 - `index.html#stream`: the same frame with no buttons. Point the streaming software at this.
-- `index.html#page`: the scrolling page with all the controls, including "What the numbers mean" (every definition with today's number).
+- `index.html#page`: the scrolling page with all the controls, including a Map view picker (Everything, with the newest clouds, is the default), and "What the numbers mean" (every definition with today's number).
 - `chat.html`: YouTube live chat for an OBS browser source. Follows the current live video through the Worker, so it survives fresh starts. Turn on blocked words and hold-for-review in YouTube Studio first.
 
 ## Credits
 - Global Meteor Network — meteor trajectories, shower names and activity forecast, CC BY 4.0. https://globalmeteornetwork.org/
 - NOAA Space Weather Prediction Center — OVATION aurora forecast and planetary K index. https://www.swpc.noaa.gov/
-- CelesTrak — space station orbit elements. https://celestrak.org/
+- CelesTrak — orbit elements for the space station and the Satellites view. https://celestrak.org/
 - NASA GIBS — satellite cloud imagery (GOES-East and GOES-West from NOAA, Himawari from JMA). "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api
 - NOAA/NESDIS GMGSI (Global Mosaic of Geostationary Satellite Imagery), via the NOAA Open Data Dissemination program — satellite clouds over Europe, Africa and India; blends GOES, Himawari and EUMETSAT's Meteosat-10 and Meteosat-9. Averaged and recoloured by Eyes Up, so not the original NOAA product. https://registry.opendata.aws/noaa-gmgsi/
 - Open-Meteo — cloud cover near the poles, CC BY 4.0. https://open-meteo.com/
@@ -48,5 +50,6 @@ The stream shows the credits in the Map key strip and the ticker; the page lists
 - `index.html`: the page.
 - `chat.html`: live chat for OBS (see above).
 - `astronomy.browser.min.js`: Astronomy Engine by Don Cross (MIT license), for sky positions.
-- `satellite.min.js`: satellite.js (MIT license), for the space station's position.
+- `satellite.min.js`: satellite.js (MIT license), for the space station's and the satellites' positions.
+- `scripts/cloud_loop.py`: the Cloud loop Action (6-hour cloud frames, the newest NOAA mosaic, satellite orbits). `scripts/gap_clouds.py`: NOAA download and regrid, used by it.
 - `earth-day.jpg`, `earth-night.jpg`: NASA Blue Marble and Black Marble imagery (public domain).
