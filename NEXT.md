@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (#9 rotating map views session)._
+_Last updated Nov 29, 2026 (tune-up before Phase 4)._
 
 ## Stephanie needs to execute
 
@@ -22,17 +22,16 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 3. **Decide where it sits.** The 1920×1080 frame has no empty space, so the chat will cover part of the map. The Pacific edge on the right is the least busy area. Moving the layout to make room is a separate change; say so if you want it.
 4. **Check it during a live broadcast**, then again after the next fresh start (new video ID). Not tested from here: YouTube isn't reachable from the build machine and there was no live stream to test against. If the box stays blank, use YouTube's pop-out chat URL directly in OBS (`https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID`) and tell Claude what happened.
 
-### Check the usual shower rates
-- The `SHOWERS` table in `index.html` holds each shower's usual peak ZHR (Quadrantids 80, Lyrids 18, Eta Aquariids 50, Perseids 100, Draconids varies, Orionids 20, Leonids 15, Geminids 150, Ursids 10). These were entered from memory of the IMO calendar because imo.net was blocked from the build machine. Compare them with the current IMO Meteor Shower Calendar (imo.net) and fix any that differ.
+### Rotating map views (#9, merged; about 10 min left)
+1. ~~Start the job once / check the `sat` branch~~ **Done:** it ran on its own at 20:36 UTC Nov 29 with all six frames complete, and `sats.tle` came through (155 bright, 1,776 Starlink; the space station, Tiangong and Hubble included). The CelesTrak download works.
+2. **Watch one full cycle on the stream** after OBS reloads the page (7 minutes): Clouds · last 6 hours (2 min) → Meteors · yesterday, replayed (3 min) → Satellites · live now (2 min). In the broadcast preview, the **V** key skips to the next view.
+3. In the Clouds view, the corner card's clock should step through 6 hours and the newest hour should be about 40–90 minutes old. Until the job has run once, the Clouds view shows the newest single picture instead and says "The 6-hour loop isn't available right now".
+4. Still worth a look (from Phase 3): northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud. If it looks wrong, it's tuning (`GEO_WARM`, `GEO_COLD`, in both `index.html` and `scripts/cloud_loop.py`).
+5. If the Cloud loop Action starts failing, GitHub emails the repo owner by default. The loop on screen stays as it was, and its "N min old" tag keeps counting up, so it never passes for fresh.
+6. **Decisions (the defaults below are what's built; say if you want any changed):** time per view A 2 min / B 3 min / C 2 min (`MAP_VIEWS`); order A → B → C; clouds only in A (`LIVE_CLOUDS_IN = []`); day/night, Moon, Look up circle and viewer photos in every view; aurora in A and C, off in B (`VIEW_LAYERS`); bottom panels don't follow the view yet.
 
-### Rotating map views (#9, after the PR is merged, about 15 min)
-1. **Start the new job once.** GitHub → Actions → **Cloud loop (every 30 min)** → Run workflow. After that it runs by itself at :05 and :35. It replaces the old hourly **Gap clouds** job (removed in this PR), so the `sat` branch now holds the 6 hourly cloud frames, `cloud-loop.json`, `gap-clouds.png` and the satellite orbits (`sats.tle`).
-2. Check the run went green (about 1 min the first time, a few seconds after that) and that the `sat` branch holds `loop-…Z.png` files, `cloud-loop.json` and `sats.tle`. If `sats.tle` is missing, the log line starting `CelesTrak:` says why; the Satellites view then shows only the space station and says so. CelesTrak couldn't be reached from the build machine, so the satellite download is the one part not tested against the real service.
-3. **Watch one full cycle on the stream** after OBS reloads the page (7 minutes): Clouds · last 6 hours (2 min) → Meteors · yesterday, replayed (3 min) → Satellites · live now (2 min). In the broadcast preview, the **V** key skips to the next view.
-4. In the Clouds view, the corner card's clock should step through 6 hours and the newest hour should be about 40–90 minutes old. Until the job has run once, the Clouds view shows the newest single picture instead and says "The 6-hour loop isn't available right now".
-5. Still worth a look (from Phase 3): northern Canada and Siberia at night. Infrared can't always tell very cold ground from cloud. If it looks wrong, it's tuning (`GEO_WARM`, `GEO_COLD`, in both `index.html` and `scripts/cloud_loop.py`).
-6. If the Cloud loop Action starts failing, GitHub emails the repo owner by default. The loop on screen stays as it was, and its "N min old" tag keeps counting up, so it never passes for fresh.
-7. **Decisions (the defaults below are what's built; say if you want any changed):** time per view A 2 min / B 3 min / C 2 min (`MAP_VIEWS`); order A → B → C; clouds only in A (`LIVE_CLOUDS_IN = []`); day/night, Moon, Look up circle and viewer photos in every view; aurora in A and C, off in B (`VIEW_LAYERS`); bottom panels don't follow the view yet.
+### Update live data: did the schedule fire?
+- Until Nov 29 the job had only ever run by hand (4 runs); the 18:17 UTC slot never started. Check the Actions tab for a run of its own around 00:17 UTC (7:17 pm ET) and after. If slots keep being skipped, the fix is to have the Cloud loop job (which reliably runs every 30 min) also refresh `data/` when it's over 6 hours old.
 
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
@@ -53,14 +52,18 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 
 - **Satellite clouds** (Phase 3): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view. NOAA's hourly GMGSI mosaic (with Meteosat) fills Europe, Africa, the Middle East and India through the **Gap clouds** Action and the `sat` branch. The Open-Meteo model is left only near the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`, `GAP_T`.
 
-Phases 1–3 are done (Phase 3's setup step is done: the `sat` branch exists). #9 is in a pull request.
+Phases 1–3 and #9 are done and merged.
+
+- **Tune-up before Phase 4** (this PR): the Cloud loop job no longer re-downloads the NOAA mosaic for an hour it already has, and leaves the `sat` branch alone when nothing is new; a frame with a source missing is retried only while its hour is under 2 hours old (`RETRY_HOURS`), and if a satellite stays down the loop still moves on with that region from the model (before, it stopped after 4 hours); the page reloads the loop only when its frames change and downloads only the new ones; past 3 hours old (`LOOP_STALE`) the Clouds title changes from "last 6 hours" to "6 hours to HH:00 UTC" with a "Stale" tag, and the Map key says stale too; the Satellites view works out trail points once a minute (measured in headless Chrome: ~3,510 → ~1,970 orbit calculations a second; the rest is the 1,776 Starlink dots); corner cards are rewritten only when their text changes.
 
 ## Next
 - Phase 2 leftovers: where the chat sits in the frame; the Worker's optional `/chat` route (off) only if chat needs filtering or commands (reading every 60 s ≈ 7,200 of 10,000 daily units, every 120 s ≈ 3,600). A per-date historical meteor average would be a data project.
 
 - Phase 3 leftovers: (1) cold ground read as cloud in winter (see above). (2) The NOAA mosaic is hourly and coarser (about 8 km vs 2 km), so the gap area is a little softer and older; the Map key shows both ages. (3) `GAP_T` (NOAA's 0–255 scale to °C) was matched against NASA's GOES-East picture for one hour on Nov 29; if Europe/Africa look much cloudier or clearer than the Americas, that table is the place to tune. (4) Built as one blended layer, not the "alternating" in the original plan (Steph confirmed the blend).
 
-- #9 leftovers: (1) the bottom panels could follow the map view (meteor numbers during Meteors, etc.). (2) Thunderstorms that grow and vanish within an hour ghost in and out of the cloud loop rather than move; that's hourly frames, not a bug. (3) The 10-minute NASA frames aren't used by the loop; they're kept for Phase 4's regional zoom. (4) Each loop frame is ~540 KB (about 3.3 MB per load, every 30 min on the stream computer); fine for now, could shrink if it ever matters.
+- Satellites view: the Starlink dots are now most of its work (~1,780 of ~1,970 calculations a second). They move under a pixel a second at full size, so updating them every 2–3 s would roughly halve it again, if the stream computer ever struggles.
+
+- #9 leftovers: (1) the bottom panels could follow the map view (meteor numbers during Meteors, etc.). (2) Thunderstorms that grow and vanish within an hour ghost in and out of the cloud loop rather than move; that's hourly frames, not a bug. (3) The 10-minute NASA frames aren't used by the loop; they're kept for Phase 4's regional zoom. (4) Each loop frame is ~540 KB; since the tune-up the page downloads only new frames (about one an hour), not all six.
 
 Phase 4 is the regional zoom forecast (Open-Meteo is free only while non-commercial), then multi-platform chat once there's a second platform.
 
