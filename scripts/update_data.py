@@ -3,12 +3,15 @@
 Runs on a schedule in GitHub Actions (see .github/workflows/data.yml), so every
 viewer's page reads these small files instead of each one asking the sources.
   - data/clouds.json     cloud cover now, Open-Meteo weather model, 6 degree grid
-  - data/fireballs.json  latest fireballs logged by NASA/JPL (reports lag by weeks)
+  - data/meteors.json    meteors from the latest full day of Global Meteor Network data,
+                         plus GMN's shower names and 24-hour activity forecast (CC BY 4.0)
   - data/iss.tle         the space station's current orbit elements, CelesTrak
 Each source is fetched on its own: if one fails, the others still update and
 the old file for the failed one is left as it was.
 """
 import json
+import re
+import html as htmllib
 import os
 import sys
 import time
@@ -67,21 +70,72 @@ def clouds():
     return "%d points" % len(vals)
 
 
-def fireballs():
-    data = json.loads(get("https://ssd-api.jpl.nasa.gov/fireball.api?limit=12&req-loc=true"))
-    f = data["fields"]
-    rows = []
-    for r in data.get("data", []):
-        d = dict(zip(f, r))
-        lat = float(d["lat"]) * (-1 if d["lat-dir"] == "S" else 1)
-        lon = float(d["lon"]) * (-1 if d["lon-dir"] == "W" else 1)
-        rows.append({"date": d["date"].replace(" ", "T") + "Z", "lat": lat, "lon": lon,
-                     "energy": d.get("impact-e")})
-    if not rows:
-        raise ValueError("no fireballs returned")
-    out = {"updated": now_iso(), "source": "NASA/JPL CNEOS fireball and bolide reports", "fireballs": rows}
-    save("fireballs.json", json.dumps(out, indent=1))
-    return "%d fireballs, newest %s" % (len(rows), rows[0]["date"])
+GMN = "https://globalmeteornetwork.org"
+# Shower names GMN's operational table may not list. Everything else comes from GMN's own table.
+EXTRA_NAMES = {"NOO": "November Orionids", "ORS": "Southern chi Orionids", "ORN": "Northern chi Orionids",
+               "DAD": "December alpha Draconids"}
+
+
+def gmn_flux():
+    """Shower names and the predicted visual ZHR for the next 24 hours, from GMN's flux page."""
+    page = get(GMN + "/flux/")
+    names = {}
+    for code, name in re.findall(r"<td>\s*\d+\s*</td>\s*<td>\s*([A-Z]{3})\s*</td>\s*<td>\s*([^<]+?)\s*</td>", page):
+        names[code] = htmllib.unescape(name)
+    active = []
+    for code, name in re.findall(r"<h2>#\d+\s+([A-Z]{3})\s+-\s+([^<]+)</h2>", page):
+        if code not in [a[0] for a in active]:
+            active.append([code, htmllib.unescape(name.strip())])
+    zhr = None
+    m = re.search(r"in the next 24 hrs.*?</tspan></tspan>\s*(\d+)\s*<tspan", page, re.S)
+    if m:
+        zhr = int(m.group(1))
+    return names, active, zhr
+
+
+def meteors():
+    text = get(GMN + "/data/traj_summary_data/daily/traj_summary_yesterday.txt", timeout=120)
+    rows, stations = [], set()
+    for line in re.split(r"\r\n|\r|\n", text):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        r = [c.strip() for c in line.split(";")]
+        if len(r) < 86:
+            continue
+        try:
+            rows.append({"t": r[2][:19].replace(" ", "T") + "Z", "code": r[4] if r[3] != "-1" else "",
+                         "la": float(r[63]), "lo": float(r[65]), "la2": float(r[69]), "lo2": float(r[71]),
+                         "mag": float(r[76]), "v": float(r[59])})
+            stations.update(s for s in r[85].split(",") if s)
+        except ValueError:
+            continue
+    if len(rows) < 50:
+        raise ValueError("only %d meteors parsed" % len(rows))
+    try:
+        names, active, zhr = gmn_flux()
+    except Exception as e:  # the forecast is a bonus; the meteors still save
+        print("flux page skipped: %s" % e, file=sys.stderr)
+        names, active, zhr = {}, [], None
+    names = {**EXTRA_NAMES, **names}
+    counts = {}
+    for m in rows:
+        if m["code"]:
+            counts[m["code"]] = counts.get(m["code"], 0) + 1
+    showers = [{"code": c, "name": names.get(c, ""), "n": n} for c, n in sorted(counts.items(), key=lambda x: -x[1])[:8]]
+    bright = sorted(rows, key=lambda m: m["mag"])
+    fast = max(rows, key=lambda m: m["v"])
+    keep = bright[:900]  # brightest 900 for the map; all of them are counted
+    times = sorted(m["t"] for m in rows)
+    out = {"updated": now_iso(),
+           "source": "Global Meteor Network (globalmeteornetwork.org), CC BY 4.0",
+           "from": times[0], "to": times[-1], "count": len(rows),
+           "shower_count": sum(counts.values()), "stations": len(stations),
+           "showers": showers, "active": active, "zhr24": zhr,
+           "brightest": {k: bright[0][k] for k in ("t", "code", "la", "lo", "mag")},
+           "fastest": {k: fast[k] for k in ("t", "code", "v")},
+           "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"]] for m in keep]}
+    save("meteors.json", json.dumps(out, separators=(",", ":")))
+    return "%d meteors from %d cameras, %d in showers, ZHR forecast %s" % (len(rows), len(stations), out["shower_count"], zhr)
 
 
 def iss():
@@ -95,7 +149,7 @@ def iss():
 
 if __name__ == "__main__":
     failed = 0
-    for job in (clouds, fireballs, iss):
+    for job in (clouds, meteors, iss):
         try:
             print("%s: %s" % (job.__name__, job()))
         except Exception as e:  # keep going; the old file stays in place
