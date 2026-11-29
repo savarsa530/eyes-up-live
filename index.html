@@ -856,7 +856,7 @@ function clocks() {
 }
 // Audience: real numbers from the YouTube Data API, fetched through the Eyes Up proxy
 // (a Cloudflare Worker that keeps the API key private; code in worker/). Hidden until YT.proxy is filled in.
-const YT = {proxy: '', channelId: 'UCHO7H13eWqsDds85cwBDu3Q'};   // proxy: e.g. https://eyes-up-youtube.<you>.workers.dev
+const YT = {proxy: 'https://eyes-up-youtube.stephanieasavard.workers.dev', channelId: 'UCHO7H13eWqsDds85cwBDu3Q'};   // proxy: e.g. https://eyes-up-youtube.<you>.workers.dev
 const AUD = {now: null, sub: null, rec: 0, vid: null};
 try { AUD.rec = +localStorage.getItem('eyesup-record') || 0; } catch (e) {}
 const photosLocked = () => !PHOTOS.length && PHOTO_UNLOCK > 0 && !(AUD.sub >= PHOTO_UNLOCK);
