@@ -1,4 +1,4 @@
-# Eyes Up (mockup)
+# Eyes Up
 
 *Lights off, eyes up.*
 
@@ -6,26 +6,26 @@ Tonight's sky for the stream: aurora, clear skies, the space station, fireballs,
 
 Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 
-## Real vs sample
-- **Real, worked out in the page:** day and night, the Moon (phase, where it's overhead, next full and new moon), the next meteor shower peak (usual date), and every "Look up tonight" pick with its hint chart drawn from real star positions. Each pick is checked for that region at 9 pm local tonight: high enough to see, and kept away from a bright Moon for the harder levels. Bright planets that are up are listed too.
-- **Invented sample data:** aurora, clouds, the space station's orbit, fireballs and viewer photos (the photos are painted by the page, not real pictures).
+## Real v## Where the data comes from
+- **Computed in the page:** day and night, the Moon (phase, where it's overhead, next full and new moon), the next meteor shower peak (usual date), planets, and every "Look up tonight" pick with its hint chart drawn from real star positions.
+- **Aurora and Kp:** NOAA SWPC (OVATION forecast and planetary K index), fetched by the page every 15 minutes.
+- **Space station:** CelesTrak orbit elements, position computed in the page with satellite.js.
+- **Clouds:** Open-Meteo weather model, current cloud cover on a 6° grid. Coarse, so it's drawn as a soft veil.
+- **Fireballs:** NASA/JPL CNEOS reports. Only the biggest few a month, and they often appear weeks after the event, so they're shown with their dates.
+- **Viewer photos:** `photos.json`. Add an approved photo (put the image in `photos/`) as `{"lat": .., "lon": .., "place": "Town, Country", "who": "name or @handle", "what": "short caption", "src": "photos/file.jpg"}`. Until there's one, the page invites people to send theirs.
+- **Watching / Record / Subscribers:** hidden until a YouTube Data API key and channel ID are filled in (`const YT` in `index.html`).
 
-## Views
+`data/` (clouds, fireballs, space station orbit) is refreshed every 6 hours by the **Update live data** GitHub Action (`scripts/update_data.py`). It can also be run by hand from the Actions tab.
+
 - `index.html`: the broadcast frame, a fixed 1920×1080 screen scaled to fit, with Page view and Clean stream view buttons under it.
-  - Top: world clocks with dates, and Watching / Record / Subscribers (made-up numbers; live, from the YouTube Data API), then a ticker.
+  - Top: world clocks with dates, Watching / Record / Subscribers once the YouTube API key is set, then a ticker.
   - Middle: the whole Earth, full width.
   - Bottom: "The sky tonight" (Moon, next full moon, next meteor shower) stays put; beside it a panel rotates every 18 seconds (Look up tonight, a viewer photo, overhead right now), and every sixth turn a "send your sky" message covers the whole banner. The right arrow key skips to the next panel.
 - `index.html#stream`: the same frame with no buttons. Point the streaming software at this.
 - `index.html#page`: the scrolling page with all the controls.
 
-## What a live version would use
-- Aurora: NOAA SWPC OVATION forecast, `ovation_aurora_latest.json`. Public.
-- Fireballs: NASA/JPL fireball and bolide data (public) only logs the biggest few a month. Hourly and daily counts against an average would need American Meteor Society reports (paid member API key) plus your own stored history.
-- Space station: public orbit data (CelesTrak), refreshed daily, position computed in the page.
-- Clouds: a free weather model such as Open-Meteo.
-- Viewer photos: dedicated email inbox, approved by hand, pinned to the town only.
-
 ## Files
 - `index.html`: the page.
 - `astronomy.browser.min.js`: Astronomy Engine by Don Cross (MIT license), for sky positions.
+- `satellite.min.js`: satellite.js (MIT license), for the space station's position.
 - `earth-day.jpg`, `earth-night.jpg`: NASA Blue Marble and Black Marble imagery (public domain).
