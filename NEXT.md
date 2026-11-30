@@ -36,6 +36,11 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
+### Camera coverage shading (this PR)
+1. **Run Update live data by hand** after merging (Actions tab). It adds `data/cameras.json` (GMN camera sites from Tammo Jan Dijkema's Meteor Map, blurred ~2 km by him, rounded to ~10 km by us) and saves which cameras caught meteors (`active` in meteors.json). Neither source could be reached from the build machine; tested against a copy of the sites file from his GitHub repo and synthetic GMN data.
+2. **What the Meteors view now shows:** clear = cameras there recorded meteors yesterday; shaded = GMN cameras there that recorded nothing (clouds or offline); dimmed = no GMN camera within ~250 km (`COVER_KM`; a circle, since we have no pointing data). Without cameras.json it falls back to meteors only, and the Map key says "no meteors recorded here (no camera, or clouds)".
+3. **Known limits:** his sites file was last updated Sep 14, 2026, so newer cameras are missing (they still light up where they caught meteors). GMN's weblog (globalmeteornetwork.org/weblog/) lists each camera's status (All ok, Cloudy weather, Upload failure…), which could split "shaded" into cloudy vs offline; not built.
+
 ### 24-hour cloud loop (this PR, about 10 min after merging)
 1. **Run Cloud loop by hand** (Actions tab → Cloud loop → Run workflow). The first run builds all 24 hours from scratch (old 6-hour frames had the model baked in, so they're rebuilt): expect a few minutes, about 24 NOAA mosaics of ~7 MB each. After that each run fetches about one new hour.
 2. **Check the Cloud loop schedule actually fires.** As of Nov 29 evening it had only ever run by hand (20:36 UTC), and Stream watch (every 15 min) had never run on its own either. If it still hasn't fired by Nov 30, the reliable fix is a Cloudflare Worker cron that starts the job (needs a GitHub token as a Worker secret; ask first, it changes the Worker).

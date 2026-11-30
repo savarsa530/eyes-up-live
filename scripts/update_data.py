@@ -169,11 +169,37 @@ def meteors():
            "brightest": {k: bright[0][k] for k in ("t", "code", "la", "lo", "mag")},
            "fastest": {k: fast[k] for k in ("t", "code", "v")},
            "regions": regions,
+           # cameras that caught at least one meteor in this day (for the Meteors view's coverage shading)
+           "active": sorted(stations),
            # each meteor: start lat, lon, end lat, lon, magnitude, shower code, seconds after "from" (for the replay)
            "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"],
                   int((datetime.fromisoformat(m["t"][:19]) - t0).total_seconds())] for m in keep]}
     save("meteors.json", json.dumps(out, separators=(",", ":")))
     return "%d meteors from %d cameras, %d in showers, ZHR forecast %s" % (len(rows), len(stations), out["shower_count"], zhr)
+
+
+# GMN camera sites, from Tammo Jan Dijkema's Meteor Map (github.com/tammojan/meteormap, GPL-3.0), which takes them
+# from GMN's server and moves each one by a random ~2 km for the hosts' privacy. We round further, to 0.1° (~10 km).
+CAMERA_SITES = "https://raw.githubusercontent.com/tammojan/meteormap/master/rms-sites.json"
+
+
+def cameras():
+    sites = json.loads(get(CAMERA_SITES))
+    out = []
+    for f in sites:
+        try:
+            lon, lat = f["geometry"]["coordinates"][:2]
+            ids = [x.strip() for x in f["properties"]["id"].split(",") if x.strip()]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if ids and -90 <= lat <= 90 and -180 <= lon <= 180:
+            out.append([round(lat, 1), round(lon, 1), ids])
+    if len(out) < 200:
+        raise ValueError("only %d camera sites" % len(out))
+    save("cameras.json", json.dumps({"updated": now_iso(), "source": "Meteor Map by Tammo Jan Dijkema "
+          "(github.com/tammojan/meteormap, GPL-3.0), GMN camera sites with locations blurred; rounded to 0.1 degrees",
+          "sites": out}, separators=(",", ":")))
+    return "%d camera sites, %d cameras" % (len(out), sum(len(x[2]) for x in out))
 
 
 def iss():
@@ -187,10 +213,10 @@ def iss():
 
 if __name__ == "__main__":
     failed = 0
-    for job in (clouds, meteors, iss):
+    for job in (clouds, meteors, cameras, iss):
         try:
             print("%s: %s" % (job.__name__, job()))
         except Exception as e:  # keep going; the old file stays in place
             failed += 1
             print("%s FAILED: %s" % (job.__name__, e), file=sys.stderr)
-    sys.exit(1 if failed == 3 else 0)
+    sys.exit(1 if failed == 4 else 0)
