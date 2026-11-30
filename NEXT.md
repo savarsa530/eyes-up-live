@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (tune-up before Phase 4)._
+_Last updated Nov 29, 2026 (meteor regions)._
 
 ## Stephanie needs to execute
 
@@ -35,6 +35,12 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
+
+### Meteor regions (this PR, about 10 min after merging)
+1. **Watch one Meteors view on the stream** (3 min; press **V** until it comes up): 20 s of the whole world titled "Meteors · where the cameras are", then North America, Europe, Australia and New Zealand, about 53 s each. The panel under the map should change with each region, then go back to the panel that was on before (a Look up tonight region starts its turn again from the top).
+2. **After the next Update live data run**, the region panels switch from "of the brightest meteors on the map are here" to whole-day counts per region plus a camera count. Until then they say so on screen.
+3. Decisions built as defaults (say if you want any changed): regions and their edges (`MET_REGIONS`, also `METEOR_REGIONS` in `scripts/update_data.py`); skip a region under 25 meteors (`MET_MIN`); 20 s opening (`MET_WORLD_MS`); dimming outside camera coverage only in the Meteors view, also on `#page`; the regional zoom is stream-only.
+4. The zoomed map is softer: the Earth pictures are 2048 px wide, so a region is stretched about 3×. A sharper picture per region would fix it if it bothers you.
 
 ## Live now (all on `main`)
 - Audience numbers (Watching / Record / Subscribers) through the Worker; the key never reaches the page.
