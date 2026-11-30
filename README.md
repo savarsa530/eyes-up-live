@@ -34,6 +34,7 @@ Static files, same as the ocean page, so it can sit on GitHub Pages for free.
 
 ## Credits
 - Global Meteor Network — meteor trajectories, shower names and activity forecast, CC BY 4.0. https://globalmeteornetwork.org/
+- Meteor Map by Tammo Jan Dijkema — GMN camera sites (each moved a random ~2 km for privacy; Eyes Up rounds to ~10 km), used for the Meteors view's coverage shading. GPL-3.0. https://tammojan.github.io/meteormap/ · https://github.com/tammojan/meteormap
 - NOAA Space Weather Prediction Center — OVATION aurora forecast and planetary K index. https://www.swpc.noaa.gov/
 - CelesTrak — orbit elements for the space station and the Satellites view. https://celestrak.org/
 - NASA GIBS — satellite cloud imagery (GOES-East and GOES-West from NOAA, Himawari from JMA). "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api

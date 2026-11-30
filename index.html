@@ -176,6 +176,7 @@ body.bc.preview .ctl{display:flex}
 /* Meteors view, regional zoom: the panel under the map follows the region on the map */
 .bc-rot .metnote{margin:0;font-size:16px;line-height:1.45;color:var(--muted);max-width:1240px}
 .legend i.veil{background:rgba(3,8,18,.75);border:1px solid var(--line)}
+.legend i.veil2{background:rgba(3,8,18,.45);border:1px solid var(--line)}
 /* Map views (#9): one thing at a time on the map, with a title card in the corner */
 #cld,#met,#sky{transition:opacity .6s}
 .mapwrap.vfade #cld,.mapwrap.vfade #met,.mapwrap.vfade #sky,.mapwrap.vfade .replay{opacity:0}
@@ -274,12 +275,12 @@ body.bc.preview .ctl{display:flex}
     <div class="legend">
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span data-v="clouds"><i class="veil"></i>Dimmed <em>· near the poles, where no weather satellite sees well</em></span><span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 24-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
-      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors"><i class="veil"></i>Dimmed <em>· no Global Meteor Network camera watching</em></span>
+      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera here</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em>· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
       <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
       <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
-    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
+    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
 
   <section class="band">
@@ -353,7 +354,7 @@ body.bc.preview .ctl{display:flex}
 </section>
 
 <footer>
-  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Satellite clouds over Europe, Africa and India: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery (GMGSI), from the <a href="https://registry.opendata.aws/noaa-gmgsi/">NOAA Open Data Dissemination program</a>, which blends GOES, Himawari and EUMETSAT’s Meteosat-10 and Meteosat-9; averaged and recoloured by Eyes Up, so not the original NOAA product. Cloud cover near the poles: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
+  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). GMN camera sites for the Meteors view’s coverage shading: <a href="https://tammojan.github.io/meteormap/">Meteor Map</a> by Tammo Jan Dijkema (<a href="https://github.com/tammojan/meteormap">source</a>, GPL-3.0), which moves each site by a random ~2 km for its host’s privacy; Eyes Up rounds them further to about 10 km. Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Satellite clouds over Europe, Africa and India: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery (GMGSI), from the <a href="https://registry.opendata.aws/noaa-gmgsi/">NOAA Open Data Dissemination program</a>, which blends GOES, Himawari and EUMETSAT’s Meteosat-10 and Meteosat-9; averaged and recoloured by Eyes Up, so not the original NOAA product. Cloud cover near the poles: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
 </footer>
 
 <script src="astronomy.browser.min.js"></script>
@@ -578,6 +579,7 @@ const RAW = 'https://raw.githubusercontent.com/savarsa530/eyes-up-live/main/';
 const PHOTO_UNLOCK = 100;
 let PHOTOS = [];          // photos.json: [{lat, lon, place, who, what, src}] — add approved photos there
 let MET = null;           // data/meteors.json (Global Meteor Network)
+let CAMS = null;          // data/cameras.json (GMN camera sites, via Tammo Jan Dijkema's Meteor Map, locations blurred)
 let CLOUD = null;         // data/clouds.json
 let OVA = null;           // NOAA OVATION aurora grid, 360 x 181, percent
 let KP = null;            // {kp, time}
@@ -604,6 +606,7 @@ async function loadAurora() {
 }
 async function loadSlow() {
   try { const j = await getJSON(RAW + 'data/clouds.json'); if (j && j.v && j.v.length === j.rows * j.cols) { CLOUD = j; LIVE.cloud = Date.parse(j.updated); } } catch (e) { console.warn('clouds', e); }
+  try { const j = await getJSON(RAW + 'data/cameras.json'); if (j && Array.isArray(j.sites) && j.sites.length) CAMS = j; } catch (e) { console.warn('cameras', e); }
   try { const j = await getJSON(RAW + 'data/meteors.json'); if (j && Array.isArray(j.m)) { MET = j; LIVE.met = Date.parse(j.updated); } } catch (e) { console.warn('meteors', e); }
   try { const j = await getJSON(RAW + 'photos.json'); if (Array.isArray(j)) PHOTOS = j.filter(p => isFinite(p.lat) && isFinite(p.lon) && p.src); } catch (e) { console.warn('photos', e); }
 }
@@ -911,18 +914,32 @@ function segWindow(seg, ms) {
   return seg.win;
 }
 const winText = w => hasTimes() ? `${hhmm(Date.parse(MET.from) + w.t0 * 1000)}–${hhmm(Date.parse(MET.from) + (w.t0 + w.sec) * 1000)}` : '';
-// Coverage: 3° cells with at least one meteor, widened by a cell. Outside it the map is dimmed: no camera was watching.
-const CELL = 3; let COVER = null, COVER_FOR = null;
-function cover() { if (COVER_FOR === MET) return COVER; COVER = new Set();
-  for (const m of MET.m) COVER.add(Math.floor(m[0] / CELL) * 1000 + Math.floor(((m[1] + 540) % 360) / CELL));
-  COVER_FOR = MET; return COVER; }
+// Coverage on a 1° grid: 2 = cameras there recorded meteors yesterday, 1 = GMN cameras there but nothing recorded
+// (clouds or offline), 0 = no GMN camera. A camera sees meteors about COVER_KM around it at ~100 km up (no pointing
+// data, so a circle). Cells near recorded meteors count as 2 too, in case a new camera isn't in the sites list yet.
+// Without camera sites (cameras.json missing) only 2 and 0 exist, and the Map key says it's meteors, not cameras.
+const COVER_KM = 250; let COVER = null, COVER_FOR = '';
+function cover() {
+  const key = `${MET?.updated}|${CAMS?.updated}`; if (COVER_FOR === key) return COVER;
+  const g = new Uint8Array(180 * 360), mark = (lat, lon, km, v) => {
+    const dl = km / 111, r = Math.cos(lat * rad);
+    for (let la = Math.floor(lat - dl); la <= Math.floor(lat + dl); la++) { if (la < -90 || la > 89) continue;
+      const dlo = dl / Math.max(.15, Math.cos((la + .5) * rad));
+      for (let lo = Math.floor(lon - dlo); lo <= Math.floor(lon + dlo); lo++) {
+        if (gcd(lat, lon, la + .5, lo + .5) * 111 > km) continue;
+        const k = (89 - la) * 360 + ((lo + 180) % 360 + 360) % 360; if (g[k] < v) g[k] = v; } } };
+  const act = new Set(MET?.active || []);
+  if (CAMS) for (const [lat, lon, ids] of CAMS.sites) mark(lat, lon, COVER_KM, act.size && ids.some(i => act.has(i)) ? 2 : 1);
+  if (MET) for (const m of MET.m) mark(m[0], m[1], 120, 2);
+  COVER = g; COVER_FOR = key; return g;
+}
+const coverAt = (lat, lon) => COVER[(89 - Math.max(-90, Math.min(89, Math.floor(lat)))) * 360 + ((Math.floor(lon) + 180) % 360 + 360) % 360];
 function drawVeil(ctx, W, H, mw, mh) {
-  const cs = cover(), nc = 360 / CELL, c = document.createElement('canvas'); c.width = mw; c.height = mh;
-  const x = c.getContext('2d'), d = x.createImageData(mw, mh);
-  for (let y = 0; y < mh; y++) { const cy = Math.floor((V.n - (y + .5) / mh * (V.n - V.s)) / CELL);
-    for (let i = 0; i < mw; i++) { const cx = Math.floor((((V.w + (i + .5) / mw * V.span) % 360 + 900) % 360) / CELL);
-      let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (cs.has((cy + dy) * 1000 + (cx + dx + nc) % nc)) { near = true; break; }
-      if (!near) d.data.set([3, 8, 18, 190], (y * mw + i) * 4); } }
+  cover(); const c = document.createElement('canvas'); c.width = mw; c.height = mh;
+  const x = c.getContext('2d'), d = x.createImageData(mw, mh), A = [215, 115, 0];   // dimmed, shaded, clear
+  for (let y = 0; y < mh; y++) { const lat = V.n - (y + .5) / mh * (V.n - V.s);
+    for (let i = 0; i < mw; i++) { const a = A[coverAt(lat, ((V.w + (i + .5) / mw * V.span) % 360 + 540) % 360 - 180)];
+      if (a) d.data.set([3, 8, 18, a], (y * mw + i) * 4); } }
   x.putImageData(d, 0, 0); ctx.filter = `blur(${(W / mw * 3.5).toFixed(1)}px)`; ctx.drawImage(c, 0, 0, W, H); ctx.filter = 'none';
 }
 // ---- Meteor replay: yesterday's Global Meteor Network meteors, in the order they happened ----
@@ -1182,6 +1199,9 @@ function cloudSources(model) {
   return `· ${model}`;
 }
 function legendAges() {
+  // without camera sites the coverage shading only knows where meteors were recorded, and says so
+  document.querySelectorAll('.cvQuiet').forEach(e => { e.dataset.v = CAMS ? 'meteors' : 'none'; });
+  document.querySelectorAll('.cvNoneT').forEach(e => { e.textContent = CAMS ? '· no Global Meteor Network camera here' : '· no meteors recorded here yesterday (no camera, or clouds)'; });
   document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
@@ -1406,7 +1426,7 @@ function ticker() {
                `<b>Why they cluster</b> meteors fall everywhere; the map shows them where Global Meteor Network cameras are watching`] : []),
     ...(top ? [`<b>Busiest shower</b> ${esc(showerName(top.code))}: ${top.n} meteors in that day (GMN)`] : []),
     ...(MET?.zhr24 != null ? [`<b>Meteor forecast</b> about ${MET.zhr24} an hour at best in the next 24 hours, under a dark sky (GMN)`] : []),
-    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · CelesTrak orbits · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
+    `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · GMN camera sites from Tammo Jan Dijkema’s Meteor Map · CelesTrak orbits · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
     ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
     `<b>On the map</b> three views take turns: the last 24 hours of clouds from weather satellites, yesterday’s meteors replayed, and the satellites overhead right now`,
@@ -1451,7 +1471,7 @@ const MUSIC_CREDIT = 'Music: Scott Buckley, scottbuckley.com.au (CC BY 4.0)';
 // Only the current view's legend and sources show.
 const VIEW_CREDITS = {
   clouds: 'Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Aurora: NOAA SWPC',
-  meteors: 'Meteors: Global Meteor Network (CC BY 4.0) · IMO (usual shower rates)',
+  meteors: 'Meteors: Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema (GPL-3.0), blurred · IMO (usual shower rates)',
   sats: 'Orbits: CelesTrak · positions: satellite.js · Aurora: NOAA SWPC'};
 function renderKey() {
   legendAges();
@@ -1502,7 +1522,7 @@ function metPanel(seg, ms) {
     const top = seg.showers[0]; if (top) tiles.push(tile(fmt(top.n), `from the ${shName(top)}, the busiest shower here`, src));
     else tiles.push(tile(Math.round(seg.showerCount / seg.count * 100) + '%', 'belonged to a known meteor shower', src));
     const b = seg.brightest; if (b) tiles.push(tile('mag ' + fmtMag(b.mag), `brightest here${b.t ? ', ' + hhmm(Date.parse(b.t)) : ''}${b.mag <= -4 ? ', a fireball' : ''}`, src));
-    const w = seg.win; note = `On the map: its busiest ${Math.round(w.sec / 3600)} hours${winText(w) ? ` (${winText(w)})` : ''}, ${fmt(w.n)} meteors, at the usual replay pace. Zoomed in where the Global Meteor Network has cameras; the dimmed land and sea had meteors too, but no camera there was filming.${seg.whole ? '' : ' Counts above are the brightest meteors on the map; whole-day totals per region arrive with the next data update.'}`;
+    const w = seg.win; note = `On the map: its busiest ${Math.round(w.sec / 3600)} hours${winText(w) ? ` (${winText(w)})` : ''}, ${fmt(w.n)} meteors, at the usual replay pace. Zoomed in where the Global Meteor Network has cameras. Dimmed: no GMN camera there (meteors fell there too, unseen). ${CAMS ? 'Shaded: cameras there that recorded nothing yesterday, clouded out or offline.' : ''}${seg.whole ? '' : ' Counts above are the brightest meteors on the map; whole-day totals per region arrive with the next data update.'}`;
   }
   rot.innerHTML = `<div class="head"><h2>${esc(head)}</h2><span class="cap">${esc(cap)}</span></div>${tiles.length ? `<div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}<p class="metnote">${esc(note)}</p><div class="prog" id="prog"></div>`;
   runProg(ms);
