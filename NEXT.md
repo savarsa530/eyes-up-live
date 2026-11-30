@@ -36,7 +36,10 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
-### Camera coverage shading (this PR)
+### Satellites, last hour replayed (this PR)
+Real time looked frozen (the space station crosses the map in ~45 min, under half a pixel a second). Now the Satellites view replays the last hour in 30 s, like the cloud loop. No new downloads: the page works out ~120,000 positions once an hour (a point a minute per satellite, in batches so it never stalls) from the orbits it already loads. The space station, Tiangong and Hubble are labelled in the replay; the live space-station marker still shows in #page's Everything view. Still every 7 minutes on the stream (Clouds 2 → Meteors 3 → Satellites 2).
+
+### Camera coverage shading (#14, #15, merged)
 1. **Run Update live data by hand** after merging (Actions tab). It adds `data/cameras.json` (GMN camera sites from Tammo Jan Dijkema's Meteor Map, blurred ~2 km by him, rounded to ~10 km by us) and saves which cameras caught meteors (`active` in meteors.json). Neither source could be reached from the build machine; tested against a copy of the sites file from his GitHub repo and synthetic GMN data.
 2. **What the Meteors view now shows:** clear = cameras there recorded meteors yesterday; shaded = GMN cameras there that recorded nothing (clouds or offline); dimmed = no GMN camera within ~250 km (`COVER_KM`; a circle, since we have no pointing data). Without cameras.json it falls back to meteors only, and the Map key says "no meteors recorded here (no camera, or clouds)".
 2b. **Nov 29 fix (after Steph saw active areas shaded):** only 274 of his 1,114 sites caught anything that day; the list also holds retired cameras, so "listed" isn't "here". Now a camera counts only if it caught a meteor in the last 14 days (`RECENT_DAYS`, history in `data/cameras-seen.json`, kept 60 days), and the reach around a camera is 350 km (99% of meteors land within ~320 km of a camera that saw them). History starts Nov 30, so for the first two weeks a camera clouded out yesterday shows as dimmed, not shaded.

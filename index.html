@@ -262,7 +262,7 @@ body.bc.preview .ctl{display:flex}
   </div>
 </header>
 
-<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds are weather satellites’ infrared pictures, not live but recent: NASA’s, refreshed every 10 minutes and about half an hour to an hour old, over the Americas, the Pacific, East Asia and Australia; NOAA’s hourly mosaic, about an hour old, over Europe, Africa and India. Near the poles, where no satellite sees well, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers. On the stream the map takes turns: the last 24 hours of clouds (one satellite picture an hour, the newest usually 40 to 90 minutes old, nothing near the poles), yesterday’s meteors, then the satellites overhead right now, worked out live from their published orbits.</div>
+<div class="banner">What’s live and what isn’t: the space station, the Moon, day and night, and the “Look up tonight” picks are worked out right now. Aurora is NOAA’s forecast for the next half hour or so. Clouds are weather satellites’ infrared pictures, not live but recent: NASA’s, refreshed every 10 minutes and about half an hour to an hour old, over the Americas, the Pacific, East Asia and Australia; NOAA’s hourly mosaic, about an hour old, over Europe, Africa and India. Near the poles, where no satellite sees well, they come from the Open-Meteo weather model, refreshed every 6 hours. Meteors are not live: they’re yesterday’s, filmed by the Global Meteor Network’s cameras and replayed in the order they happened, and they only appear where those cameras are watching. Viewer photos unlock at 100 subscribers. On the stream the map takes turns: the last 24 hours of clouds (one satellite picture an hour, the newest usually 40 to 90 minutes old, nothing near the poles), yesterday’s meteors, then the satellites over the last hour, replayed in 30 seconds, worked out from their published orbits.</div>
 
 <div class="stage">
   <div class="mapwrap" id="mapFig">
@@ -275,9 +275,9 @@ body.bc.preview .ctl{display:flex}
     <div class="legend">
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span data-v="clouds"><i class="veil"></i>Dimmed <em>· near the poles, where no weather satellite sees well</em></span><span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 24-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
-      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera active here lately</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em class="cvQuietT">· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
-      <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
-      <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
+      <span data-v="all"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="sats"><i style="background:var(--iss)"></i>Space station <em>· last hour, replayed</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera active here lately</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em class="cvQuietT">· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
+      <span data-v="sats"><i style="background:#e8f0ff"></i>Satellite, bright enough to see <em class="agSat">· last hour, replayed</em></span><span data-v="sats"><i style="background:#ffba78"></i>Spent rocket stage, left in orbit <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· last hour, replayed</em></span>
+      <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· last hour, replayed</em></span>
       <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
     <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
@@ -331,7 +331,7 @@ body.bc.preview .ctl{display:flex}
   <div class="card">
     <h2>Map view</h2>
     <div class="seg" role="group" aria-label="Map view" id="viewBtns"></div>
-    <p class="note">The stream takes turns: clouds over the last 24 hours (2 min), yesterday’s meteors replayed (3 min), then the satellites overhead right now (2 min). Here you can pick one, or see everything at once with the newest clouds.</p>
+    <p class="note">The stream takes turns: clouds over the last 24 hours (2 min), yesterday’s meteors replayed (3 min), then the satellites over the last hour, replayed (2 min). Here you can pick one, or see everything at once with the newest clouds.</p>
   </div>
   <div class="card">
     <h2>Send your sky</h2>
@@ -683,7 +683,7 @@ function renderLayers() {
     {name: 'Satellite clouds (NASA)', ok: !!GEO?.nasa, state: GEO?.nasa ? `Picture from ${ago(GEO.nasa.time)}` : 'Loading or unavailable', note: `Infrared pictures from ${GEO?.nasa ? GEO.nasa.names.join(', ') : 'GOES-East, GOES-West and Himawari'} through NASA GIBS, checked every 10 minutes; GIBS publishes each picture about half an hour to an hour after it’s taken. Covers the Americas, the Pacific, East Asia and Australia, and comes first wherever it reaches.`},
     {name: 'Satellite clouds (NOAA, the gap)', ok: !!GEO?.noaa, state: GEO?.noaa ? `Mosaic from ${ago(GEO.noaa.time)}` : 'Loading or unavailable', note: 'NOAA’s hourly global mosaic of weather satellites (GMGSI), which includes EUMETSAT’s Meteosat over Europe, Africa and the Indian Ocean. Coarser (about 8 km) and hourly, so it’s used only where NASA’s feed can’t see. Averaged to a quarter degree by Eyes Up every hour.'},
     {name: 'Cloud loop, last 24 hours', ok: !!LOOP, state: LOOP ? `${loopHrs()} hours to ${hhmm(LOOP.end)}` : 'Loads with the Clouds view', note: 'One whole-globe picture per hour for the last 24 hours, from the same NASA and NOAA satellite pictures, built every 30 minutes by a GitHub Action. Near the poles, where no satellite sees well, it shows nothing rather than a weather-model guess that would sit still. Each hour blends into the next; nothing in between is drawn. The newest hour is usually 40 to 90 minutes old, because NOAA posts its mosaic about 35 minutes after the hour.'},
-    {name: 'Satellites', ok: !!SKY, state: SKY ? `Live · orbits fetched ${ago(SKY.updated || SKY.at)}` : 'Loads with the Satellites view', note: 'The ~160 brightest satellites with a 10-minute trail, one Starlink satellite in six, Tiangong and Hubble, worked out live in the page from CelesTrak’s published orbits (refreshed every 6 hours).'},
+    {name: 'Satellites', ok: !!SKY, state: SKY ? `Last hour, replayed · orbits fetched ${ago(SKY.updated || SKY.at)}` : 'Loads with the Satellites view', note: 'The last hour of the ~160 brightest satellites (8-minute trails), one Starlink satellite in six, the space station, Tiangong and Hubble, replayed in 30 seconds. Worked out in the page once an hour from CelesTrak’s published orbits (refreshed every 6 hours); real time is too slow to see moving on a whole-globe map.'},
     {name: 'Clear skies (model)', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours. Drawn only where no satellite picture reaches (near the poles, or a satellite feed is down), and used for the clear-skies number.'},
     {name: 'Meteors', ok: !!MET, state: MET ? `Yesterday · ${metSpan()}` : 'Loading or unavailable', note: 'Global Meteor Network (CC BY 4.0): meteors filmed by its cameras worldwide in the latest full day of data, replayed on the map in the order they happened, plus its 24-hour shower activity forecast. Not live: GMN publishes each day once it’s done. Checked every 6 hours.'},
     {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'None yet', note: 'Emailed in, checked by hand, pinned to the middle of the sender’s country or continent.'}
@@ -891,7 +891,7 @@ function startMetTour() {
   segList = metRegions(); if (!segList.length) return;   // no region with enough meteors: the whole-world replay as before
   metTour = true; segI = -1; takeoverPanels(); nextSeg(true);
 }
-function stopMetTour() { if (!metTour) return; metTour = false; clearTimeout(segTimer); metSeg = null; rpStart = 0; rpLen = 0; resumePanels(); }
+function stopMetTour() { if (!metTour) return; metTour = false; clearTimeout(segTimer); metSeg = null; rpStart = 0; rpLen = 0; }
 function nextSeg(instant) {
   clearTimeout(segTimer); if (!metTour || ++segI >= segList.length) return;   // after the last region the view timer moves the map on
   const ms = MAP_VIEWS.find(v => v.k === 'meteors').ms / segList.length, wrap = $('mapFig');
@@ -1036,11 +1036,13 @@ function refreshGeo() { if (on('live')) loadGeo().then(() => { drawMap(); render
 function setMapView(k, instant) {
   const changed = k !== mapView, wrap = $('mapFig');
   const go = () => {
-    mapView = k; FIRE_ON = new Set(); lastClock = ''; loopKey = ''; loopCard = ''; skyCard = ''; loopStart = performance.now();
+    mapView = k; FIRE_ON = new Set(); lastClock = ''; loopKey = ''; loopCard = ''; skyCard = ''; loopStart = performance.now(); skyStart = performance.now();
     document.querySelectorAll('#mapFig .legend > span').forEach(s => { s.hidden = !(s.dataset.v || '').split(' ').includes(k); });
     document.querySelectorAll('#viewBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
     if (on('loop')) loadLoop(); if (on('sats')) loadSats(); if (on('live') && !GEO) refreshGeo();
+    // the panel under the map follows the Meteors and Satellites views on the stream; otherwise the usual rotation
     if (k === 'meteors' && inBc()) { stopMetTour(); startMetTour(); } else stopMetTour();
+    if (k === 'sats' && inBc()) { takeoverPanels(); skySpotShown = -2; satPanel(); } else if (!metTour) resumePanels();
     $('replay').hidden = !(on('met') || on('loop') || on('sats'));
     if (k === 'clouds') $('replay').innerHTML = loopMissing && !LOOP ? loopMissingCard() : viewCard('Clouds · last 24 hours', null, '', '', 'Loading the last 24 hours of satellite pictures…');
     drawMap(); if (document.body.classList.contains('bc')) renderKey();
@@ -1126,12 +1128,79 @@ function loopFrame(now) {
 }
 requestAnimationFrame(loopFrame);
 
-// ---- View C: satellites, worked out live in the page from CelesTrak orbits (sats.tle on the `sat` branch,
-// refreshed every 6 hours by the Cloud loop Action): the ~160 brightest with a 10-minute trail, 1 in 6 Starlink,
-// and the space station, Tiangong and Hubble labelled. The space station itself comes from data/iss.tle as before.
-const SKY_TRAIL = 10, SKY_MS = 1000;
+// ---- View C: satellites, the last hour replayed like a radar loop. Positions are worked out in the page from CelesTrak
+// orbits (sats.tle on the `sat` branch, refreshed every 6 hours by the Cloud loop Action), so nothing is downloaded for
+// the loop itself: once an hour the page works out every satellite's track over the hour just gone, a point a minute,
+// then plays that hour in SKY_PLAY_MS. Real time is far too slow to see: the space station crosses a whole-globe map
+// in about 45 minutes, under half a pixel a second. ~160 brightest with trails, 1 Starlink in 6 as dots, and the space
+// station, Tiangong and Hubble labelled.
+const SKY_HOUR = 60, SKY_PLAY_MS = 30000, SKY_HOLD = 1200, SKY_FADE = 400;   // minutes replayed, ms to play them, pause and fade at the end
+const SKY_TRAIL = 8, SKY_TRAIL_BIG = 15;                                     // trail length in minutes: bright ones, labelled ones
 const SAT_IDS = {iss: '25544', css: '48274', hst: '20580'};
-let SKY = null, skyLoading = null, lastSky = 0, skyMarks = 0, skyCard = '';
+// What the bright ones are, by name. CelesTrak's "visual" list is the ~150 objects bright enough to see by eye:
+// most are spent rocket stages ("R/B", rocket body) left in orbit after launch, the rest satellites, many long dead.
+// First match wins. Launch year comes from the orbit's international designator.
+const SAT_WHAT = [
+  [/^SL-16 R\/B/, 'Zenit rocket upper stage (USSR/Ukraine), about 9 tonnes'],
+  [/^SL-14 R\/B/, 'Tsyklon-3 rocket upper stage (USSR)'],
+  [/^SL-8 R\/B/, 'Kosmos-3M rocket upper stage (USSR/Russia)'],
+  [/^SL-3 R\/B/, 'Vostok rocket upper stage (USSR)'],
+  [/^SL-12 R\/B/, 'Proton rocket stage (USSR/Russia)'],
+  [/^SL-6 R\/B/, 'Molniya rocket stage (USSR)'],
+  [/^SL-4 R\/B/, 'Soyuz rocket upper stage (Russia)'],
+  [/^CZ-\w+ R\/B/, 'Long March rocket upper stage (China)'],
+  [/^H-2A R\/B/, 'H-IIA rocket upper stage (Japan)'],
+  [/IDEFIX/, 'Ariane rocket stage with a small French amateur satellite still attached'],
+  [/^ARIANE/, 'Ariane rocket upper stage (Europe)'],
+  [/^(DELTA|ATLAS|THOR|TITAN).*R\/B/, 'rocket upper stage (USA)'],
+  [/^ATLAS CENTAUR 2$/, 'Centaur upper stage from a 1963 Atlas-Centaur test flight (USA)'],
+  [/^GSLV R\/B/, 'GSLV rocket upper stage (India)'],
+  [/R\/B/, 'spent rocket stage'],
+  [/^INTERCOSMOS/, 'Soviet-bloc science satellite'],
+  [/^COSMOS/, 'Soviet or Russian Cosmos satellite (the name covers military, science and navigation missions)'],
+  [/^SPACEMOBILE/, 'AST SpaceMobile BlueBird: phone-signal satellite with a huge flat antenna'],
+  [/^ENVISAT/, 'European Earth-watching satellite, 8 tonnes, silent since 2012'],
+  [/^ERS-1/, 'European Remote Sensing satellite, forerunner of Envisat'],
+  [/^TERRA$/, 'NASA Earth-observing satellite'],
+  [/^AQUA$/, 'NASA Earth-observing satellite, studying the water cycle'],
+  [/^SEASAT/, 'NASA ocean radar satellite; failed after about 100 days in 1978'],
+  [/^OAO/, 'NASA Orbiting Astronomical Observatory, an early space telescope'],
+  [/^AJISAI/, 'Japanese mirror-covered ball for measuring Earth; it flashes as it spins'],
+  [/^ALOS/, 'Japanese Earth-mapping satellite'],
+  [/^XRISM/, 'Japanese–NASA X-ray space telescope'],
+  [/HITOMI/, 'Japanese X-ray telescope that broke apart in 2016'],
+  [/^ACS3/, 'NASA solar-sail test: a sail of about 80 m² pushed by sunlight'],
+  [/^BIOMASS/, 'European radar satellite measuring forests'],
+  [/^SAOCOM/, 'Argentine radar satellite'],
+  [/^COSMO-SKYMED/, 'Italian radar satellite'],
+  [/^USA \d/, 'US military satellite'],
+  [/^SZ-\d+ MODULE/, 'orbital module left by a Chinese Shenzhou crew flight'],
+  [/^YAOGAN/, 'Chinese reconnaissance satellite'],
+  [/^SHIJIAN/, 'Chinese experimental satellite'],
+  [/HXMT|HUIYAN/, 'Chinese X-ray telescope'],
+  [/^RESURS/, 'Russian Earth-imaging satellite'],
+  [/^KORONAS/, 'Russian satellite that studied the Sun'],
+  [/^OKEAN/, 'Soviet/Ukrainian ocean-watching radar satellite'],
+  [/^HELIOS/, 'French military imaging satellite'],
+  [/^ORBVIEW/, 'ocean-colour satellite (SeaWiFS)'],
+  [/^MIDORI/, 'Japanese Earth-observing satellite; failed in 2003'],
+  [/^ISIS/, 'Canadian satellite that studied the upper atmosphere'],
+  [/^SERT/, 'NASA ion-engine test satellite'],
+  [/./, 'satellite']];
+const satWhat = n => SAT_WHAT.find(([re]) => re.test(n))[1];
+const SPOT_MS = 6000;   // the Satellites view picks out one bright object at a time, this long each
+
+let SKY = null, skyLoading = null, lastSky = 0, skyCard = '', TRACK = null, trackBuilding = null, skyStart = 0, skySpotShown = -2, SPOTS = null, SPOTS_FOR = null;
+// the bright objects to pick out in turn: rocket stages and satellites alternating, each in launch order
+function skySpots() {
+  if (SPOTS_FOR === SKY) return SPOTS; const ks = SKY.list.map((s, k) => k).filter(k => SKY.list[k].kind === 'bright');
+  const rb = ks.filter(k => SKY.list[k].rb), st = ks.filter(k => !SKY.list[k].rb), byYear = (a, b) => (SKY.list[a].year || 0) - (SKY.list[b].year || 0);
+  rb.sort(byYear); st.sort(byYear); const n = Math.max(rb.length, st.length), out = [];
+  // spread each list evenly, so the turns don't march through all the 1960s first
+  for (let i = 0; i < n; i++) { const a = st[Math.floor(i * st.length / n)], b = rb[Math.floor(((i * 7) % n) * rb.length / n)];
+    if (a != null && !out.includes(a)) out.push(a); if (b != null && !out.includes(b)) out.push(b); }
+  SPOTS = out; SPOTS_FOR = SKY; return out;
+}
 async function loadSats() {
   if (SKY && Date.now() - SKY.at < 3 * 3600e3) return; if (skyLoading) return skyLoading;
   skyLoading = (async () => {
@@ -1142,53 +1211,86 @@ async function loadSats() {
         if (!l[k + 1]?.startsWith('1 ') || !l[k + 2]?.startsWith('2 ')) continue;
         const rec = satellite.twoline2satrec(l[k + 1].trim(), l[k + 2].trim()); if (rec.error) continue;
         const name = l[k].trim(), cat = l[k + 1].slice(2, 7).trim();
-        list.push({name, cat, rec, kind: cat === SAT_IDS.iss ? 'iss' : cat === SAT_IDS.css ? 'css' : cat === SAT_IDS.hst ? 'hst' : /^STARLINK/.test(name) ? 'stl' : 'bright'});
+        const yy = parseInt(l[k + 1].slice(9, 11), 10), year = isNaN(yy) ? null : yy < 57 ? 2000 + yy : 1900 + yy;
+        list.push({name, cat, rec, year, rb: /R\/B/.test(name) || /^ATLAS CENTAUR 2$/.test(name), what: satWhat(name), kind: cat === SAT_IDS.iss ? 'iss' : cat === SAT_IDS.css ? 'css' : cat === SAT_IDS.hst ? 'hst' : /^STARLINK/.test(name) ? 'stl' : 'bright'});
       }
       if (list.length < 20) throw new Error('only ' + list.length + ' satellites');
       SKY = {list, at: Date.now(), updated: Date.parse(meta.updated) || null, every: meta.starlink_every || 6,
-        nBright: list.filter(s => s.kind === 'bright' || s.kind === 'css' || s.kind === 'hst').length, nStl: list.filter(s => s.kind === 'stl').length};
-      LIVE.sats = SKY.updated; lastSky = 1; skyMarks = 0; renderLayers(); if (document.body.classList.contains('bc')) renderKey();
+        nBright: list.filter(s => s.kind === 'bright' || s.kind === 'css' || s.kind === 'hst').length, nRB: list.filter(s => s.kind === 'bright' && s.rb).length, nSat: list.filter(s => s.kind === 'bright' && !s.rb).length,
+        oldest: list.filter(s => s.kind === 'bright' && s.year).sort((a, b) => a.year - b.year)[0] || null, nStl: list.filter(s => s.kind === 'stl').length};
+      LIVE.sats = SKY.updated; lastSky = 1; TRACK = null; renderLayers(); if (document.body.classList.contains('bc')) renderKey();
     } catch (e) { console.warn('satellites', e); }
   })();
   try { await skyLoading; } finally { skyLoading = null; }
 }
 function satAt(rec, ms) { const d = new Date(ms), pv = satellite.propagate(rec, d); if (!pv || !pv.position) return null;
   const g = satellite.eciToGeodetic(pv.position, satellite.gstime(d)); return [satellite.degreesLat(g.latitude), satellite.degreesLong(g.longitude)]; }
+// Every satellite's position each minute over the last SKY_HOUR minutes, worked out in small batches so the page never
+// stalls (~120,000 orbit calculations, a second or two). Rebuilt when it's over an hour old or the orbits change.
+function buildTrack() {
+  if (!SKY || trackBuilding) return trackBuilding;
+  if (TRACK && TRACK.sky === SKY && Date.now() - TRACK.end < 3600e3) return Promise.resolve(TRACK);
+  const end = Math.floor(Date.now() / 60e3) * 60e3, n = SKY_HOUR + 1, list = SKY.list, la = [], lo = [];
+  trackBuilding = new Promise(done => {
+    let k = 0;
+    const step = () => {
+      const stop = Math.min(list.length, k + 120);
+      for (; k < stop; k++) { const a = new Float32Array(n).fill(NaN), b = new Float32Array(n).fill(NaN);
+        for (let m = 0; m < n; m++) { const p = satAt(list[k].rec, end - (SKY_HOUR - m) * 60e3); if (p) { a[m] = p[0]; b[m] = p[1]; } }
+        la.push(a); lo.push(b); }
+      if (k < list.length) setTimeout(step, 0);
+      else { TRACK = {sky: SKY, end, la, lo}; trackBuilding = null; skyStart = performance.now(); done(TRACK); }
+    };
+    step();
+  });
+  return trackBuilding;
+}
+// position of satellite k at minute f (fractional), blending the two whole minutes around it; longitude across the date line
+function trackAt(k, f) { const i = Math.min(SKY_HOUR - 1, Math.floor(f)), u = f - i, a = TRACK.la[k], b = TRACK.lo[k];
+  if (isNaN(a[i]) || isNaN(a[i + 1])) return null; let d = b[i + 1] - b[i]; if (d > 180) d -= 360; else if (d < -180) d += 360;
+  return [a[i] + (a[i + 1] - a[i]) * u, ((b[i] + d * u + 540) % 360) - 180]; }
+const SKY_LABEL = {iss: ['Space station', '255,255,255'], css: ['Tiangong', '255,210,122'], hst: ['Hubble', '185,216,255']};
 function skyFrame(now) {
   requestAnimationFrame(skyFrame);
   const c = $('sky'), W = fig.clientWidth, H = fig.clientHeight;
   if (!on('sats') || !dayImg || !W) { skyCard = ''; if (lastSky) { lastSky = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
-  if (now - lastSky < SKY_MS) return; lastSky = now;
+  if (SKY && (!TRACK || TRACK.sky !== SKY || Date.now() - TRACK.end > 3600e3)) buildTrack();
+  if (SKY && metPanelOn && mapView === 'sats' && !$('spot')) satPanel();   // orbits arrived after the panel was drawn
+  if (now - lastSky < 33) return; lastSky = now;              // about 30 frames a second
   const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-  const t = Date.now(), big = W > 900;
-  if (SKY) {
-    x.fillStyle = 'rgba(127,184,255,.7)';                       // Starlink: small dots, no trails
-    const sz = big ? 2.4 : 1.6;
-    for (const s of SKY.list) { if (s.kind !== 'stl') continue; const p = satAt(s.rec, t); if (!p) continue; const [px, py] = P(p[0], p[1], W, H); x.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
-    // The brightest: a fading trail of the last 10 minutes, then a dot. The trail's points sit on whole minutes and
-    // are worked out once a minute (kept as lat/lon, so a resize still draws them right); only the dot moves each second.
-    const minute = Math.floor(t / 60e3) * 60e3;
-    for (const s of SKY.list) {
-      if (s.kind === 'stl' || s.kind === 'iss') continue;
-      const col = s.kind === 'css' ? '255,210,122' : s.kind === 'hst' ? '185,216,255' : '232,240,255';
-      if (s.trailAt !== minute) {
-        s.trailAt = minute; s.trail = [];
-        for (let m = SKY_TRAIL - 1; m >= 0; m--) { const p = satAt(s.rec, minute - m * 60e3); if (p) s.trail.push(p); }
-      }
-      const head = satAt(s.rec, t), pts = (head ? [...s.trail, head] : s.trail).map(p => P(p[0], p[1], W, H));
-      if (pts.length < 2) continue;
-      for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; if (Math.abs(x1 - x0) > W / 2) continue;
-        x.strokeStyle = `rgba(${col},${(.05 + .4 * k / pts.length).toFixed(3)})`; x.lineWidth = big ? 1.4 : 1; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
-      const [hx, hy] = pts[pts.length - 1], r = s.kind === 'bright' ? (big ? 2.3 : 1.6) : (big ? 4 : 3);
+  const big = W > 900, cyc = SKY_PLAY_MS + SKY_HOLD + SKY_FADE;
+  let card;
+  if (!SKY || !TRACK) card = viewCard('Satellites · the last hour', ['rp', 'Replay'], '', '', SKY ? 'Working out the last hour of satellite tracks…' : 'Loading satellite orbits… · CelesTrak');
+  else {
+    const t = REDUCED ? SKY_PLAY_MS : (now - skyStart) % cyc, f = Math.min(1, t / SKY_PLAY_MS) * SKY_HOUR;
+    x.globalAlpha = t > SKY_PLAY_MS + SKY_HOLD ? 1 - (t - SKY_PLAY_MS - SKY_HOLD) / SKY_FADE : t < SKY_FADE && !REDUCED ? t / SKY_FADE : 1;
+    const list = SKY.list, sz = big ? 2.4 : 1.6, labels = [];
+    const spots = skySpots(), spotK = spots.length ? spots[Math.floor((now - skyStart) / SPOT_MS) % spots.length] : -1;
+    if (spotK !== skySpotShown) { skySpotShown = spotK; satSpot(spotK); }
+    x.fillStyle = 'rgba(127,184,255,.75)';                    // Starlink: small dots
+    for (let k = 0; k < list.length; k++) { if (list[k].kind !== 'stl') continue; const p = trackAt(k, f); if (!p) continue;
+      const [px, py] = P(p[0], p[1], W, H); x.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
+    for (let k = 0; k < list.length; k++) { const s = list[k]; if (s.kind === 'stl') continue;
+      const lab = SKY_LABEL[s.kind], col = lab ? lab[1] : s.rb ? '255,186,120' : '232,240,255', len = lab ? SKY_TRAIL_BIG : SKY_TRAIL, pts = [];
+      for (let m = Math.max(0, Math.ceil(f - len)); m < f; m++) { const q = TRACK.la[k][m]; if (!isNaN(q)) pts.push(P(q, TRACK.lo[k][m], W, H)); }
+      const head = trackAt(k, f); if (!head) continue; pts.push(P(head[0], head[1], W, H));
+      for (let j = 1; j < pts.length; j++) { const [x0, y0] = pts[j - 1], [x1, y1] = pts[j]; if (Math.abs(x1 - x0) > W / 2) continue;
+        x.strokeStyle = `rgba(${col},${(.05 + .45 * j / pts.length).toFixed(3)})`; x.lineWidth = lab ? (big ? 2 : 1.4) : (big ? 1.4 : 1); x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+      const [hx, hy] = pts[pts.length - 1], r = lab ? (big ? 5 : 3.5) : (big ? 2.3 : 1.6);
       x.fillStyle = `rgb(${col})`; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill();
-    }
+      if (lab) labels.push([hx, hy, lab[0], col]);
+      if (k === spotK) { x.strokeStyle = `rgba(${col},.9)`; x.lineWidth = 1.6; x.beginPath(); x.arc(hx, hy, big ? 11 : 8, 0, 7); x.stroke(); labels.push([hx, hy, s.name, col]); } }
+    const fs = big ? 16 : 11; x.font = `500 ${fs}px "IBM Plex Mono", ui-monospace, monospace`; x.lineJoin = 'round';
+    for (const [hx, hy, txt, col] of labels) { const left = hx + 12 + txt.length * fs * .62 > W, tx = left ? hx - 12 : hx + 12;
+      x.textAlign = left ? 'right' : 'left'; x.lineWidth = fs / 4; x.strokeStyle = '#06101f'; x.strokeText(txt, tx, hy + fs / 3); x.fillStyle = `rgb(${col})`; x.fillText(txt, tx, hy + fs / 3); }
+    x.globalAlpha = 1;
+    const at = TRACK.end - (SKY_HOUR - f) * 60e3;
+    card = viewCard('Satellites · the last hour, replayed', ['rp', 'Replay'],
+      `${hhmm(at)}<span>${SKY.nBright} bright satellites + ${SKY.nStl.toLocaleString('en-US')} Starlink (1 in ${SKY.every} shown)</span>`,
+      `<div class="bar"><i style="width:${(f / SKY_HOUR * 100).toFixed(1)}%"></i></div>`,
+      `The hour to ${hhmm(TRACK.end)}, played in ${SKY_PLAY_MS / 1000} seconds · worked out from CelesTrak orbits${SKY.updated ? ` fetched ${esc(ago(SKY.updated))}` : ''} · trails show the last ${SKY_TRAIL} minutes`);
   }
-  if (now - skyMarks > 5000) { skyMarks = now; drawMarks(); }      // Tiangong and Hubble labels keep up
-  const card = !SKY ? viewCard('Satellites · live now', ['live', 'Live'], '', '', 'Only the space station for now: the satellite list hasn’t loaded yet · CelesTrak orbits')
-    : viewCard('Satellites · live now', ['live', 'Live'],
-      `${SKY.nBright} bright satellites<span>+ ${SKY.nStl.toLocaleString('en-US')} Starlink (1 in ${SKY.every} shown)</span>`, '',
-      `Positions worked out right now from CelesTrak orbits${SKY.updated ? ` fetched ${esc(ago(SKY.updated))}` : ''} · trails show the last ${SKY_TRAIL} minutes`);
   if (card !== skyCard) { skyCard = card; $('replay').innerHTML = card; }   // only when the text changes
 }
 requestAnimationFrame(skyFrame);
@@ -1210,8 +1312,8 @@ function legendAges() {
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
   document.querySelectorAll('.agLoop').forEach(c => { c.textContent = LOOP ? `· ${Date.now() - LOOP.end > LOOP_STALE ? 'stale, ' : ''}satellite infrared, one picture an hour, ${loopHrs()} hours to ${hhmm(LOOP.end)} (${ago(LOOP.end).replace(' ago', ' old')}) · none near the poles` : loopMissing ? `· loop unavailable, newest picture instead ${cloudSources('model')}` : '· satellite infrared, one picture an hour'; });
-  document.querySelectorAll('.agSat').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nBright} brightest` : '· live'; });
-  document.querySelectorAll('.agStl').forEach(c => { c.textContent = SKY ? `· live, ${SKY.nStl.toLocaleString('en-US')} shown (1 in ${SKY.every})` : '· live'; });
+  document.querySelectorAll('.agSat').forEach(c => { c.textContent = SKY ? `· last hour, replayed, ${SKY.nBright} brightest` : '· last hour, replayed'; });
+  document.querySelectorAll('.agStl').forEach(c => { c.textContent = SKY ? `· last hour, replayed, ${SKY.nStl.toLocaleString('en-US')} shown (1 in ${SKY.every})` : '· last hour, replayed'; });
 }
 setInterval(legendAges, 60000);
 // Clouds view: the loop leaves out the poles (no weather satellite sees well past about 70°), so dim them
@@ -1270,7 +1372,7 @@ function drawMarks() {
   marks.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const out = [], labels = [], placed = [];
   // space station track ahead
-  const issNow = on('iss') ? issAt(now) : null;
+  const issNow = on('iss') && mapView !== 'sats' ? issAt(now) : null;   // the Satellites view replays the space station with the rest
   if (issNow) {
   let seg = [], prevX = null;
   for (let m = 0; m <= 95; m += 1) { const [la, lo] = issAt(now + m * 60e3), [x, y] = P(la, lo, W, H);
@@ -1289,11 +1391,6 @@ function drawMarks() {
   for (const i of (MET && on('met') ? (metTour && metSeg?.win ? [...metSeg.win.top] : [0, 1, 2]) : [])) { if (!MET.m[i] || (!REDUCED && !FIRE_ON.has(i))) continue; const [la, lo, , , mag, code] = MET.m[i]; const f = {lat: la, lon: lo}, [x, y] = P(f.lat, f.lon, W, H), s = big ? 14 : 9;
     out.push(`<line x1="${x - s}" y1="${y - s * .7}" x2="${x}" y2="${y}" stroke="#ff9f5a" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="${big ? 4 : 3}" fill="#ffd9a8"/>`);
     labels.push({x, y, top: mag <= -4 ? 'Fireball' : 'Bright meteor', sub: `mag ${fmtMag(mag)}${code ? ' · ' + showerName(code) : ''} · ${metWhen(i)} · GMN`, color: '#ff9f5a', pri: 0}); }
-  // satellites view: Tiangong and Hubble get a ring and a label (the space station has its own above)
-  if (on('sats') && SKY) for (const s of SKY.list) { if (s.kind !== 'css' && s.kind !== 'hst') continue; const p = satAt(s.rec, now); if (!p) continue;
-    const [x, y] = P(p[0], p[1], W, H), col = s.kind === 'css' ? '#ffd27a' : '#b9d8ff';
-    out.push(`<circle cx="${x}" cy="${y}" r="${big ? 10 : 7}" fill="none" stroke="${col}" stroke-width="1.4"/>`);
-    labels.push({x, y, top: s.kind === 'css' ? 'Tiangong' : 'Hubble', sub: s.kind === 'css' ? 'Chinese space station · live' : 'space telescope · live', color: col, pri: 2.5}); }
   // photos
   PHOTOS.forEach((p, i) => { const [x, y] = P(p.lat, p.lon, W, H), s = big ? 9 : 6, on = i === photo && shows('photo');
     out.push(`<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="2" fill="#c9a8ff" stroke="#06101f" stroke-width="1.5"/>`);
@@ -1433,7 +1530,7 @@ function ticker() {
     `<b>Data</b> NOAA SWPC · Global Meteor Network, CC BY 4.0 · GMN camera sites from Tammo Jan Dijkema’s Meteor Map · CelesTrak orbits · satellite clouds from NASA GIBS (NOAA GOES, JMA Himawari) and NOAA’s GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo, CC BY 4.0 · NASA imagery · Astronomy Engine · IMO shower rates`,
     ...(MUSIC_CREDIT ? [`<b>Music</b> ${esc(MUSIC_CREDIT.replace(/^Music:\s*/, ''))}`] : []),
     `<b>Space station</b> circles Earth about every 93 minutes; follow the dashed line to see where it’s headed`,
-    `<b>On the map</b> three views take turns: the last 24 hours of clouds from weather satellites, yesterday’s meteors replayed, and the satellites overhead right now`,
+    `<b>On the map</b> three views take turns: the last 24 hours of clouds from weather satellites, yesterday’s meteors replayed, and the last hour of satellites, replayed`,
     ...(cheerActive() ? [`<b>Milestone</b> ${CHEER.n.toLocaleString('en-US')} subscribers. Thank you for keeping your eyes up`] : []),
     photosLocked() ? `<b>Your sky, on this map</b> viewer photos unlock at ${PHOTO_UNLOCK} subscribers${AUD.sub != null ? ` · ${AUD.sub} so far` : ''}` : `<b>Send your sky</b> email a photo with your country or continent in the subject`
   ].map(t => `<span>${t}</span>`).join('');
@@ -1531,6 +1628,19 @@ function metPanel(seg, ms) {
   rot.innerHTML = `<div class="head"><h2>${esc(head)}</h2><span class="cap">${esc(cap)}</span></div>${tiles.length ? `<div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}<p class="metnote">${esc(note)}</p><div class="prog" id="prog"></div>`;
   runProg(ms);
 }
+// Satellites view: what are all these? Counts by kind, then the object picked out on the map, changing every SPOT_MS.
+function satPanel() {
+  if (!metPanelOn || mapView !== 'sats') return; const rot = $('rot'), fmt = n => n.toLocaleString('en-US');
+  const tile = (v, l, s) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span><i>${esc(s)}</i></div>`;
+  if (!SKY) { rot.innerHTML = `<div class="head"><h2>What are all these?</h2><span class="cap">Loading orbits</span></div><div class="prog" id="prog"></div>`; return; }
+  const tiles = [tile(fmt(SKY.nRB), 'spent rocket stages, left in orbit after launch', 'CelesTrak'), tile(fmt(SKY.nSat), 'satellites, some working, many long dead', 'CelesTrak'),
+    tile('≈' + fmt(Math.round(SKY.nStl * SKY.every / 100) * 100), `Starlink satellites; 1 in ${SKY.every} drawn as a blue dot`, 'CelesTrak')];
+  if (SKY.oldest) tiles.push(tile(String(SKY.oldest.year), `oldest bright one still up: ${SKY.oldest.name}`, 'CelesTrak'));
+  rot.innerHTML = `<div class="head"><h2>What are all these?</h2><span class="cap">The brightest objects in orbit, bright enough to see by eye</span></div><div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div><p class="metnote" id="spot"></p><div class="prog" id="prog"></div>`;
+  runProg(MAP_VIEWS.find(v => v.k === 'sats').ms); skySpotShown = -2;
+}
+function satSpot(k) { const el = $('spot'); if (!el || !SKY) return; const s = SKY.list[k];
+  el.innerHTML = s ? `<b style="color:var(--ink)">Circled: ${esc(s.name)}</b> · ${esc(s.what)}${s.year ? `, launched ${s.year}` : ''}. Amber trails are rocket stages, white are satellites.` : ''; }
 function showPanel() {
   snap = {step, bcRegion, bcPhoto, meanI};
   const list = cheerActive() || cheerPreview ? [...PANELS, 'cheer'] : PANELS;
