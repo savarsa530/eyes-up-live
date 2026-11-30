@@ -276,7 +276,7 @@ body.bc.preview .ctl{display:flex}
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span data-v="clouds"><i class="veil"></i>Dimmed <em>· near the poles, where no weather satellite sees well</em></span><span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 24-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
       <span data-v="all"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="sats"><i style="background:var(--iss)"></i>Space station <em>· last hour, replayed</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera active here lately</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em class="cvQuietT">· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
-      <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with an 8-min trail <em class="agSat">· last hour, replayed</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· last hour, replayed</em></span>
+      <span data-v="sats"><i style="background:#e8f0ff"></i>Satellite, bright enough to see <em class="agSat">· last hour, replayed</em></span><span data-v="sats"><i style="background:#ffba78"></i>Spent rocket stage, left in orbit <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· last hour, replayed</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· last hour, replayed</em></span>
       <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
@@ -891,7 +891,7 @@ function startMetTour() {
   segList = metRegions(); if (!segList.length) return;   // no region with enough meteors: the whole-world replay as before
   metTour = true; segI = -1; takeoverPanels(); nextSeg(true);
 }
-function stopMetTour() { if (!metTour) return; metTour = false; clearTimeout(segTimer); metSeg = null; rpStart = 0; rpLen = 0; resumePanels(); }
+function stopMetTour() { if (!metTour) return; metTour = false; clearTimeout(segTimer); metSeg = null; rpStart = 0; rpLen = 0; }
 function nextSeg(instant) {
   clearTimeout(segTimer); if (!metTour || ++segI >= segList.length) return;   // after the last region the view timer moves the map on
   const ms = MAP_VIEWS.find(v => v.k === 'meteors').ms / segList.length, wrap = $('mapFig');
@@ -1040,7 +1040,9 @@ function setMapView(k, instant) {
     document.querySelectorAll('#mapFig .legend > span').forEach(s => { s.hidden = !(s.dataset.v || '').split(' ').includes(k); });
     document.querySelectorAll('#viewBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
     if (on('loop')) loadLoop(); if (on('sats')) loadSats(); if (on('live') && !GEO) refreshGeo();
+    // the panel under the map follows the Meteors and Satellites views on the stream; otherwise the usual rotation
     if (k === 'meteors' && inBc()) { stopMetTour(); startMetTour(); } else stopMetTour();
+    if (k === 'sats' && inBc()) { takeoverPanels(); skySpotShown = -2; satPanel(); } else if (!metTour) resumePanels();
     $('replay').hidden = !(on('met') || on('loop') || on('sats'));
     if (k === 'clouds') $('replay').innerHTML = loopMissing && !LOOP ? loopMissingCard() : viewCard('Clouds · last 24 hours', null, '', '', 'Loading the last 24 hours of satellite pictures…');
     drawMap(); if (document.body.classList.contains('bc')) renderKey();
@@ -1135,7 +1137,70 @@ requestAnimationFrame(loopFrame);
 const SKY_HOUR = 60, SKY_PLAY_MS = 30000, SKY_HOLD = 1200, SKY_FADE = 400;   // minutes replayed, ms to play them, pause and fade at the end
 const SKY_TRAIL = 8, SKY_TRAIL_BIG = 15;                                     // trail length in minutes: bright ones, labelled ones
 const SAT_IDS = {iss: '25544', css: '48274', hst: '20580'};
-let SKY = null, skyLoading = null, lastSky = 0, skyCard = '', TRACK = null, trackBuilding = null, skyStart = 0;
+// What the bright ones are, by name. CelesTrak's "visual" list is the ~150 objects bright enough to see by eye:
+// most are spent rocket stages ("R/B", rocket body) left in orbit after launch, the rest satellites, many long dead.
+// First match wins. Launch year comes from the orbit's international designator.
+const SAT_WHAT = [
+  [/^SL-16 R\/B/, 'Zenit rocket upper stage (USSR/Ukraine), about 9 tonnes'],
+  [/^SL-14 R\/B/, 'Tsyklon-3 rocket upper stage (USSR)'],
+  [/^SL-8 R\/B/, 'Kosmos-3M rocket upper stage (USSR/Russia)'],
+  [/^SL-3 R\/B/, 'Vostok rocket upper stage (USSR)'],
+  [/^SL-12 R\/B/, 'Proton rocket stage (USSR/Russia)'],
+  [/^SL-6 R\/B/, 'Molniya rocket stage (USSR)'],
+  [/^SL-4 R\/B/, 'Soyuz rocket upper stage (Russia)'],
+  [/^CZ-\w+ R\/B/, 'Long March rocket upper stage (China)'],
+  [/^H-2A R\/B/, 'H-IIA rocket upper stage (Japan)'],
+  [/IDEFIX/, 'Ariane rocket stage with a small French amateur satellite still attached'],
+  [/^ARIANE/, 'Ariane rocket upper stage (Europe)'],
+  [/^(DELTA|ATLAS|THOR|TITAN).*R\/B/, 'rocket upper stage (USA)'],
+  [/^ATLAS CENTAUR 2$/, 'Centaur upper stage from a 1963 Atlas-Centaur test flight (USA)'],
+  [/^GSLV R\/B/, 'GSLV rocket upper stage (India)'],
+  [/R\/B/, 'spent rocket stage'],
+  [/^INTERCOSMOS/, 'Soviet-bloc science satellite'],
+  [/^COSMOS/, 'Soviet or Russian Cosmos satellite (the name covers military, science and navigation missions)'],
+  [/^SPACEMOBILE/, 'AST SpaceMobile BlueBird: phone-signal satellite with a huge flat antenna'],
+  [/^ENVISAT/, 'European Earth-watching satellite, 8 tonnes, silent since 2012'],
+  [/^ERS-1/, 'European Remote Sensing satellite, forerunner of Envisat'],
+  [/^TERRA$/, 'NASA Earth-observing satellite'],
+  [/^AQUA$/, 'NASA Earth-observing satellite, studying the water cycle'],
+  [/^SEASAT/, 'NASA ocean radar satellite; failed after about 100 days in 1978'],
+  [/^OAO/, 'NASA Orbiting Astronomical Observatory, an early space telescope'],
+  [/^AJISAI/, 'Japanese mirror-covered ball for measuring Earth; it flashes as it spins'],
+  [/^ALOS/, 'Japanese Earth-mapping satellite'],
+  [/^XRISM/, 'Japanese–NASA X-ray space telescope'],
+  [/HITOMI/, 'Japanese X-ray telescope that broke apart in 2016'],
+  [/^ACS3/, 'NASA solar-sail test: a sail of about 80 m² pushed by sunlight'],
+  [/^BIOMASS/, 'European radar satellite measuring forests'],
+  [/^SAOCOM/, 'Argentine radar satellite'],
+  [/^COSMO-SKYMED/, 'Italian radar satellite'],
+  [/^USA \d/, 'US military satellite'],
+  [/^SZ-\d+ MODULE/, 'orbital module left by a Chinese Shenzhou crew flight'],
+  [/^YAOGAN/, 'Chinese reconnaissance satellite'],
+  [/^SHIJIAN/, 'Chinese experimental satellite'],
+  [/HXMT|HUIYAN/, 'Chinese X-ray telescope'],
+  [/^RESURS/, 'Russian Earth-imaging satellite'],
+  [/^KORONAS/, 'Russian satellite that studied the Sun'],
+  [/^OKEAN/, 'Soviet/Ukrainian ocean-watching radar satellite'],
+  [/^HELIOS/, 'French military imaging satellite'],
+  [/^ORBVIEW/, 'ocean-colour satellite (SeaWiFS)'],
+  [/^MIDORI/, 'Japanese Earth-observing satellite; failed in 2003'],
+  [/^ISIS/, 'Canadian satellite that studied the upper atmosphere'],
+  [/^SERT/, 'NASA ion-engine test satellite'],
+  [/./, 'satellite']];
+const satWhat = n => SAT_WHAT.find(([re]) => re.test(n))[1];
+const SPOT_MS = 6000;   // the Satellites view picks out one bright object at a time, this long each
+
+let SKY = null, skyLoading = null, lastSky = 0, skyCard = '', TRACK = null, trackBuilding = null, skyStart = 0, skySpotShown = -2, SPOTS = null, SPOTS_FOR = null;
+// the bright objects to pick out in turn: rocket stages and satellites alternating, each in launch order
+function skySpots() {
+  if (SPOTS_FOR === SKY) return SPOTS; const ks = SKY.list.map((s, k) => k).filter(k => SKY.list[k].kind === 'bright');
+  const rb = ks.filter(k => SKY.list[k].rb), st = ks.filter(k => !SKY.list[k].rb), byYear = (a, b) => (SKY.list[a].year || 0) - (SKY.list[b].year || 0);
+  rb.sort(byYear); st.sort(byYear); const n = Math.max(rb.length, st.length), out = [];
+  // spread each list evenly, so the turns don't march through all the 1960s first
+  for (let i = 0; i < n; i++) { const a = st[Math.floor(i * st.length / n)], b = rb[Math.floor(((i * 7) % n) * rb.length / n)];
+    if (a != null && !out.includes(a)) out.push(a); if (b != null && !out.includes(b)) out.push(b); }
+  SPOTS = out; SPOTS_FOR = SKY; return out;
+}
 async function loadSats() {
   if (SKY && Date.now() - SKY.at < 3 * 3600e3) return; if (skyLoading) return skyLoading;
   skyLoading = (async () => {
@@ -1146,11 +1211,13 @@ async function loadSats() {
         if (!l[k + 1]?.startsWith('1 ') || !l[k + 2]?.startsWith('2 ')) continue;
         const rec = satellite.twoline2satrec(l[k + 1].trim(), l[k + 2].trim()); if (rec.error) continue;
         const name = l[k].trim(), cat = l[k + 1].slice(2, 7).trim();
-        list.push({name, cat, rec, kind: cat === SAT_IDS.iss ? 'iss' : cat === SAT_IDS.css ? 'css' : cat === SAT_IDS.hst ? 'hst' : /^STARLINK/.test(name) ? 'stl' : 'bright'});
+        const yy = parseInt(l[k + 1].slice(9, 11), 10), year = isNaN(yy) ? null : yy < 57 ? 2000 + yy : 1900 + yy;
+        list.push({name, cat, rec, year, rb: /R\/B/.test(name) || /^ATLAS CENTAUR 2$/.test(name), what: satWhat(name), kind: cat === SAT_IDS.iss ? 'iss' : cat === SAT_IDS.css ? 'css' : cat === SAT_IDS.hst ? 'hst' : /^STARLINK/.test(name) ? 'stl' : 'bright'});
       }
       if (list.length < 20) throw new Error('only ' + list.length + ' satellites');
       SKY = {list, at: Date.now(), updated: Date.parse(meta.updated) || null, every: meta.starlink_every || 6,
-        nBright: list.filter(s => s.kind === 'bright' || s.kind === 'css' || s.kind === 'hst').length, nStl: list.filter(s => s.kind === 'stl').length};
+        nBright: list.filter(s => s.kind === 'bright' || s.kind === 'css' || s.kind === 'hst').length, nRB: list.filter(s => s.kind === 'bright' && s.rb).length, nSat: list.filter(s => s.kind === 'bright' && !s.rb).length,
+        oldest: list.filter(s => s.kind === 'bright' && s.year).sort((a, b) => a.year - b.year)[0] || null, nStl: list.filter(s => s.kind === 'stl').length};
       LIVE.sats = SKY.updated; lastSky = 1; TRACK = null; renderLayers(); if (document.body.classList.contains('bc')) renderKey();
     } catch (e) { console.warn('satellites', e); }
   })();
@@ -1188,6 +1255,7 @@ function skyFrame(now) {
   const c = $('sky'), W = fig.clientWidth, H = fig.clientHeight;
   if (!on('sats') || !dayImg || !W) { skyCard = ''; if (lastSky) { lastSky = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
   if (SKY && (!TRACK || TRACK.sky !== SKY || Date.now() - TRACK.end > 3600e3)) buildTrack();
+  if (SKY && metPanelOn && mapView === 'sats' && !$('spot')) satPanel();   // orbits arrived after the panel was drawn
   if (now - lastSky < 33) return; lastSky = now;              // about 30 frames a second
   const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
@@ -1198,18 +1266,21 @@ function skyFrame(now) {
     const t = REDUCED ? SKY_PLAY_MS : (now - skyStart) % cyc, f = Math.min(1, t / SKY_PLAY_MS) * SKY_HOUR;
     x.globalAlpha = t > SKY_PLAY_MS + SKY_HOLD ? 1 - (t - SKY_PLAY_MS - SKY_HOLD) / SKY_FADE : t < SKY_FADE && !REDUCED ? t / SKY_FADE : 1;
     const list = SKY.list, sz = big ? 2.4 : 1.6, labels = [];
+    const spots = skySpots(), spotK = spots.length ? spots[Math.floor((now - skyStart) / SPOT_MS) % spots.length] : -1;
+    if (spotK !== skySpotShown) { skySpotShown = spotK; satSpot(spotK); }
     x.fillStyle = 'rgba(127,184,255,.75)';                    // Starlink: small dots
     for (let k = 0; k < list.length; k++) { if (list[k].kind !== 'stl') continue; const p = trackAt(k, f); if (!p) continue;
       const [px, py] = P(p[0], p[1], W, H); x.fillRect(px - sz / 2, py - sz / 2, sz, sz); }
     for (let k = 0; k < list.length; k++) { const s = list[k]; if (s.kind === 'stl') continue;
-      const lab = SKY_LABEL[s.kind], col = lab ? lab[1] : '232,240,255', len = lab ? SKY_TRAIL_BIG : SKY_TRAIL, pts = [];
+      const lab = SKY_LABEL[s.kind], col = lab ? lab[1] : s.rb ? '255,186,120' : '232,240,255', len = lab ? SKY_TRAIL_BIG : SKY_TRAIL, pts = [];
       for (let m = Math.max(0, Math.ceil(f - len)); m < f; m++) { const q = TRACK.la[k][m]; if (!isNaN(q)) pts.push(P(q, TRACK.lo[k][m], W, H)); }
       const head = trackAt(k, f); if (!head) continue; pts.push(P(head[0], head[1], W, H));
       for (let j = 1; j < pts.length; j++) { const [x0, y0] = pts[j - 1], [x1, y1] = pts[j]; if (Math.abs(x1 - x0) > W / 2) continue;
         x.strokeStyle = `rgba(${col},${(.05 + .45 * j / pts.length).toFixed(3)})`; x.lineWidth = lab ? (big ? 2 : 1.4) : (big ? 1.4 : 1); x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
       const [hx, hy] = pts[pts.length - 1], r = lab ? (big ? 5 : 3.5) : (big ? 2.3 : 1.6);
       x.fillStyle = `rgb(${col})`; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill();
-      if (lab) labels.push([hx, hy, lab[0], col]); }
+      if (lab) labels.push([hx, hy, lab[0], col]);
+      if (k === spotK) { x.strokeStyle = `rgba(${col},.9)`; x.lineWidth = 1.6; x.beginPath(); x.arc(hx, hy, big ? 11 : 8, 0, 7); x.stroke(); labels.push([hx, hy, s.name, col]); } }
     const fs = big ? 16 : 11; x.font = `500 ${fs}px "IBM Plex Mono", ui-monospace, monospace`; x.lineJoin = 'round';
     for (const [hx, hy, txt, col] of labels) { const left = hx + 12 + txt.length * fs * .62 > W, tx = left ? hx - 12 : hx + 12;
       x.textAlign = left ? 'right' : 'left'; x.lineWidth = fs / 4; x.strokeStyle = '#06101f'; x.strokeText(txt, tx, hy + fs / 3); x.fillStyle = `rgb(${col})`; x.fillText(txt, tx, hy + fs / 3); }
@@ -1557,6 +1628,19 @@ function metPanel(seg, ms) {
   rot.innerHTML = `<div class="head"><h2>${esc(head)}</h2><span class="cap">${esc(cap)}</span></div>${tiles.length ? `<div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}<p class="metnote">${esc(note)}</p><div class="prog" id="prog"></div>`;
   runProg(ms);
 }
+// Satellites view: what are all these? Counts by kind, then the object picked out on the map, changing every SPOT_MS.
+function satPanel() {
+  if (!metPanelOn || mapView !== 'sats') return; const rot = $('rot'), fmt = n => n.toLocaleString('en-US');
+  const tile = (v, l, s) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span><i>${esc(s)}</i></div>`;
+  if (!SKY) { rot.innerHTML = `<div class="head"><h2>What are all these?</h2><span class="cap">Loading orbits</span></div><div class="prog" id="prog"></div>`; return; }
+  const tiles = [tile(fmt(SKY.nRB), 'spent rocket stages, left in orbit after launch', 'CelesTrak'), tile(fmt(SKY.nSat), 'satellites, some working, many long dead', 'CelesTrak'),
+    tile('≈' + fmt(Math.round(SKY.nStl * SKY.every / 100) * 100), `Starlink satellites; 1 in ${SKY.every} drawn as a blue dot`, 'CelesTrak')];
+  if (SKY.oldest) tiles.push(tile(String(SKY.oldest.year), `oldest bright one still up: ${SKY.oldest.name}`, 'CelesTrak'));
+  rot.innerHTML = `<div class="head"><h2>What are all these?</h2><span class="cap">The brightest objects in orbit, bright enough to see by eye</span></div><div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div><p class="metnote" id="spot"></p><div class="prog" id="prog"></div>`;
+  runProg(MAP_VIEWS.find(v => v.k === 'sats').ms); skySpotShown = -2;
+}
+function satSpot(k) { const el = $('spot'); if (!el || !SKY) return; const s = SKY.list[k];
+  el.innerHTML = s ? `<b style="color:var(--ink)">Circled: ${esc(s.name)}</b> · ${esc(s.what)}${s.year ? `, launched ${s.year}` : ''}. Amber trails are rocket stages, white are satellites.` : ''; }
 function showPanel() {
   snap = {step, bcRegion, bcPhoto, meanI};
   const list = cheerActive() || cheerPreview ? [...PANELS, 'cheer'] : PANELS;
