@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (meteor regions, replay restored)._
+_Last updated Nov 29, 2026 (24-hour cloud loop; meteor regions, replay restored)._
 
 ## Stephanie needs to execute
 
@@ -36,6 +36,12 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
+### 24-hour cloud loop (this PR, about 10 min after merging)
+1. **Run Cloud loop by hand** (Actions tab → Cloud loop → Run workflow). The first run builds all 24 hours from scratch (old 6-hour frames had the model baked in, so they're rebuilt): expect a few minutes, about 24 NOAA mosaics of ~7 MB each. After that each run fetches about one new hour.
+2. **Check the Cloud loop schedule actually fires.** As of Nov 29 evening it had only ever run by hand (20:36 UTC), and Stream watch (every 15 min) had never run on its own either. If it still hasn't fired by Nov 30, the reliable fix is a Cloudflare Worker cron that starts the job (needs a GitHub token as a Worker secret; ask first, it changes the Worker).
+3. **Watch the Clouds view**: 24 hours in about 14 s (0.6 s an hour), a 1.5 s hold on the newest, then a fade back to the oldest. Above about 70° north and south the map is dimmed and empty: no satellite sees well there.
+4. The stream computer now keeps 24 frames in memory (~540 KB each to download, ~4 MB each decoded). If the stream PC struggles, `HOURS` in `scripts/cloud_loop.py` is the knob (12 would still show movement).
+
 ### Meteor regions, replay restored (this PR)
 Steph's feedback on #9: the whole-world still opening and squeezing a region's whole day into 53 s lost the animation and the meaning of timing and brightness (embers piled up into splotches). Now: no world opening; each region gets a minute and plays its busiest ~5 hours at the usual replay pace (a day in 5 minutes), with the same streaks, embers and brightest-three labels as the world replay. The card and panel name the hours shown. Camera coverage dimming stays.
 
@@ -57,7 +63,7 @@ Steph's feedback on #9: the whole-world still opening and squeezing a region's w
 - **What does this mean?** (Phase 2, if merged): a panel in the rotation explains two terms per visit (Kp, aurora chance, ZHR, magnitude, shower vs sporadic, Moon phase), each with today's number and whether it's live, forecast, yesterday or a usual rate. `#page` lists all of them under "What the numbers mean". Constants: `MEAN_MS`, `MEANS_PER_VISIT`.
 - `chat.html` (Phase 2, if merged): YouTube chat for OBS that follows the live video ID through the Worker.
 
-- **Rotating map views** (#9, if merged): the stream's map takes turns: **Clouds · last 6 hours** (one whole-globe satellite picture an hour, each dissolving into the next over 1 s, a clock and "6 hours to HH:00 UTC" in the corner, an "N min old" tag), **Meteors · yesterday, replayed** (the existing replay, nothing else on the map but day/night, Moon, Look up circle, photos), **Satellites · live now** (~160 brightest with 10-min trails, 1 Starlink in 6, the space station, Tiangong and Hubble labelled). Each view has its own title card and only its own legend and sources in the Map key strip. The page's own 10-min GIBS fetching is off in the broadcast view (no view there draws it). `#page` has a Map view picker; "Everything" (with the newest clouds) is its default. Built fresh: the parked `!satview` patch wasn't in the repo, so view C was written from its description. Constants: `MAP_VIEWS`, `VIEW_LAYERS`, `LIVE_CLOUDS_IN`, `LOOP_STEP`, `LOOP_FADE`, `LOOP_HOLD`, `SKY_TRAIL`; in the job, `HOURS`, `STARLINK_EVERY`.
+- **Rotating map views** (#9, if merged): the stream's map takes turns: **Clouds · last 6 hours** (one whole-globe satellite picture an hour, each melting continuously into the next, 2.5 s an hour, then a short hold and a fade back to the start, like a radar loop, a clock and "6 hours to HH:00 UTC" in the corner, an "N min old" tag), **Meteors · yesterday, replayed** (the existing replay, nothing else on the map but day/night, Moon, Look up circle, photos), **Satellites · live now** (~160 brightest with 10-min trails, 1 Starlink in 6, the space station, Tiangong and Hubble labelled). Each view has its own title card and only its own legend and sources in the Map key strip. The page's own 10-min GIBS fetching is off in the broadcast view (no view there draws it). `#page` has a Map view picker; "Everything" (with the newest clouds) is its default. Built fresh: the parked `!satview` patch wasn't in the repo, so view C was written from its description. Constants: `MAP_VIEWS`, `VIEW_LAYERS`, `LIVE_CLOUDS_IN`, `LOOP_STEP`, `LOOP_FADE`, `LOOP_HOLD`, `SKY_TRAIL`; in the job, `HOURS`, `STARLINK_EVERY`.
 
 - **Satellite clouds** (Phase 3): NASA GIBS infrared from GOES-East, GOES-West and Himawari, loaded by the page itself every 10 minutes (no Action, no key). Cold pixels become a white veil; each satellite fades out towards the edge of its view. NOAA's hourly GMGSI mosaic (with Meteosat) fills Europe, Africa, the Middle East and India through the **Gap clouds** Action and the `sat` branch. The Open-Meteo model is left only near the poles. Pictures reach GIBS about 30–60 min after they're taken, and the screen says how old they are. Constants: `GEO_WARM`, `GEO_COLD`, `GEO_FULL`, `GEO_EDGE`, `GEO_W`/`GEO_H`, `GAP_T`.
 
