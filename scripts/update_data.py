@@ -96,7 +96,11 @@ def gmn_flux():
 # Regions the stream's Meteors view zooms into, one at a time: where GMN has enough cameras for a fair picture.
 # west, east, south, north (degrees). Keep these in step with MET_REGIONS in index.html.
 METEOR_REGIONS = {"na": (-128, -60, 22, 56), "eu": (-12, 35, 34, 62), "anz": (110, 180, -50, -10)}
-PER_REGION = 500  # brightest meteors kept per region, so a zoomed region isn't thinned out by the global cut
+PER_REGION = 500
+# A camera counts as "here" for the coverage shading if it caught a meteor within this many days. The camera-site list
+# also holds retired cameras, so being listed isn't enough. History lives in data/cameras-seen.json.
+RECENT_DAYS = 14
+KEEP_DAYS = 60  # brightest meteors kept per region, so a zoomed region isn't thinned out by the global cut
 
 
 def meteor_region(la, lo):
@@ -104,6 +108,25 @@ def meteor_region(la, lo):
         if w <= lo <= e and s <= la <= n:
             return k
     return None
+
+
+def seen_recently(active, day):
+    """Remember the last day each camera caught a meteor; return the cameras seen in the last RECENT_DAYS days."""
+    path, seen = os.path.join(OUT, "cameras-seen.json"), {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            seen = json.load(f).get("seen", {})
+    except (OSError, ValueError):
+        pass
+    for c in active:
+        if seen.get(c, "") < day:
+            seen[c] = day
+    d = datetime.fromisoformat(day)
+    age = lambda v: (d - datetime.fromisoformat(v)).days
+    seen = {c: v for c, v in sorted(seen.items()) if age(v) <= KEEP_DAYS}
+    save("cameras-seen.json", json.dumps({"updated": now_iso(), "note": "last day each GMN camera caught a meteor",
+                                          "seen": seen}, separators=(",", ":")))
+    return sorted(c for c, v in seen.items() if age(v) <= RECENT_DAYS)
 
 
 def meteors():
@@ -174,6 +197,7 @@ def meteors():
            # each meteor: start lat, lon, end lat, lon, magnitude, shower code, seconds after "from" (for the replay)
            "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"],
                   int((datetime.fromisoformat(m["t"][:19]) - t0).total_seconds())] for m in keep]}
+    out["recent"], out["recent_days"] = seen_recently(stations, times[-1][:10]), RECENT_DAYS
     save("meteors.json", json.dumps(out, separators=(",", ":")))
     return "%d meteors from %d cameras, %d in showers, ZHR forecast %s" % (len(rows), len(stations), out["shower_count"], zhr)
 

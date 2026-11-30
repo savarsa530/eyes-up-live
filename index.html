@@ -275,7 +275,7 @@ body.bc.preview .ctl{display:flex}
     <div class="legend">
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span data-v="clouds"><i class="veil"></i>Dimmed <em>· near the poles, where no weather satellite sees well</em></span><span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 24-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
-      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera here</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em>· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
+      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera active here lately</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em class="cvQuietT">· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
       <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
       <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
@@ -914,11 +914,12 @@ function segWindow(seg, ms) {
   return seg.win;
 }
 const winText = w => hasTimes() ? `${hhmm(Date.parse(MET.from) + w.t0 * 1000)}–${hhmm(Date.parse(MET.from) + (w.t0 + w.sec) * 1000)}` : '';
-// Coverage on a 1° grid: 2 = cameras there recorded meteors yesterday, 1 = GMN cameras there but nothing recorded
-// (clouds or offline), 0 = no GMN camera. A camera sees meteors about COVER_KM around it at ~100 km up (no pointing
+// Coverage on a 1° grid: 2 = cameras there recorded meteors yesterday, 1 = cameras there that caught meteors in the
+// last two weeks (MET.recent) but nothing yesterday (clouds or offline), 0 = no camera active there lately. The site
+// list also holds retired cameras, so a listed camera with no recent meteors counts as none. A camera sees meteors about COVER_KM around it at ~100 km up (no pointing
 // data, so a circle). Cells near recorded meteors count as 2 too, in case a new camera isn't in the sites list yet.
 // Without camera sites (cameras.json missing) only 2 and 0 exist, and the Map key says it's meteors, not cameras.
-const COVER_KM = 250; let COVER = null, COVER_FOR = '';
+const COVER_KM = 350; let COVER = null, COVER_FOR = '';
 function cover() {
   const key = `${MET?.updated}|${CAMS?.updated}`; if (COVER_FOR === key) return COVER;
   const g = new Uint8Array(180 * 360), mark = (lat, lon, km, v) => {
@@ -928,9 +929,10 @@ function cover() {
       for (let lo = Math.floor(lon - dlo); lo <= Math.floor(lon + dlo); lo++) {
         if (gcd(lat, lon, la + .5, lo + .5) * 111 > km) continue;
         const k = (89 - la) * 360 + ((lo + 180) % 360 + 360) % 360; if (g[k] < v) g[k] = v; } } };
-  const act = new Set(MET?.active || []);
-  if (CAMS) for (const [lat, lon, ids] of CAMS.sites) mark(lat, lon, COVER_KM, act.size && ids.some(i => act.has(i)) ? 2 : 1);
-  if (MET) for (const m of MET.m) mark(m[0], m[1], 120, 2);
+  const act = new Set(MET?.active || []), rec = MET?.recent ? new Set(MET.recent) : null;
+  if (CAMS) for (const [lat, lon, ids] of CAMS.sites) {
+    const v = ids.some(i => act.has(i)) ? 2 : !rec || ids.some(i => rec.has(i)) ? 1 : 0; if (v) mark(lat, lon, COVER_KM, v); }
+  if (MET) for (const m of MET.m) mark(m[0], m[1], 200, 2);
   COVER = g; COVER_FOR = key; return g;
 }
 const coverAt = (lat, lon) => COVER[(89 - Math.max(-90, Math.min(89, Math.floor(lat)))) * 360 + ((Math.floor(lon) + 180) % 360 + 360) % 360];
@@ -1201,7 +1203,9 @@ function cloudSources(model) {
 function legendAges() {
   // without camera sites the coverage shading only knows where meteors were recorded, and says so
   document.querySelectorAll('.cvQuiet').forEach(e => { e.dataset.v = CAMS ? 'meteors' : 'none'; });
-  document.querySelectorAll('.cvNoneT').forEach(e => { e.textContent = CAMS ? '· no Global Meteor Network camera here' : '· no meteors recorded here yesterday (no camera, or clouds)'; });
+  const wk = MET?.recent_days ? `in the last ${Math.round(MET.recent_days / 7)} weeks` : 'lately';
+  document.querySelectorAll('.cvNoneT').forEach(e => { e.textContent = CAMS ? `· no Global Meteor Network camera active here ${wk}` : '· no meteors recorded here yesterday (no camera, or clouds)'; });
+  document.querySelectorAll('.cvQuietT').forEach(e => { e.textContent = `· GMN cameras that caught meteors ${wk}, but nothing yesterday: clouds or offline`; });
   document.querySelectorAll('.agAur').forEach(a => { a.textContent = OVA ? `· forecast, checked ${ago(LIVE.aurora)}` : '· forecast'; });
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
@@ -1522,7 +1526,7 @@ function metPanel(seg, ms) {
     const top = seg.showers[0]; if (top) tiles.push(tile(fmt(top.n), `from the ${shName(top)}, the busiest shower here`, src));
     else tiles.push(tile(Math.round(seg.showerCount / seg.count * 100) + '%', 'belonged to a known meteor shower', src));
     const b = seg.brightest; if (b) tiles.push(tile('mag ' + fmtMag(b.mag), `brightest here${b.t ? ', ' + hhmm(Date.parse(b.t)) : ''}${b.mag <= -4 ? ', a fireball' : ''}`, src));
-    const w = seg.win; note = `On the map: its busiest ${Math.round(w.sec / 3600)} hours${winText(w) ? ` (${winText(w)})` : ''}, ${fmt(w.n)} meteors, at the usual replay pace. Zoomed in where the Global Meteor Network has cameras. Dimmed: no GMN camera there (meteors fell there too, unseen). ${CAMS ? 'Shaded: cameras there that recorded nothing yesterday, clouded out or offline.' : ''}${seg.whole ? '' : ' Counts above are the brightest meteors on the map; whole-day totals per region arrive with the next data update.'}`;
+    const w = seg.win; note = `On the map: its busiest ${Math.round(w.sec / 3600)} hours${winText(w) ? ` (${winText(w)})` : ''}, ${fmt(w.n)} meteors, at the usual replay pace. Zoomed in where the Global Meteor Network has cameras. Dimmed: no GMN camera active there lately (meteors fell there too, unseen). ${CAMS ? 'Shaded: cameras that caught meteors recently but nothing yesterday, clouded out or offline.' : ''}${seg.whole ? '' : ' Counts above are the brightest meteors on the map; whole-day totals per region arrive with the next data update.'}`;
   }
   rot.innerHTML = `<div class="head"><h2>${esc(head)}</h2><span class="cap">${esc(cap)}</span></div>${tiles.length ? `<div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}<p class="metnote">${esc(note)}</p><div class="prog" id="prog"></div>`;
   runProg(ms);
