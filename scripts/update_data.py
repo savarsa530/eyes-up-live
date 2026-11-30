@@ -93,6 +93,19 @@ def gmn_flux():
     return names, active, zhr
 
 
+# Regions the stream's Meteors view zooms into, one at a time: where GMN has enough cameras for a fair picture.
+# west, east, south, north (degrees). Keep these in step with MET_REGIONS in index.html.
+METEOR_REGIONS = {"na": (-128, -60, 22, 56), "eu": (-12, 35, 34, 62), "anz": (110, 180, -50, -10)}
+PER_REGION = 500  # brightest meteors kept per region, so a zoomed region isn't thinned out by the global cut
+
+
+def meteor_region(la, lo):
+    for k, (w, e, s, n) in METEOR_REGIONS.items():
+        if w <= lo <= e and s <= la <= n:
+            return k
+    return None
+
+
 def meteors():
     text = get(GMN + "/data/traj_summary_data/daily/traj_summary_yesterday.txt", timeout=120)
     rows, stations = [], set()
@@ -105,7 +118,7 @@ def meteors():
         try:
             rows.append({"t": r[2][:19].replace(" ", "T") + "Z", "code": r[4] if r[3] != "-1" else "",
                          "la": float(r[63]), "lo": float(r[65]), "la2": float(r[69]), "lo2": float(r[71]),
-                         "mag": float(r[76]), "v": float(r[59])})
+                         "mag": float(r[76]), "v": float(r[59]), "st": [x for x in r[85].split(",") if x]})
         except ValueError:
             continue
         m = rows[-1]
@@ -114,7 +127,8 @@ def meteors():
                 and not (abs(m["la"]) < .5 and abs(m["lo"]) < .5)):
             rows.pop()
             continue
-        stations.update(s for s in r[85].split(",") if s)
+        stations.update(m["st"])
+        m["reg"] = meteor_region(m["la"], m["lo"])
     if len(rows) < 50:
         raise ValueError("only %d meteors parsed" % len(rows))
     try:
@@ -130,7 +144,21 @@ def meteors():
     showers = [{"code": c, "name": names.get(c, ""), "n": n} for c, n in sorted(counts.items(), key=lambda x: -x[1])[:8]]
     bright = sorted(rows, key=lambda m: m["mag"])
     fast = max(rows, key=lambda m: m["v"])
-    keep = bright[:900]  # brightest 900 for the map; all of them are counted
+    # brightest 900 for the map, plus the brightest PER_REGION in each zoom region; all of them are counted
+    keep_ids = {id(m) for m in bright[:900]}
+    regions = {}
+    for k in METEOR_REGIONS:
+        rs = [m for m in bright if m["reg"] == k]
+        keep_ids.update(id(m) for m in rs[:PER_REGION])
+        rc = {}
+        for m in rs:
+            if m["code"]:
+                rc[m["code"]] = rc.get(m["code"], 0) + 1
+        regions[k] = {"count": len(rs), "stations": len({x for m in rs for x in m["st"]}),
+                      "shower_count": sum(rc.values()),
+                      "showers": [{"code": c, "name": names.get(c, ""), "n": n} for c, n in sorted(rc.items(), key=lambda x: -x[1])[:3]],
+                      "brightest": {kk: rs[0][kk] for kk in ("t", "code", "mag")} if rs else None}
+    keep = [m for m in bright if id(m) in keep_ids]
     times = sorted(m["t"] for m in rows)
     t0 = datetime.fromisoformat(times[0][:19])
     out = {"updated": now_iso(),
@@ -140,6 +168,7 @@ def meteors():
            "showers": showers, "active": active, "zhr24": zhr,
            "brightest": {k: bright[0][k] for k in ("t", "code", "la", "lo", "mag")},
            "fastest": {k: fast[k] for k in ("t", "code", "v")},
+           "regions": regions,
            # each meteor: start lat, lon, end lat, lon, magnitude, shower code, seconds after "from" (for the replay)
            "m": [[round(m["la"], 2), round(m["lo"], 2), round(m["la2"], 2), round(m["lo2"], 2), m["mag"], m["code"],
                   int((datetime.fromisoformat(m["t"][:19]) - t0).total_seconds())] for m in keep]}

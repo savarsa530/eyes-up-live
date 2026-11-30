@@ -173,6 +173,9 @@ body.bc.preview .ctl{display:flex}
 #bcMap .replay{font-size:14px;top:14px;left:18px}#bcMap .replay .cov{font-size:12.5px}
 .legend i.grad{width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff);vertical-align:1px}
 .legend em{font-style:normal;color:var(--faint)}
+/* Meteors view, regional zoom: the panel under the map follows the region on the map */
+.bc-rot .metnote{margin:0;font-size:16px;line-height:1.45;color:var(--muted);max-width:1240px}
+.legend i.veil{background:rgba(3,8,18,.75);border:1px solid var(--line)}
 /* Map views (#9): one thing at a time on the map, with a title card in the corner */
 #cld,#met,#sky{transition:opacity .6s}
 .mapwrap.vfade #cld,.mapwrap.vfade #met,.mapwrap.vfade #sky,.mapwrap.vfade .replay{opacity:0}
@@ -271,10 +274,10 @@ body.bc.preview .ctl{display:flex}
     <div class="legend">
       <span data-v="all clouds sats"><i style="background:var(--aurora)"></i>Aurora <em class="agAur">· forecast</em></span><span data-v="all"><i style="background:#cfd6e2"></i>Cloud <em class="agCld">· model</em></span>
       <span data-v="clouds"><i style="background:#e8eef6"></i>Cloud, 6-hour loop <em class="agLoop">· satellite infrared, one picture an hour</em></span>
-      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span>
+      <span data-v="all sats"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors"><i class="veil"></i>Dimmed <em>· no Global Meteor Network camera watching</em></span>
       <span data-v="sats"><i style="background:#e8f0ff"></i>Bright satellites, with a 10-min trail <em class="agSat">· live</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· live</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· live</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· live</em></span>
-      <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
+      <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
     <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
@@ -840,12 +843,83 @@ function subMoon(date) { const eq = A.Equator('Moon', date, new A.Observer(0, 0,
 const cv = $('map'), marks = $('marks'), fig = $('mapFig');
 let dayImg = null, nightImg = null;
 let V = {w: -180, span: 360, n: VIEW.n, s: VIEW.s};
-function setView(W, H) { const span = Math.min(360, (VIEW.n - VIEW.s) * W / H), c = span >= 360 ? 0 : REGIONS[region].lon + 15;
+function setView(W, H) {
+  if (metSeg && mapView === 'meteors') {   // Meteors view on the stream: zoomed to one camera region
+    const b = metSeg, span = Math.max(b.e - b.w, (b.n - b.s) * W / H) * 1.08, lat = Math.min(180, span * H / W);
+    let n = Math.min(90, (b.n + b.s) / 2 + lat / 2), s = n - lat; if (s < -90) { s = -90; n = s + lat; }
+    V = {w: (b.w + b.e) / 2 - span / 2, span, n, s}; return; }
+  const span = Math.min(360, (VIEW.n - VIEW.s) * W / H), c = span >= 360 ? 0 : REGIONS[region].lon + 15;
   V = {w: c - span / 2, span, n: VIEW.n, s: span >= 360 ? Math.max(VIEW.s, VIEW.n - 360 * H / W) : VIEW.s}; }
 const P = (lat, lon, W, H) => [(((lon - V.w) % 360) + 360) % 360 / V.span * W, (V.n - lat) / (V.n - V.s) * H];
 function drawImageView(ctx, im, W, H) {
   const sy = (90 - V.n) / 180 * im.height, sh = (V.n - V.s) / 180 * im.height, dw = 360 / V.span * W;
   for (const k of [-1, 0, 1, 2]) { const dx = (-180 + 360 * k - V.w) / V.span * W; if (dx < W && dx + dw > 0) ctx.drawImage(im, 0, sy, im.width, sh, dx, 0, dw, H); }
+}
+// ---- Meteors view, regional zoom (stream only). GMN's cameras sit in a few places, so a whole-world map makes
+// meteors look like they only happen there. On the stream the Meteors view opens with the whole world for a beat
+// ("where the cameras are"), then zooms into each region with enough cameras, replaying that region's day.
+// The panel under the map follows along with that region's numbers, then the usual rotation picks up again.
+// Bounds: west, east, south, north. Keep in step with METEOR_REGIONS in scripts/update_data.py.
+const MET_REGIONS = [
+  {k: 'na', name: 'North America', w: -128, e: -60, s: 22, n: 56},
+  {k: 'eu', name: 'Europe', w: -12, e: 35, s: 34, n: 62},
+  {k: 'anz', name: 'Australia and New Zealand', w: 110, e: 180, s: -50, n: -10}];
+const MET_MIN = 25;             // a region with fewer meteors than this yesterday is skipped
+const MET_WORLD_MS = 20000;     // the opening whole-world beat; the regions share the rest of the Meteors view
+const inReg = (r, la, lo) => lo >= r.w && lo <= r.e && la >= r.s && la <= r.n;
+const metAt = i => new Date(Date.parse(MET.from) + (MET.m[i][6] || 0) * 1000);
+let REGSTAT = null, REGSTAT_FOR = null;
+function metRegions() {
+  if (!MET) return []; if (REGSTAT_FOR === MET) return REGSTAT;
+  REGSTAT = MET_REGIONS.map(r => {
+    const idx = []; MET.m.forEach((m, i) => { if (inReg(r, m[0], m[1])) idx.push(i); });   // MET.m is brightest first
+    const f = MET.regions?.[r.k];   // whole-day totals per region (newer data files); otherwise only what's on the map
+    let showers = f?.showers, brightest = f?.brightest;
+    if (!f) { const c = {}; idx.forEach(i => { const k = MET.m[i][5]; if (k) c[k] = (c[k] || 0) + 1; });
+      showers = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([code, n]) => ({code, n}));
+      brightest = idx.length ? {mag: MET.m[idx[0]][4], code: MET.m[idx[0]][5], t: hasTimes() ? metAt(idx[0]).toISOString() : null} : null; }
+    return {...r, idx, top: new Set(idx.slice(0, 3)), whole: !!f, count: f ? f.count : idx.length, stations: f ? f.stations : null,
+      showerCount: f ? f.shower_count : idx.filter(i => MET.m[i][5]).length, showers: showers || [], brightest, ord: null};
+  }).filter(r => r.count >= MET_MIN && r.idx.length >= MET_MIN);
+  REGSTAT_FOR = MET; return REGSTAT;
+}
+let metTour = false, metSeg = null, segList = [], segI = -1, segTimer = null, metWorldStill = false, rpStart = 0, rpLen = 0, metStillKey = '';
+function startMetTour() {
+  metTour = true; segList = [null, ...metRegions()]; segI = -1; metWorldStill = segList.length > 1;
+  takeoverPanels(); nextSeg(true);
+}
+function stopMetTour() { if (!metTour) return; metTour = false; clearTimeout(segTimer); metSeg = null; rpStart = 0; rpLen = 0; resumePanels(); }
+function nextSeg(instant) {
+  clearTimeout(segTimer); if (!metTour || ++segI >= segList.length) return;   // after the last region the view timer moves the map on
+  const view = MAP_VIEWS.find(v => v.k === 'meteors').ms, regs = segList.length - 1;
+  const ms = !regs ? view : segI === 0 ? MET_WORLD_MS : (view - MET_WORLD_MS) / regs, wrap = $('mapFig');
+  const go = () => { if (!metTour) return; metSeg = segList[segI]; rpStart = Date.now(); rpLen = metSeg ? ms : 0;
+    FIRE_ON = new Set(); lastClock = ''; metStillKey = ''; drawMap(); metPanel(metSeg, ms); wrap.classList.remove('vfade'); };
+  if (!instant && !REDUCED) { wrap.classList.add('vfade'); setTimeout(go, 600); } else go();
+  segTimer = setTimeout(nextSeg, ms);
+}
+// what this region's replay draws, in time order
+function segOrder(seg) { if (!seg.ord) { const ins = new Set(seg.idx); seg.ord = order().filter(i => ins.has(i)); } return seg.ord; }
+// Coverage: 3° cells with at least one meteor, widened by a cell. Outside it the map is dimmed: no camera was watching.
+const CELL = 3; let COVER = null, COVER_FOR = null;
+function cover() { if (COVER_FOR === MET) return COVER; COVER = new Set();
+  for (const m of MET.m) COVER.add(Math.floor(m[0] / CELL) * 1000 + Math.floor(((m[1] + 540) % 360) / CELL));
+  COVER_FOR = MET; return COVER; }
+function drawVeil(ctx, W, H, mw, mh) {
+  const cs = cover(), nc = 360 / CELL, c = document.createElement('canvas'); c.width = mw; c.height = mh;
+  const x = c.getContext('2d'), d = x.createImageData(mw, mh);
+  for (let y = 0; y < mh; y++) { const cy = Math.floor((V.n - (y + .5) / mh * (V.n - V.s)) / CELL);
+    for (let i = 0; i < mw; i++) { const cx = Math.floor((((V.w + (i + .5) / mw * V.span) % 360 + 900) % 360) / CELL);
+      let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (cs.has((cy + dy) * 1000 + (cx + dx + nc) % nc)) { near = true; break; }
+      if (!near) d.data.set([3, 8, 18, 190], (y * mw + i) * 4); } }
+  x.putImageData(d, 0, 0); ctx.filter = `blur(${(W / mw * 3.5).toFixed(1)}px)`; ctx.drawImage(c, 0, 0, W, H); ctx.filter = 'none';
+}
+// the opening beat: every meteor of the day at once, dim, so the map shows where the cameras are
+function drawMetWorld(W, H) {
+  mctx.setTransform(metDpr, 0, 0, metDpr, 0, 0); mctx.clearRect(0, 0, W, H);
+  for (let i = MET.m.length - 1; i >= 0; i--) streak(MET.m[i], W, H, 1, .3 + .5 * metB(MET.m[i][4]));
+  const rp = $('replay'); rp.hidden = false;
+  rp.innerHTML = viewCard('Meteors · where the cameras are', ['rp', 'Not live'], esc(metSpan()), '', 'Every meteor the Global Meteor Network’s volunteer cameras filmed yesterday, all at once. They cluster where the cameras are, not where meteors fall · next: each region up close');
 }
 // ---- Meteor replay: yesterday's Global Meteor Network meteors, in the order they happened ----
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -888,7 +962,7 @@ function streak(m, W, H, head, alpha) {
 function drawMetStatic() {   // reduced motion: the whole day at once, faint first so the bright ones sit on top
   const W = fig.clientWidth, H = fig.clientHeight; mctx.setTransform(metDpr, 0, 0, metDpr, 0, 0); mctx.clearRect(0, 0, W, H);
   if (!MET) return; for (let i = MET.m.length - 1; i >= 0; i--) streak(MET.m[i], W, H, 1, .35 + .6 * metB(MET.m[i][4]));
-  const rp = $('replay'); rp.hidden = false; rp.innerHTML = viewCard('Meteors · yesterday', ['rp', 'Not live'], esc(metSpan()), '', 'Global Meteor Network cameras · shown where cameras watch, not where meteors fall');
+  const rp = $('replay'); rp.hidden = false; rp.innerHTML = viewCard(metTour && metSeg ? `Meteors · ${metSeg.name}, yesterday` : metTour ? 'Meteors · where the cameras are' : 'Meteors · yesterday', ['rp', 'Not live'], esc(metSpan()), '', 'Global Meteor Network cameras · shown where cameras watch, not where meteors fall');
 }
 let lastFrame = 0, lastClock = '', metShown = false;
 function replayFrame(now) {
@@ -896,23 +970,27 @@ function replayFrame(now) {
   if (!on('met')) { if (metShown) { metShown = false; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, mc.width, mc.height); } return; }
   metShown = true;
   if (REDUCED || !MET || !dayImg || now - lastFrame < 33) return; lastFrame = now;   // about 30 frames a second
-  const W = fig.clientWidth, H = fig.clientHeight, ord = order(), span = metSecs();
-  const phase = (Date.now() % REPLAY_MS), scale = REPLAY_MS / span;       // ms of replay per second of real time
+  const W = fig.clientWidth, H = fig.clientHeight, span = metSecs();
+  if (metTour && !metSeg && metWorldStill) { const k = `${W}x${H}`; if (k !== metStillKey) { metStillKey = k; drawMetWorld(W, H); } return; }
+  // in a zoomed region, that region's whole day plays in its slot; otherwise a day in REPLAY_MS
+  const seg = metTour ? metSeg : null, ord = seg ? segOrder(seg) : order(), len = seg ? rpLen : REPLAY_MS, emb = Math.min(EMBER, len * .6);
+  const phase = seg ? (Date.now() - rpStart) % len : (Date.now() % REPLAY_MS), scale = len / span;   // ms of replay per second of real time
   mctx.setTransform(metDpr, 0, 0, metDpr, 0, 0); mctx.clearRect(0, 0, W, H);
   const fire = new Set();
-  for (const i of ord) { let age = phase - metT(i) * scale; if (age < 0) age += REPLAY_MS;   // wraps so the loop is seamless
-    if (age > FLASH + FADE + EMBER) continue; const m = MET.m[i];
-    if (i < 3 && age < 22000) fire.add(i);
+  for (const i of ord) { let age = phase - metT(i) * scale; if (age < 0) age += len;   // wraps so the loop is seamless
+    if (age > FLASH + FADE + emb) continue; const m = MET.m[i];
+    if ((seg ? seg.top.has(i) : i < 3) && age < Math.min(22000, len * .4)) fire.add(i);
     if (age < FLASH) streak(m, W, H, age / FLASH, 1);
     else if (age < FLASH + FADE) streak(m, W, H, 1, 1 - (age - FLASH) / FADE);
-    else { const [x, y] = P(m[0], m[1], W, H), b = metB(m[4]), [r, g, bl] = rampRGB(b), a = .6 * (1 - (age - FLASH - FADE) / EMBER) * (.45 + .55 * b);
+    else { const [x, y] = P(m[0], m[1], W, H), b = metB(m[4]), [r, g, bl] = rampRGB(b), a = .6 * (1 - (age - FLASH - FADE) / emb) * (.45 + .55 * b);
       mctx.fillStyle = `rgba(${r},${g},${bl},${a.toFixed(3)})`; mctx.beginPath(); mctx.arc(x, y, W > 900 ? 2 + b * 2 : 1.3 + b, 0, 7); mctx.fill(); } }
   if ([...fire].join() !== [...FIRE_ON].join()) { FIRE_ON = fire; drawMarks(); }
   const at = new Date(Date.parse(MET.from) + phase / scale * 1000), clock = hasTimes() ? `${at.toISOString().slice(11, 16)} UTC, ${fmtDate(at)}` : `the day to ${metDay()}`;
   const rp = $('replay'); rp.hidden = false;
   if (clock !== lastClock) { lastClock = clock;
-    rp.innerHTML = viewCard('Meteors · yesterday, replayed', ['rp', 'Replay'], esc(clock), '<div class="bar"><i id="rpBar"></i></div>', 'Global Meteor Network cameras · not live · a day in 5 minutes · shown where cameras watch, not where meteors fall'); }
-  const bar = $('rpBar'); if (bar) bar.style.width = (phase / REPLAY_MS * 100).toFixed(2) + '%';
+    rp.innerHTML = seg ? viewCard(`Meteors · ${seg.name}, yesterday`, ['rp', 'Replay'], esc(clock), '<div class="bar"><i id="rpBar"></i></div>', `Global Meteor Network cameras · not live · the day in ${Math.round(len / 1000)} seconds · zoomed in where cameras watch; meteors fall all over the planet`)
+      : viewCard('Meteors · yesterday, replayed', ['rp', 'Replay'], esc(clock), '<div class="bar"><i id="rpBar"></i></div>', 'Global Meteor Network cameras · not live · a day in 5 minutes · shown where cameras watch, not where meteors fall'); }
+  const bar = $('rpBar'); if (bar) bar.style.width = (phase / len * 100).toFixed(2) + '%';
 }
 requestAnimationFrame(replayFrame);
 // ---- Map views (#9). On the stream the map takes turns showing one thing at a time:
@@ -939,6 +1017,7 @@ function setMapView(k, instant) {
     document.querySelectorAll('#mapFig .legend > span').forEach(s => { s.hidden = !(s.dataset.v || '').split(' ').includes(k); });
     document.querySelectorAll('#viewBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
     if (on('loop')) loadLoop(); if (on('sats')) loadSats(); if (on('live') && !GEO) refreshGeo();
+    if (k === 'meteors' && inBc()) { stopMetTour(); startMetTour(); } else stopMetTour();
     $('replay').hidden = !(on('met') || on('loop') || on('sats'));
     if (k === 'clouds') $('replay').innerHTML = loopMissing && !LOOP ? loopMissingCard() : viewCard('Clouds · last 6 hours', null, '', '', 'Loading the last 6 hours of satellite pictures…');
     drawMap(); if (document.body.classList.contains('bc')) renderKey();
@@ -1136,6 +1215,7 @@ function drawMap() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(day, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (GEO && on('live')) drawImageView(ctx, GEO.img, W, H);   // satellite clouds, under the aurora (the 6-hour loop has its own canvas)
   ctx.filter = `blur(${(W / mw * 1.6).toFixed(1)}px)`; ctx.drawImage(fx, 0, 0, W, H); ctx.filter = 'none';
+  if (mapView === 'meteors' && MET) drawVeil(ctx, W, H, mw, mh);
   sizeMet(W, H, dpr); if (REDUCED) { if (on('met')) drawMetStatic(); else mctx.clearRect(0, 0, mc.width, mc.height); }
   loopKey = '';
   drawMarks();
@@ -1162,7 +1242,7 @@ function drawMarks() {
   out.push(`<circle cx="${mx}" cy="${my}" r="${big ? 9 : 6}" fill="#cfd6e2" stroke="#06101f" stroke-width="1.5" opacity=".9"/>`);
   labels.push({x: mx, y: my, top: 'Moon overhead', sub: $('tMoon').textContent, color: '#cfd6e2', pri: 1});
   // the brightest meteors of the day get a dot and a label
-  for (const [i, [la, lo, , , mag, code]] of (MET && on('met') ? MET.m.slice(0, 3) : []).entries()) { if (!REDUCED && !FIRE_ON.has(i)) continue; const f = {lat: la, lon: lo}, [x, y] = P(f.lat, f.lon, W, H), s = big ? 14 : 9;
+  for (const i of (MET && on('met') ? (metTour && metSeg ? [...metSeg.top] : [0, 1, 2]) : [])) { if (!MET.m[i] || (!REDUCED && !FIRE_ON.has(i))) continue; const [la, lo, , , mag, code] = MET.m[i]; const f = {lat: la, lon: lo}, [x, y] = P(f.lat, f.lon, W, H), s = big ? 14 : 9;
     out.push(`<line x1="${x - s}" y1="${y - s * .7}" x2="${x}" y2="${y}" stroke="#ff9f5a" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="${x}" cy="${y}" r="${big ? 4 : 3}" fill="#ffd9a8"/>`);
     labels.push({x, y, top: mag <= -4 ? 'Fireball' : 'Bright meteor', sub: `mag ${fmtMag(mag)}${code ? ' · ' + showerName(code) : ''} · ${metWhen(i)} · GMN`, color: '#ff9f5a', pri: 0}); }
   // satellites view: Tiangong and Hubble get a ring and a label (the space station has its own above)
@@ -1355,7 +1435,7 @@ const VIEW_CREDITS = {
   sats: 'Orbits: CelesTrak · positions: satellite.js · Aurora: NOAA SWPC'};
 function renderKey() {
   legendAges();
-  const items = [...document.querySelectorAll('#mapFig .legend > span')].filter(e => (e.dataset.v || '').split(' ').includes(mapView)).map(e => e.outerHTML.replace(' hidden=""', ''));
+  const items = [...document.querySelectorAll('#mapFig .legend > span')].filter(e => (e.dataset.v || '').split(' ').includes(mapView) && !(metTour && e.classList.contains('lk'))).map(e => e.outerHTML.replace(' hidden=""', ''));
   items.push(`<span class="src">${VIEW_CREDITS[mapView] ? `Data: ${esc(VIEW_CREDITS[mapView])} · NASA Blue Marble &amp; Black Marble · Astronomy Engine` : document.querySelector('#mapFig .credits').innerHTML}</span>`);
   if (MUSIC_CREDIT) items.push(`<span class="src">${esc(MUSIC_CREDIT)}</span>`);
   $('keyTrack').innerHTML = items.join('') + items.join('');   // doubled so the loop is seamless
@@ -1373,8 +1453,42 @@ function numberSets() {
   }
   return sets;
 }
-function nextPanel() { clearTimeout(rotTimer); rotTimer = setTimeout(nextPanel, showPanel()); }
+function nextPanel() { if (metPanelOn) return; clearTimeout(rotTimer); rotTimer = setTimeout(nextPanel, showPanel()); }
+// While the Meteors view tours its regions, the panel under the map follows it. The panel that was on screen is
+// put back afterwards from the start, so every Look up tonight region still gets its full turn, in the same order.
+let snap = null, metPanelOn = false;
+function takeoverPanels() {
+  if (!isBc() || metPanelOn) return; metPanelOn = true; clearTimeout(rotTimer); rotTimer = null; clearInterval(numTimer); numTimer = null;
+  if (snap) ({step, bcRegion, bcPhoto, meanI} = snap);
+  $('take').hidden = true; bcKind = 'metreg';
+}
+function resumePanels() { if (!metPanelOn) return; metPanelOn = false; if (isBc()) nextPanel(); }
+function runProg(ms) { const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); } }
+function metPanel(seg, ms) {
+  if (!metPanelOn) return; const rot = $('rot'), src = 'Global Meteor Network';
+  const tile = (v, l, s) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span><i>${esc(s)}</i></div>`, fmt = n => n.toLocaleString('en-US');
+  const shName = x => x.name || showerName(x.code);
+  let head, cap = `Yesterday · ${metSpan()} · not live`, tiles = [], note;
+  if (!MET) { head = 'Meteors'; cap = 'Loading or unavailable'; note = 'Yesterday’s meteors from the Global Meteor Network will show here once they load.'; }
+  else if (!seg) {
+    const rs = metRegions(); head = 'Meteors · where the cameras are';
+    tiles = [tile(fmt(MET.count), 'meteors filmed in a day', src), tile(fmt(MET.stations), 'volunteer cameras that caught them', src)];
+    if (rs.length) tiles.push(tile(String(rs.length), `regions up close next: ${rs.map(r => r.name).join(', ')}`, 'Eyes Up'));
+    note = 'Meteors hit the air all over the planet, day and night. The cameras are clustered, so the bright patches on the map show where people are watching, not where the sky is busiest.';
+  } else {
+    head = `Meteors · ${seg.name}`;
+    tiles.push(tile(fmt(seg.count), seg.whole ? 'meteors filmed over this region' : 'of the brightest meteors on the map are here', src));
+    if (seg.stations != null) tiles.push(tile(fmt(seg.stations), 'cameras that caught them', src));
+    const top = seg.showers[0]; if (top) tiles.push(tile(fmt(top.n), `from the ${shName(top)}, the busiest shower here`, src));
+    else tiles.push(tile(Math.round(seg.showerCount / seg.count * 100) + '%', 'belonged to a known meteor shower', src));
+    const b = seg.brightest; if (b) tiles.push(tile('mag ' + fmtMag(b.mag), `brightest here${b.t ? ', ' + hhmm(Date.parse(b.t)) : ''}${b.mag <= -4 ? ', a fireball' : ''}`, src));
+    note = `Zoomed in where the Global Meteor Network has cameras. The dimmed land and sea had meteors too; no camera there was filming.${seg.whole ? '' : ' Counts here are the brightest meteors on the map; whole-day totals per region arrive with the next data update.'}`;
+  }
+  rot.innerHTML = `<div class="head"><h2>${esc(head)}</h2><span class="cap">${esc(cap)}</span></div>${tiles.length ? `<div class="nums" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}<p class="metnote">${esc(note)}</p><div class="prog" id="prog"></div>`;
+  runProg(ms);
+}
 function showPanel() {
+  snap = {step, bcRegion, bcPhoto, meanI};
   const list = cheerActive() || cheerPreview ? [...PANELS, 'cheer'] : PANELS;
   step = (step + 1) % list.length; const kind = list[step], rot = $('rot'); bcKind = kind;
   clearInterval(numTimer); numTimer = null;
@@ -1406,7 +1520,7 @@ function showPanel() {
   }
   drawMarks();                                         // circle and panel text change together
   const ms = kind === 'space' ? SET_MS * SETS_PER_VISIT : kind === 'mean' ? MEAN_MS : ROT_MS;
-  const pg = $('prog'); if (pg) { pg.style.transition = 'none'; pg.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%'; })); }
+  runProg(ms);
   return ms;
 }
 function fit() { const bc = $('bc'), sc = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -1425,9 +1539,9 @@ function applyHash() {
 }
 document.addEventListener('keydown', e => {
   if (!isBc()) return;
-  if (e.key === 'ArrowRight') nextPanel();
+  if (e.key === 'ArrowRight' && !metPanelOn) nextPanel();
   if (e.key === 'v' || e.key === 'V') nextView();    // next map view
-  if (e.key === 'm' || e.key === 'M') { cheerPreview = true; step = PANELS.length - 1; nextPanel(); }   // preview the milestone panel (stores nothing)
+  if ((e.key === 'm' || e.key === 'M') && !metPanelOn) { cheerPreview = true; step = PANELS.length - 1; nextPanel(); }   // preview the milestone panel (stores nothing)
 });
 setInterval(() => { if (isBc()) clocks(); }, 10000);
 // OBS (#stream) asks every 90 s. Everyone else every 5 min, and not at all while their tab is in the background.
