@@ -1034,7 +1034,9 @@ const viewCard = (title, tag, clock, mid, foot) => `<div class="vt">${tag ? `<sp
 // ---- View A: the 6-hour cloud loop. Built every 30 minutes by the "Cloud loop" Action (scripts/cloud_loop.py):
 // one whole-globe picture per hour, each blended from NASA GIBS, NOAA's mosaic and the model at the poles, saved on
 // the `sat` branch. Frames dissolve into each other over a second; that's a transition, not an invented picture.
-const LOOP_STEP = 5000, LOOP_FADE = 1000, LOOP_HOLD = 2000;   // ms per hour, dissolve, extra pause on the newest hour
+// Like a radar loop: each hour melts continuously into the next (no still frames between), the newest hour holds
+// briefly, then the oldest fades back in and it plays again. ms per hour, hold on the newest, fade back to the start.
+const LOOP_STEP = 2500, LOOP_HOLD = 1500, LOOP_FADE = 800;
 // Normally the newest hour is 40–90 min old (up to ~2.5 h if a satellite is down). Past this, the loop is stale:
 // the title stops saying "last 6 hours" and names the real window instead.
 const LOOP_STALE = 3 * 3600e3;
@@ -1067,19 +1069,21 @@ function loopFrame(now) {
   requestAnimationFrame(loopFrame);
   const c = $('cld'), W = fig.clientWidth, H = fig.clientHeight;
   if (!on('loop') || !LOOP || !dayImg || !W) { loopCard = ''; if (loopKey !== 'off') { loopKey = 'off'; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
-  const fr = LOOP.frames, n = fr.length, cyc = n * LOOP_STEP + LOOP_HOLD;
-  let t = REDUCED ? cyc - 1 : (now - loopStart) % cyc, i = Math.min(n - 1, Math.floor(t / LOOP_STEP)), into = t - i * LOOP_STEP;
-  // dissolve into the next hour at the end of each step; the newest hour holds, then dips out and the loop starts again
-  let a = 1, b = null, f = 0;
-  if (i < n - 1 && into > LOOP_STEP - LOOP_FADE) { b = i + 1; f = (into - (LOOP_STEP - LOOP_FADE)) / LOOP_FADE; }
-  else if (i === n - 1 && t > cyc - 500) a = (cyc - t) / 500;
-  else if (i === 0 && into < 500 && !REDUCED) a = into / 500;
-  const key = `${W}x${H}:${i}:${b}:${Math.round(f * 24)}:${Math.round(a * 12)}`;
+  const fr = LOOP.frames, n = fr.length, run = (n - 1) * LOOP_STEP, cyc = run + LOOP_HOLD + LOOP_FADE;
+  const t = REDUCED ? run : (now - loopStart) % cyc, a = 1;
+  // hour i is always blending into hour i+1, so the picture never stops moving; then hold the newest, then fade to the oldest
+  let i, b = null, f = 0;
+  if (t < run) { i = Math.floor(t / LOOP_STEP); b = i + 1; f = (t - i * LOOP_STEP) / LOOP_STEP; }
+  else if (t < run + LOOP_HOLD) i = n - 1;
+  else { i = n - 1; b = 0; f = (t - run - LOOP_HOLD) / LOOP_FADE; }
+  const key = `${W}x${H}:${i}:${b}:${Math.round(f * 60)}`;
   const dpr = metDpr; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); loopKey = ''; }
   if (key !== loopKey) {
     loopKey = key; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
     x.globalAlpha = a * (1 - f); drawImageView(x, fr[i].img, W, H);
-    if (b != null) { x.globalAlpha = f; drawImageView(x, fr[b].img, W, H); }
+    // 'lighter' adds the two pictures, so the blend is exactly (1-f)·this hour + f·next hour: the cloud cover
+    // doesn't thin out mid-blend (plain layering would make it pulse every hour)
+    if (b != null) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = f; drawImageView(x, fr[b].img, W, H); x.globalCompositeOperation = 'source-over'; }
     x.globalAlpha = 1;
   }
   // The corner card changes far less often than the picture (once per hour shown, and as the age ticks over),
