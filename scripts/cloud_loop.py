@@ -1,17 +1,17 @@
-"""Build the 6-hour cloud loop for the map's "Clouds" view, one whole-globe frame per hour.
+"""Build the 24-hour cloud loop for the map's "Clouds" view, one whole-globe frame per hour.
 
 Runs every 30 minutes in GitHub Actions (.github/workflows/cloud-loop.yml). For each of the last
-6 whole hours it takes the infrared pictures at exactly that hour:
+24 whole hours it takes the infrared pictures at exactly that hour:
   - NASA GIBS: GOES-East, GOES-West and Himawari (the Americas, the Pacific, East Asia, Australia)
   - NOAA GMGSI hourly mosaic (Europe, Africa, the Middle East, India; it includes Meteosat)
-  - the Open-Meteo weather model (data/clouds.json) only near the poles, where no satellite sees well,
-    or where a source is missing for that hour
+Near the poles, where no satellite sees well, the loop shows nothing (the page dims it). It used to fill them
+from one weather-model snapshot, which then sat still in every frame; a loop should only show what changed.
 and blends them exactly the way the page's live layer does (same GEO_WARM / GEO_COLD, edge fades,
 GAP_T). The result is one small transparent PNG per hour, white where there's cloud.
 
 Past hours don't change, so a frame made earlier with every source is copied, not rebuilt: each run
 normally fetches only the newest hour. The loop ends at the newest hour that has every source;
-older hours with a source missing use the model there, and the frame says so.
+older hours with a source missing leave that region empty, and the frame says so.
 
 The same run also keeps:
   - gap-clouds.png / .json: the newest NOAA mosaic, for the page's live cloud layer (#page)
@@ -39,7 +39,10 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 import gap_clouds  # noqa: E402  (NOAA download + regrid, shared with the old hourly job)
 
-HOURS = 6
+HOURS = 24
+# Frame format. Frames from a previous run with an older version are rebuilt, not copied
+# (v2: no weather model near the poles).
+FRAME_V = 2
 W, H = 1440, 720                      # 0.25° a pixel, top = 90°N, left = 180°W (same as the page)
 GIBS = "https://gibs.earthdata.nasa.gov"
 UA = {"User-Agent": "eyes-up-live cloud loop (github.com/savarsa530/eyes-up-live)"}
@@ -315,12 +318,12 @@ def main(out, prev=None):
         except Exception as e:
             print("  previous loop unreadable: %s" % e, file=sys.stderr)
     cmap = colormap()
-    model, model_time = model_cloud()
+    model, model_time = None, None    # see the docstring: no model in the loop
     clock = datetime.now(timezone.utc)
     now = clock.replace(minute=0, second=0, microsecond=0)
 
     def have_prev(p):
-        return p and os.path.exists(os.path.join(prev, p["file"]))
+        return p and p.get("v") == FRAME_V and os.path.exists(os.path.join(prev, p["file"]))
 
     def settled(t, p):
         """A previous frame to copy as it is: complete, or too old to be worth retrying."""
@@ -376,14 +379,14 @@ def main(out, prev=None):
             continue
         rgba, info, _ = r
         Image.fromarray(rgba, "RGBA").save(os.path.join(out, name), optimize=True)
-        frames.append({"t": key, "file": name, "made": iso(datetime.now(timezone.utc)), **info})
+        frames.append({"t": key, "file": name, "made": iso(datetime.now(timezone.utc)), "v": FRAME_V, **info})
         print(f"  {key}: made from {', '.join(info['sources'])}" + (f"; missing {', '.join(info['missing'])}" if info["missing"] else ""))
     if len(frames) < 2:
         raise RuntimeError("only %d frames" % len(frames))
     meta = {"made": iso(datetime.now(timezone.utc)), "end": iso(end), "hours": HOURS, "frames": frames,
             "model": model_time,
             "source": "NASA GIBS infrared (GOES-East, GOES-West: NOAA; Himawari: JMA), NOAA/NESDIS GMGSI mosaic "
-                      "(incl. EUMETSAT Meteosat), Open-Meteo model near the poles; blended by Eyes Up"}
+                      "(incl. EUMETSAT Meteosat); nothing near the poles; blended by Eyes Up"}
     prev_meta = None
     if prev_loop:
         with open(os.path.join(prev, "cloud-loop.json"), encoding="utf-8") as f:
