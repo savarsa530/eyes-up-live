@@ -23,9 +23,11 @@ GitHub's own schedules drop most runs (Nov 29–Dec 2: Stream watch ran 5 times 
 
 | UTC | Starts |
 |---|---|
-| :05, :35 | Cloud loop, Stream watch |
-| :20, :50 | Stream watch |
+| :05, :35 | Cloud loop, Stream watch* |
+| :20, :50 | Stream watch* |
 | 00:05, 06:05, 12:05, 18:05 | also Update live data |
+
+\* Stream watch is **paused** until the stream runs on its own: `STREAM_WATCH = "off"` in `wrangler.toml`, and the workflow itself is disabled on GitHub (Actions → Stream watch → ⋯ → Disable workflow). To turn it on, do both: set `STREAM_WATCH = "on"` and deploy, and press **Enable workflow** on GitHub.
 
 The workflows keep their own cron lines as a backup. Their concurrency groups queue any overlap, so a double start does no harm.
 

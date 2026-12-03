@@ -10,6 +10,7 @@ crons = ["5,20,35,50 * * * *"]
 CHANNEL_ID = "UCHO7H13eWqsDds85cwBDu3Q"
 CHAT = "off"
 CHAT_EVERY_S = "60"
+STREAM_WATCH = "off"   # "on" once the stream runs on its own (and re-enable the workflow on GitHub)
 
 # The key is a secret, never in this file:
 #   npx wrangler secret put YT_KEY

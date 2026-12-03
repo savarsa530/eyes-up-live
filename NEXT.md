@@ -34,10 +34,11 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 GitHub's schedules were dropping most runs (Nov 29–Dec 2: Stream watch 5 of ~290, Cloud loop 6 of ~145, Update live data 4 of ~12). The Worker now keeps time with a Cloudflare Cron Trigger and starts each workflow. The workflows themselves are unchanged and keep their own schedules as a backup.
 1. **Make the token:** fine-grained, `eyes-up-live` only, **Actions: Read and write** only, expiring in up to a year. Steps in `worker/README.md`.
 2. From `worker/`: `npx wrangler secret put GH_TOKEN` (paste the token there), then `npx wrangler deploy`.
-3. **Check:** the Worker's `/` says `"gh": true`; within 15 minutes the Actions tab shows a Stream watch run with trigger **workflow_dispatch**; after the next :05 or :35, a Cloud loop run too.
+3. **Check:** the Worker's `/` says `"gh": true`; after the next :05 or :35 UTC, the Actions tab shows a Cloud loop run with trigger **workflow_dispatch**.
+3b. **Stream watch is paused** (Dec 2) until the stream runs on its own: the workflow is disabled on GitHub and `STREAM_WATCH = "off"` in `worker/wrangler.toml`. To resume: Actions → Stream watch → **Enable workflow**, set `STREAM_WATCH = "on"`, `npx wrangler deploy`. Issue #13 (offline since Nov 30) is still open from before the pause.
 4. Put a reminder on your calendar for the token's expiry date. When it lapses, the Worker's logs say `GitHub 401` and the page's "N min old" tags start counting up.
 
-### Stream-watch notifications
+### Stream-watch notifications (paused, see above)
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
 ### Satellites, last hour replayed (this PR)

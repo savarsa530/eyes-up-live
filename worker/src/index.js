@@ -14,6 +14,7 @@
 //   cron lines as a backup; their concurrency groups queue any overlap, so a double start is harmless.
 //   :05 and :35  Cloud loop + Stream watch; also Update live data at 00:05, 06:05, 12:05, 18:05 UTC
 //   :20 and :50  Stream watch
+//   Stream watch only when STREAM_WATCH = "on" (off until the stream runs on its own).
 //
 // Settings (Worker > Settings > Variables; all optional except the YT_KEY secret)
 //   YT_KEY        secret, the YouTube Data API v3 key
@@ -23,6 +24,7 @@
 //   GH_TOKEN      secret, a fine-grained GitHub token for this repo only, Actions: read and write.
 //                 Without it the timed starts do nothing (and say so in the Worker's logs).
 //   GH_REPO       default savarsa530/eyes-up-live
+//   STREAM_WATCH  "on" to start Stream watch too (default off). Also re-enable the workflow on GitHub.
 
 const DEFAULT_CHANNEL = 'UCHO7H13eWqsDds85cwBDu3Q';
 const ORIGINS = ['https://savarsa530.github.io'];
@@ -132,9 +134,10 @@ async function chat(env, ctx) {
 const DEFAULT_REPO = 'savarsa530/eyes-up-live';
 
 // Which workflows to start at a given time (UTC).
-function due(when) {
+function due(when, env = {}) {
   const m = when.getUTCMinutes(), h = when.getUTCHours();
-  const list = ['stream-watch.yml'];                          // every tick (every 15 min)
+  const list = [];
+  if ((env.STREAM_WATCH || '').toLowerCase() === 'on') list.push('stream-watch.yml');  // every tick (every 15 min)
   if (m < 15 || (m >= 30 && m < 45)) list.push('cloud-loop.yml');   // the :05 and :35 ticks
   if (m < 15 && h % 6 === 0) list.push('data.yml');           // 00:05, 06:05, 12:05, 18:05
   return list;
@@ -159,7 +162,8 @@ async function startWorkflow(env, file) {
 
 async function kick(event, env) {
   if (!env.GH_TOKEN) { console.log('GH_TOKEN secret is not set; no workflows started'); return; }
-  const files = due(new Date(event.scheduledTime));
+  const files = due(new Date(event.scheduledTime), env);
+  if (!files.length) return;
   const results = await Promise.allSettled(files.map(f => startWorkflow(env, f)));
   for (const x of results) console.log(x.status === 'fulfilled' ? `started ${x.value}` : `FAILED ${x.reason?.message || x.reason}`);
   if (results.some(x => x.status === 'rejected')) throw new Error('one or more workflows did not start');  // marks the cron run as failed in Cloudflare
