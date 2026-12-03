@@ -1,6 +1,6 @@
 # Eyes Up: where we left off
 
-_Last updated Nov 29, 2026 (24-hour cloud loop; meteor regions, replay restored)._
+_Last updated Dec 2, 2026 (Worker starts the Actions on a timer)._
 
 ## Stephanie needs to execute
 
@@ -30,8 +30,12 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 5. If the Cloud loop Action starts failing, GitHub emails the repo owner by default. The loop on screen stays as it was, and its "N min old" tag keeps counting up, so it never passes for fresh.
 6. **Decisions (the defaults below are what's built; say if you want any changed):** time per view A 2 min / B 3 min / C 2 min (`MAP_VIEWS`); order A → B → C; clouds only in A (`LIVE_CLOUDS_IN = []`); day/night, Moon, Look up circle and viewer photos in every view; aurora in A and C, off in B (`VIEW_LAYERS`); bottom panels don't follow the view yet.
 
-### Update live data: did the schedule fire?
-- Until Nov 29 the job had only ever run by hand (4 runs); the 18:17 UTC slot never started. Check the Actions tab for a run of its own around 00:17 UTC (7:17 pm ET) and after. If slots keep being skipped, the fix is to have the Cloud loop job (which reliably runs every 30 min) also refresh `data/` when it's over 6 hours old.
+### Worker starts the Actions on time (this PR, about 10 min)
+GitHub's schedules were dropping most runs (Nov 29–Dec 2: Stream watch 5 of ~290, Cloud loop 6 of ~145, Update live data 4 of ~12). The Worker now keeps time with a Cloudflare Cron Trigger and starts each workflow. The workflows themselves are unchanged and keep their own schedules as a backup.
+1. **Make the token:** fine-grained, `eyes-up-live` only, **Actions: Read and write** only, expiring in up to a year. Steps in `worker/README.md`.
+2. From `worker/`: `npx wrangler secret put GH_TOKEN` (paste the token there), then `npx wrangler deploy`.
+3. **Check:** the Worker's `/` says `"gh": true`; within 15 minutes the Actions tab shows a Stream watch run with trigger **workflow_dispatch**; after the next :05 or :35, a Cloud loop run too.
+4. Put a reminder on your calendar for the token's expiry date. When it lapses, the Worker's logs say `GitHub 401` and the page's "N min old" tags start counting up.
 
 ### Stream-watch notifications
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.

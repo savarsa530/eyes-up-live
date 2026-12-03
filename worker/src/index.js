@@ -8,11 +8,21 @@
 //   GET /audience  { now, sub, live, videoId, t }       now = watching now (null when not live)
 //   GET /chat      { live, messages:[{id,name,text,at}], t }  newest last, up to 50
 //
+// Timed starts (Cron Triggers in wrangler.toml)
+//   GitHub's own schedules drop most runs, so the Worker keeps time instead and asks GitHub
+//   to start each workflow (the same as pressing "Run workflow"). The workflows keep their own
+//   cron lines as a backup; their concurrency groups queue any overlap, so a double start is harmless.
+//   :05 and :35  Cloud loop + Stream watch; also Update live data at 00:05, 06:05, 12:05, 18:05 UTC
+//   :20 and :50  Stream watch
+//
 // Settings (Worker > Settings > Variables; all optional except the YT_KEY secret)
 //   YT_KEY        secret, the YouTube Data API v3 key
 //   CHANNEL_ID    default UCHO7H13eWqsDds85cwBDu3Q (Integration Mode, @pinkinfinityonhigh)
 //   CHAT          "on" to allow /chat (default off: chat reads cost 5 units each)
 //   CHAT_EVERY_S  seconds between chat reads, default 60 (24/7 at 60 s ≈ 7,200 units/day)
+//   GH_TOKEN      secret, a fine-grained GitHub token for this repo only, Actions: read and write.
+//                 Without it the timed starts do nothing (and say so in the Worker's logs).
+//   GH_REPO       default savarsa530/eyes-up-live
 
 const DEFAULT_CHANNEL = 'UCHO7H13eWqsDds85cwBDu3Q';
 const ORIGINS = ['https://savarsa530.github.io'];
@@ -118,6 +128,43 @@ async function chat(env, ctx) {
   }).then(v => ({ live: v.live, messages: v.messages, t: v.t, stale: v.stale || undefined }));
 }
 
+// ---- Timed starts ----
+const DEFAULT_REPO = 'savarsa530/eyes-up-live';
+
+// Which workflows to start at a given time (UTC).
+function due(when) {
+  const m = when.getUTCMinutes(), h = when.getUTCHours();
+  const list = ['stream-watch.yml'];                          // every tick (every 15 min)
+  if (m < 15 || (m >= 30 && m < 45)) list.push('cloud-loop.yml');   // the :05 and :35 ticks
+  if (m < 15 && h % 6 === 0) list.push('data.yml');           // 00:05, 06:05, 12:05, 18:05
+  return list;
+}
+
+async function startWorkflow(env, file) {
+  const repo = env.GH_REPO || DEFAULT_REPO;
+  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${file}/dispatches`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.GH_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'eyes-up-worker',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  if (r.status !== 204) throw new Error(`${file}: GitHub ${r.status} ${(await r.text()).slice(0, 200)}`);
+  return file;
+}
+
+async function kick(event, env) {
+  if (!env.GH_TOKEN) { console.log('GH_TOKEN secret is not set; no workflows started'); return; }
+  const files = due(new Date(event.scheduledTime));
+  const results = await Promise.allSettled(files.map(f => startWorkflow(env, f)));
+  for (const x of results) console.log(x.status === 'fulfilled' ? `started ${x.value}` : `FAILED ${x.reason?.message || x.reason}`);
+  if (results.some(x => x.status === 'rejected')) throw new Error('one or more workflows did not start');  // marks the cron run as failed in Cloudflare
+}
+
 function headers(origin) {
   const ok = ORIGINS.includes(origin) || LOCAL.test(origin);
   return {
@@ -139,10 +186,14 @@ export default {
     try {
       if (pathname === '/audience') return send(await audience(env, ctx), 200, h);
       if (pathname === '/chat') return send(await chat(env, ctx), 200, h);
-      if (pathname === '/') return send({ ok: true, key: !!env.YT_KEY, chat: (env.CHAT || '') === 'on', routes: ['/audience', '/chat'] }, 200, h);
+      if (pathname === '/') return send({ ok: true, key: !!env.YT_KEY, gh: !!env.GH_TOKEN, chat: (env.CHAT || '') === 'on', routes: ['/audience', '/chat'] }, 200, h);
       return send({ error: 'not found' }, 404, h);
     } catch (e) {
       return send({ error: String(e.message || e) }, 502, h);
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    await kick(event, env);
   },
 };

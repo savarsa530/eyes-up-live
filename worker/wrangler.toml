@@ -2,6 +2,10 @@ name = "eyes-up-youtube"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Timed starts for the GitHub Actions (GitHub's own schedules drop most runs). See src/index.js.
+[triggers]
+crons = ["5,20,35,50 * * * *"]
+
 [vars]
 CHANNEL_ID = "UCHO7H13eWqsDds85cwBDu3Q"
 CHAT = "off"
@@ -9,3 +13,4 @@ CHAT_EVERY_S = "60"
 
 # The key is a secret, never in this file:
 #   npx wrangler secret put YT_KEY
+#   npx wrangler secret put GH_TOKEN   (fine-grained, this repo only, Actions: read and write)
