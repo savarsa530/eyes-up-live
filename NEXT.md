@@ -1,10 +1,10 @@
 # Eyes Up: where we left off
 
-_Last updated Dec 4, 2026 (ocean temperature view and Listen to the ocean, page only)._
+_Last updated Dec 4, 2026 (Worker starts the Actions on a timer; ocean temperature view and Listen to the ocean, page only)._
 
 ## Stephanie needs to execute
 
-### Ocean temperature + Listen to the ocean (this PR, about 10 min)
+### Ocean temperature + Listen to the ocean (#18, merged; about 10 min)
 Page only (`#page`): a new **Ocean temperature** map view and a **Listen to the ocean** card. Nothing changes on the stream: the view isn't in `MAP_VIEWS` (it's in `PAGE_VIEWS`), and sound stops whenever the broadcast view opens.
 1. **After merging, run Update live data by hand** (Actions tab). It now also saves `data/ocean.json` (NOAA OISST v2.1, 1° grid, plus 90 days at the Gulf of Maine point). Check the run log says `ocean: 2026-12-0x, ... ocean cells`. Not tested against NOAA from here (the build machine can't reach it); the query is the same one the Watch Room uses. Until the file exists, the page asks NOAA's ERDDAP directly, which may or may not be allowed by the browser.
 2. **Open `#page` → Map view → Ocean temperature.** Red is warmer than normal, blue colder, gold ring is the Gulf of Maine. Move the pointer to read any spot in the corner card.
@@ -38,10 +38,15 @@ The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music it
 5. If the Cloud loop Action starts failing, GitHub emails the repo owner by default. The loop on screen stays as it was, and its "N min old" tag keeps counting up, so it never passes for fresh.
 6. **Decisions (the defaults below are what's built; say if you want any changed):** time per view A 2 min / B 3 min / C 2 min (`MAP_VIEWS`); order A → B → C; clouds only in A (`LIVE_CLOUDS_IN = []`); day/night, Moon, Look up circle and viewer photos in every view; aurora in A and C, off in B (`VIEW_LAYERS`); bottom panels don't follow the view yet.
 
-### Update live data: did the schedule fire?
-- Until Nov 29 the job had only ever run by hand (4 runs); the 18:17 UTC slot never started. Check the Actions tab for a run of its own around 00:17 UTC (7:17 pm ET) and after. If slots keep being skipped, the fix is to have the Cloud loop job (which reliably runs every 30 min) also refresh `data/` when it's over 6 hours old.
+### Worker starts the Actions on time (this PR, about 10 min)
+GitHub's schedules were dropping most runs (Nov 29–Dec 2: Stream watch 5 of ~290, Cloud loop 6 of ~145, Update live data 4 of ~12). The Worker now keeps time with a Cloudflare Cron Trigger and starts each workflow. The workflows themselves are unchanged and keep their own schedules as a backup.
+1. **Make the token:** fine-grained, `eyes-up-live` only, **Actions: Read and write** only, expiring in up to a year. Steps in `worker/README.md`.
+2. From `worker/`: `npx wrangler secret put GH_TOKEN` (paste the token there), then `npx wrangler deploy`.
+3. **Check:** the Worker's `/` says `"gh": true`; after the next :05 or :35 UTC, the Actions tab shows a Cloud loop run with trigger **workflow_dispatch**.
+3b. **Stream watch is paused** (Dec 2) until the stream runs on its own: the workflow is disabled on GitHub and `STREAM_WATCH = "off"` in `worker/wrangler.toml`. To resume: Actions → Stream watch → **Enable workflow**, set `STREAM_WATCH = "on"`, `npx wrangler deploy`. Issue #13 (offline since Nov 30) is still open from before the pause.
+4. Put a reminder on your calendar for the token's expiry date. When it lapses, the Worker's logs say `GitHub 401` and the page's "N min old" tags start counting up.
 
-### Stream-watch notifications
+### Stream-watch notifications (paused, see above)
 - GitHub → Settings → Notifications: make sure @mentions reach you by email or the GitHub app. The alert path (an issue that @-mentions you) hasn't fired for real yet; the first real outage is its first test.
 
 ### Satellites, last hour replayed (this PR)
