@@ -1,8 +1,16 @@
 # Eyes Up: where we left off
 
-_Last updated Dec 2, 2026 (Worker starts the Actions on a timer)._
+_Last updated Dec 4, 2026 (Worker starts the Actions on a timer; ocean temperature view and Listen to the ocean, page only)._
 
 ## Stephanie needs to execute
+
+### Ocean temperature + Listen to the ocean (#18, merged; about 10 min)
+Page only (`#page`): a new **Ocean temperature** map view and a **Listen to the ocean** card. Nothing changes on the stream: the view isn't in `MAP_VIEWS` (it's in `PAGE_VIEWS`), and sound stops whenever the broadcast view opens.
+1. **After merging, run Update live data by hand** (Actions tab). It now also saves `data/ocean.json` (NOAA OISST v2.1, 1° grid, plus 90 days at the Gulf of Maine point). Check the run log says `ocean: 2026-12-0x, ... ocean cells`. Not tested against NOAA from here (the build machine can't reach it); the query is the same one the Watch Room uses. Until the file exists, the page asks NOAA's ERDDAP directly, which may or may not be allowed by the browser.
+2. **Open `#page` → Map view → Ocean temperature.** Red is warmer than normal, blue colder, gold ring is the Gulf of Maine. Move the pointer to read any spot in the corner card.
+3. **Listen, with headphones if you can.** Sound on → **Hear the scale** first (−2 °C to +2 °C), then rest the pointer on the water, **Strangest water**, and **Gulf of Maine, 90 days**.
+4. **Tell Claude what still doesn't read.** Settings at the top of the Listen code: `L_STEP` (°C per step, 0.5), `L_MAX` (how far the scale goes, 4 °C), `L_BASE` (the "normal" pitch, 330 Hz). The rest delay is 350 ms in `listen.rest`.
+5. Size: `data/ocean.json` is about 220 KB and is rewritten only when NOAA posts a new day (so about one commit a day, not four).
 
 ### Music under the stream (one sitting, about 30 min)
 The page already shows the credit (`MUSIC_CREDIT` in `index.html`); the music itself is set up in OBS.

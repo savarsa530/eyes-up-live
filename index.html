@@ -173,6 +173,14 @@ body.bc.preview .ctl{display:flex}
 #bcMap .replay{font-size:14px;top:14px;left:18px}#bcMap .replay .cov{font-size:12.5px}
 .legend i.grad{width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b2412d,#ff9f5a,#ffe2a6,#f4f8ff);vertical-align:1px}
 .legend em{font-style:normal;color:var(--faint)}
+/* Ocean view and the Listen card (page only) */
+.legend i.ograd{width:34px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3c6eff,#6cb6ff,rgba(170,220,255,.25),rgba(255,190,120,.25),#ff7a52,#e2283a);vertical-align:1px}
+.replay .oread{color:var(--ink)}
+.vol{display:flex;gap:12px;align-items:center;font:500 12px var(--mono);color:var(--muted);max-width:420px}
+.vol input{flex:1;accent-color:var(--mint);min-height:44px}
+.lchart{position:relative;height:110px}.lchart svg{position:absolute;inset:0;width:100%;height:100%}
+#lNow{min-height:3em;color:var(--ink)}
+.lrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 24px}
 /* Meteors view, regional zoom: the panel under the map follows the region on the map */
 .bc-rot .metnote{margin:0;font-size:16px;line-height:1.45;color:var(--muted);max-width:1240px}
 .legend i.veil{background:rgba(3,8,18,.75);border:1px solid var(--line)}
@@ -278,9 +286,9 @@ body.bc.preview .ctl{display:flex}
       <span data-v="all"><i style="background:var(--iss)"></i>Space station <em>· live</em></span><span data-v="sats"><i style="background:var(--iss)"></i>Space station <em>· last hour, replayed</em></span><span data-v="all meteors"><i class="grad"></i>Meteor, faint → bright <em>· yesterday, replayed</em></span><span data-v="meteors" class="cvNone"><i class="veil"></i>Dimmed <em class="cvNoneT">· no Global Meteor Network camera active here lately</em></span><span data-v="meteors" class="cvQuiet"><i class="veil2"></i>Shaded <em class="cvQuietT">· GMN cameras here, but they recorded nothing yesterday: clouds or offline</em></span>
       <span data-v="sats"><i style="background:#e8f0ff"></i>Satellite, bright enough to see <em class="agSat">· last hour, replayed</em></span><span data-v="sats"><i style="background:#ffba78"></i>Spent rocket stage, left in orbit <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#7fb8ff"></i>Starlink <em class="agStl">· last hour, replayed</em></span>
       <span data-v="sats"><i style="background:#ffd27a"></i>Tiangong, Chinese space station <em>· last hour, replayed</em></span><span data-v="sats"><i style="background:#b9d8ff"></i>Hubble <em>· last hour, replayed</em></span>
-      <span data-v="all clouds meteors sats"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
+      <span data-v="ocean"><i class="ograd"></i>Colder → warmer than normal <em class="agOcn">· NOAA daily analysis, not live</em></span><span data-v="ocean"><i style="background:transparent;border:1.5px solid var(--home)"></i>Gulf of Maine</span>      <span data-v="all clouds meteors sats ocean"><i style="background:var(--photo)"></i>Viewer photo</span><span data-v="all clouds meteors sats ocean" class="lk"><i style="background:transparent;border:1.5px solid var(--mint)"></i>Look-up region</span>
     </div>
-    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
+    <div class="credits">Data: NOAA SWPC · Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema · CelesTrak (orbits) · Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Open-Meteo (CC BY 4.0) · Ocean: NOAA OISST v2.1 via NOAA CoastWatch ERDDAP · NASA Blue Marble &amp; Black Marble · Astronomy Engine · IMO (usual shower rates)</div>
   </div>
 
   <section class="band">
@@ -316,6 +324,7 @@ body.bc.preview .ctl{display:flex}
         <span><i style="background:linear-gradient(90deg,#b2412d,#ffe2a6,#f4f8ff)"></i>Meteors are a replay of yesterday’s sky: real meteors filmed by the Global Meteor Network’s cameras, shown in the order they happened, about a day squeezed into a few minutes. Colour shows brightness, from dim ember red to white-hot. They cluster where GMN has cameras (Europe, the US, Australia and New Zealand), not where most meteors fall; meteors hit the air all over the planet.</span>
         <span><i style="background:var(--photo)"></i>Purple squares are viewer photos, pinned to the middle of the sender’s country or continent, never where they live.</span>
         <span><i style="background:#cfd6e2;border-radius:50%"></i>The small grey disc is where the Moon is straight overhead.</span>
+        <span><i style="background:linear-gradient(90deg,#6cb6ff,#ff7a52)"></i>The Ocean temperature view (this page only) tints water that’s warmer than its normal for the date red and colder blue, from NOAA’s daily analysis, which runs about a day behind. Clear water is within about half a degree of normal. The gold ring is the Gulf of Maine.</span>
       </div>
     </div>
   </section>
@@ -331,7 +340,24 @@ body.bc.preview .ctl{display:flex}
   <div class="card">
     <h2>Map view</h2>
     <div class="seg" role="group" aria-label="Map view" id="viewBtns"></div>
-    <p class="note">The stream takes turns: clouds over the last 24 hours (2 min), yesterday’s meteors replayed (3 min), then the satellites over the last hour, replayed (2 min). Here you can pick one, or see everything at once with the newest clouds.</p>
+    <p class="note">The stream takes turns: clouds over the last 24 hours (2 min), yesterday’s meteors replayed (3 min), then the satellites over the last hour, replayed (2 min). Here you can pick one, or see everything at once with the newest clouds. Ocean temperature is here on the page only.</p>
+  </div>
+  <div class="card wide" id="listenCard">
+    <h2>Listen to the ocean</h2>
+    <div class="lrow">
+      <p class="note">Every reading is two notes. The first is always the same soft note: normal water for that place and date. The second is the water itself, higher when it’s warmer than normal and lower when it’s colder, one step for every 0.9°F (0.5°C), up to 7°F either way. Warm water rings like a bell; cold water sounds soft and hollow. West plays in your left ear, east in your right. Start with the scale to learn what the steps sound like.</p>
+      <p class="note">With sound on, the map switches to Ocean temperature: rest the pointer on the water to hear it. Sound plays here on the page only, never on the stream. Data: NOAA’s daily analysis, about a day behind.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Listen">
+      <button type="button" id="lOn" aria-pressed="false">Sound off</button>
+      <button type="button" id="lScale">Hear the scale</button>
+      <button type="button" id="lExtremes">Strangest water</button>
+      <button type="button" id="lGulf">Gulf of Maine, 90 days</button>
+      <button type="button" id="lStop">Stop</button>
+    </div>
+    <label class="vol">Volume <input type="range" id="lVol" min="0" max="1" step="0.05" value="0.7"></label>
+    <div class="lchart"><svg id="lChart" role="img" aria-label="Gulf of Maine, above or below normal over the last 90 days"></svg></div>
+    <p class="note" id="lNow" aria-live="polite"></p>
   </div>
   <div class="card">
     <h2>Send your sky</h2>
@@ -354,7 +380,7 @@ body.bc.preview .ctl{display:flex}
 </section>
 
 <footer>
-  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). GMN camera sites for the Meteors view’s coverage shading: <a href="https://tammojan.github.io/meteormap/">Meteor Map</a> by Tammo Jan Dijkema (<a href="https://github.com/tammojan/meteormap">source</a>, GPL-3.0), which moves each site by a random ~2 km for its host’s privacy; Eyes Up rounds them further to about 10 km. Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Satellite clouds over Europe, Africa and India: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery (GMGSI), from the <a href="https://registry.opendata.aws/noaa-gmgsi/">NOAA Open Data Dissemination program</a>, which blends GOES, Himawari and EUMETSAT’s Meteosat-10 and Meteosat-9; averaged and recoloured by Eyes Up, so not the original NOAA product. Cloud cover near the poles: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
+  <p><b>Sources.</b> Meteors, shower names and the 24-hour activity forecast: <a href="https://globalmeteornetwork.org/">Global Meteor Network</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (trajectory data and <a href="https://globalmeteornetwork.org/flux/">meteor shower flux</a>; Vida et al. 2021, <i>The Global Meteor Network: Methodology and First Results</i>, MNRAS). GMN camera sites for the Meteors view’s coverage shading: <a href="https://tammojan.github.io/meteormap/">Meteor Map</a> by Tammo Jan Dijkema (<a href="https://github.com/tammojan/meteormap">source</a>, GPL-3.0), which moves each site by a random ~2 km for its host’s privacy; Eyes Up rounds them further to about 10 km. Aurora forecast and Kp index: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (OVATION model). Space station orbit: <a href="https://celestrak.org/">CelesTrak</a>, position computed with <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> (MIT license). Satellite clouds: infrared imagery from NOAA’s GOES-East and GOES-West and JMA’s Himawari, provided by services from NASA’s <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS). Satellite clouds over Europe, Africa and India: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery (GMGSI), from the <a href="https://registry.opendata.aws/noaa-gmgsi/">NOAA Open Data Dissemination program</a>, which blends GOES, Himawari and EUMETSAT’s Meteosat-10 and Meteosat-9; averaged and recoloured by Eyes Up, so not the original NOAA product. Cloud cover near the poles: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed CC BY 4.0. Ocean temperature against normal: NOAA’s <a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst">OISST v2.1</a> daily analysis (near real time), through <a href="https://coastwatch.pfeg.noaa.gov/erddap/">NOAA CoastWatch ERDDAP</a>; normal is the 1991–2020 average for the same date. Sky positions, Moon and planets: <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> by Don Cross (MIT license). Earth imagery: NASA Blue Marble and Black Marble (NASA Earth Observatory). Meteor shower dates are the usual annual peaks; usual peak rates (ZHR) per shower follow the <a href="https://www.imo.net/">International Meteor Organization</a>’s shower calendar.</p>
 </footer>
 
 <script src="astronomy.browser.min.js"></script>
@@ -610,6 +636,102 @@ async function loadSlow() {
   try { const j = await getJSON(RAW + 'data/meteors.json'); if (j && Array.isArray(j.m)) { MET = j; LIVE.met = Date.parse(j.updated); } } catch (e) { console.warn('meteors', e); }
   try { const j = await getJSON(RAW + 'photos.json'); if (Array.isArray(j)) PHOTOS = j.filter(p => isFinite(p.lat) && isFinite(p.lon) && p.src); } catch (e) { console.warn('photos', e); }
 }
+// ---- Ocean temperature against normal (page only, never the stream). NOAA OISST v2.1, a daily analysis that runs about
+// a day behind, on a 1° grid, saved as data/ocean.json by the "Update live data" Action (scripts/update_data.py, ocean()).
+// Values are tenths of a °C from the 1991–2020 normal for the date, null on land and ice. Until the Action has
+// saved the file once, the page asks NOAA's ERDDAP server directly.
+const ERDDAP = 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg_LonPM180';
+const GULF = {lat: 43.125, lon: -68.875};
+let OCEAN = null, oceanLoading = null, OCEAN_TINT = null, OCEAN_SPOTS = null, oceanPick = null;
+async function oceanDirect() {
+  const g = (await getJSON(ERDDAP + '.json?' + encodeURI('anom[(last)][(0.0)][(89.875):4:(-89.875)][(-179.875):4:(179.875)]'))).table;
+  const q = `[last-89:1:last][(0.0)][(${GULF.lat})][(${GULF.lon})]`;
+  const p = (await getJSON(ERDDAP + '.json?' + encodeURI(`sst${q},anom${q}`))).table;
+  const c = g.columnNames, iLat = c.indexOf('latitude'), iLon = c.indexOf('longitude'), iA = c.indexOf('anom');
+  const lats = [...new Set(g.rows.map(r => r[iLat]))].sort((x, y) => y - x), lons = [...new Set(g.rows.map(r => r[iLon]))].sort((x, y) => x - y);
+  const li = new Map(lats.map((v, i) => [v, i])), oi = new Map(lons.map((v, i) => [v, i])), a = new Array(lats.length * lons.length).fill(null);
+  for (const r of g.rows) if (typeof r[iA] === 'number' && isFinite(r[iA])) a[li.get(r[iLat]) * lons.length + oi.get(r[iLon])] = Math.round(r[iA] * 10);
+  const pc = p.columnNames;
+  return {updated: new Date().toISOString(), date: g.rows[0][c.indexOf('time')], rows: lats.length, cols: lons.length, lat0: lats[0], lon0: lons[0],
+    step: lats[0] - lats[1], a, gulf: p.rows.map(r => [String(r[pc.indexOf('time')]).slice(0, 10), r[pc.indexOf('sst')], r[pc.indexOf('anom')]])};
+}
+function loadOcean() {
+  if (OCEAN && Date.now() - (LIVE.ocean || 0) < 3 * 3600e3) return Promise.resolve();
+  if (oceanLoading) return oceanLoading;
+  oceanLoading = (async () => {
+    let j = null;
+    try { j = await getJSON(RAW + 'data/ocean.json'); if (!(j && Array.isArray(j.a) && j.a.length === j.rows * j.cols)) j = null; } catch (e) { console.warn('ocean', e); }
+    if (!j) try { j = await oceanDirect(); } catch (e) { console.warn('ocean, NOAA directly', e); }
+    if (j) { OCEAN = j; LIVE.ocean = Date.now(); OCEAN_TINT = null; OCEAN_SPOTS = null; }
+  })().finally(() => { oceanLoading = null; oceanCard(); renderLayers(); renderListen(); if (on('ocean')) drawMap(); });
+  return oceanLoading;
+}
+function oceanAt(lat, lon) {
+  if (!OCEAN) return null;
+  const j = Math.round((OCEAN.lat0 - lat) / OCEAN.step), i = ((Math.round((lon - OCEAN.lon0) / OCEAN.step) % OCEAN.cols) + OCEAN.cols) % OCEAN.cols;
+  if (j < 0 || j >= OCEAN.rows) return null;
+  const v = OCEAN.a[j * OCEAN.cols + i]; return v == null ? null : v / 10;
+}
+const sgn = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '±') + Math.abs(v).toFixed(1);
+const fmtA = c => `${sgn(c * 1.8)}°F (${sgn(c)}°C)`;
+const gulfDays = () => OCEAN ? OCEAN.gulf.filter(r => r[1] != null && r[2] != null) : [];
+// Tint: clear near normal, stronger the further from normal (same colours as the Watch Room).
+const O_WARM = [[0.5, [255, 190, 120]], [1.5, [255, 122, 82]], [3, [226, 40, 58]]], O_COLD = [[0.5, [170, 220, 255]], [1.5, [108, 182, 255]], [3, [60, 110, 255]]];
+function oRamp(stops, a) {
+  if (a <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) if (a <= stops[i][0]) { const t = (a - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]); return stops[i - 1][1].map((v, k) => Math.round(v + (stops[i][1][k] - v) * t)); }
+  return stops[stops.length - 1][1];
+}
+function oTint(c) { const a = Math.abs(c), al = a < .35 ? 0 : Math.min(.78, (a - .35) / 2 * .62 + .12); return [...oRamp(c >= 0 ? O_WARM : O_COLD, a), Math.round(al * 255)]; }
+function oceanTint() {   // the grid as a whole-globe picture, so drawImageView places it like the Earth images
+  if (OCEAN_TINT) return OCEAN_TINT;
+  const c = document.createElement('canvas'); c.width = OCEAN.cols; c.height = OCEAN.rows;
+  const x = c.getContext('2d'), img = x.createImageData(c.width, c.height);
+  OCEAN.a.forEach((v, k) => { if (v != null) img.data.set(oTint(v / 10), k * 4); });
+  x.putImageData(img, 0, 0); return (OCEAN_TINT = c);
+}
+// Strangest water: the three largest warm and cold differences at least 20° apart, away from the ice edge.
+function oceanSpots() {
+  if (OCEAN_SPOTS) return OCEAN_SPOTS;
+  const at = k => ({lat: OCEAN.lat0 - Math.floor(k / OCEAN.cols) * OCEAN.step, lon: OCEAN.lon0 + (k % OCEAN.cols) * OCEAN.step});
+  const pick = dir => {
+    const c = []; OCEAN.a.forEach((v, k) => { const {lat} = at(k); if (v != null && lat < 62 && lat > -52) c.push([v, k]); });
+    c.sort((p, q) => dir * (q[0] - p[0]));
+    const out = [];
+    for (const [v, k] of c) { const s = at(k);
+      if (out.every(o => Math.hypot(o.lat - s.lat, (o.lon - s.lon) * Math.cos(s.lat * rad)) > 20)) out.push({a: v / 10, ...s});
+      if (out.length === 3) break; }
+    return out;
+  };
+  return (OCEAN_SPOTS = {warm: pick(1), cold: pick(-1)});
+}
+// Rough sea names for readings, most specific first: [name, south, north, west, east].
+const SEAS = [
+  ['Gulf of Maine',41,45,-71,-65],['Gulf of St. Lawrence',45,51,-67,-56],['Labrador Sea',50,66,-64,-44],['Gulf of Mexico',18,31,-98,-81],
+  ['Caribbean Sea',9,22,-88,-60],['Black Sea',40,47.5,27,42],['Mediterranean',30,46,-6,36],['Red Sea',12,30,32,44],['Persian Gulf',23,31,47,57],
+  ['North Sea',51,61,-4,9],['Baltic Sea',53,66,9,30],['Norwegian Sea',61,72,-10,15],['Barents Sea',69,80,15,60],['Bering Sea',51,66,160,180],
+  ['Bering Sea',51,66,-180,-157],['Gulf of Alaska',50,61,-160,-132],['Sea of Okhotsk',44,60,135,160],['Sea of Japan',34,52,127,142],
+  ['East China Sea',24,34,117,131],['South China Sea',0,24,99,121],['Bay of Bengal',5,23,80,95],['Arabian Sea',5,25,50,78],
+  ['Timor and Arafura Seas',-16,-5,118,142],['Coral Sea',-30,-8,145,165],['Tasman Sea',-45,-30,150,175],['Gulf of Guinea',-5,6,-10,10],['Southern Ocean',-90,-55,-180,180]];
+function seaName(lat, lon) {
+  for (const [n, a, b, c, d] of SEAS) if (lat >= a && lat <= b && lon >= c && lon <= d) return n;
+  if (lat > 66) return 'Arctic Ocean';
+  const basin = lon > -70 && lon < 20 ? 'Atlantic' : lon >= 20 && lon <= 120 && lat < 30 ? 'Indian Ocean' : 'Pacific';
+  const band = lat >= 10 ? 'North' : lat <= -10 ? 'South' : 'Equatorial';
+  return basin === 'Indian Ocean' ? (band === 'North' ? 'North Indian Ocean' : band + ' Indian Ocean') : band + ' ' + basin;
+}
+function oceanPickText() {
+  if (!oceanPick) return 'Move across the map to read any spot.';
+  const {lat, lon} = oceanPick, a = oceanAt(lat, lon);
+  return `${seaName(lat, lon)} · ${fmtCoord(lat, lon)} · ${a == null ? 'land or ice' : fmtA(a) + ' vs normal'}`;
+}
+// The title card in the map's corner while the Ocean view is up. Says plainly that it isn't live.
+function oceanCard() {
+  if (mapView !== 'ocean') return;
+  $('replay').innerHTML = viewCard('Ocean · against normal', ['age', OCEAN ? `Daily · ${fmtDate(new Date(OCEAN.date))}` : 'Daily, not live'], '', '',
+    OCEAN ? `<span class="oread" id="oRead">${esc(oceanPickText())}</span><br>NOAA daily analysis, about a day behind. Normal is the 1991–2020 average for the date.` : 'Loading NOAA’s daily ocean analysis…');
+}
+
 async function loadOrbit() {
   if (!window.satellite) return;
   for (const u of [RAW + 'data/iss.tle', 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE']) {
@@ -686,6 +808,7 @@ function renderLayers() {
     {name: 'Satellites', ok: !!SKY, state: SKY ? `Last hour, replayed · orbits fetched ${ago(SKY.updated || SKY.at)}` : 'Loads with the Satellites view', note: 'The last hour of the ~160 brightest satellites (8-minute trails), one Starlink satellite in six, the space station, Tiangong and Hubble, replayed in 30 seconds. Worked out in the page once an hour from CelesTrak’s published orbits (refreshed every 6 hours); real time is too slow to see moving on a whole-globe map.'},
     {name: 'Clear skies (model)', ok: !!CLOUD, state: st(CLOUD, LIVE.cloud), note: 'Cloud cover from the Open-Meteo weather model on a 6° grid, refreshed every 6 hours. Drawn only where no satellite picture reaches (near the poles, or a satellite feed is down), and used for the clear-skies number.'},
     {name: 'Meteors', ok: !!MET, state: MET ? `Yesterday · ${metSpan()}` : 'Loading or unavailable', note: 'Global Meteor Network (CC BY 4.0): meteors filmed by its cameras worldwide in the latest full day of data, replayed on the map in the order they happened, plus its 24-hour shower activity forecast. Not live: GMN publishes each day once it’s done. Checked every 6 hours.'},
+    {name: 'Ocean temperature (this page only)', ok: !!OCEAN, state: OCEAN ? `Daily · ${fmtDate(new Date(OCEAN.date))}` : 'Loads with the Ocean view', note: 'NOAA’s OISST v2.1 daily analysis of sea surface temperature against its 1991–2020 normal for the date, on a 1° grid, through NOAA CoastWatch’s ERDDAP server. Not live: about a day behind. Saved every 6 hours by a GitHub Action. Shown on this page and in Listen to the ocean, not on the stream.'},
     {name: 'Viewer photos', ok: PHOTOS.length > 0, state: PHOTOS.length ? `${PHOTOS.length} on the map` : photosLocked() ? `Unlocks at ${PHOTO_UNLOCK} subscribers` : 'None yet', note: 'Emailed in, checked by hand, pinned to the middle of the sender’s country or continent.'}
   ];
   $('layers').innerHTML = LAYERS.map(l => `<div class="layer"><b>${l.name}</b><span class="chip ${l.ok ? 'on' : ''}">${esc(l.state)}</span><p class="note">${l.note}</p></div>`).join('');
@@ -1025,7 +1148,9 @@ const MAP_VIEWS = [
   {k: 'meteors', ms: 3 * 60000, name: 'Meteors'},
   {k: 'sats', ms: 2 * 60000, name: 'Satellites'}];
 // What each view draws. 'live' is the newest-picture cloud layer (#7); 'loop' is the 24-hour cloud loop.
-const VIEW_LAYERS = {all: ['aurora', 'live', 'met', 'iss'], clouds: ['aurora', 'loop'], meteors: ['met'], sats: ['aurora', 'sats', 'iss']};
+const VIEW_LAYERS = {all: ['aurora', 'live', 'met', 'iss'], clouds: ['aurora', 'loop'], meteors: ['met'], sats: ['aurora', 'sats', 'iss'], ocean: ['ocean']};
+// Views offered on #page only: never in the stream's rotation.
+const PAGE_VIEWS = [{k: 'ocean', name: 'Ocean temperature'}];
 // Broadcast views that should ALSO show the newest clouds, e.g. ['sats']. Empty: clouds only in the clouds view.
 const LIVE_CLOUDS_IN = [];
 let mapView = 'all', pageView = 'all', viewI = -1, viewTimer = null;
@@ -1043,7 +1168,8 @@ function setMapView(k, instant) {
     // the panel under the map follows the Meteors and Satellites views on the stream; otherwise the usual rotation
     if (k === 'meteors' && inBc()) { stopMetTour(); startMetTour(); } else stopMetTour();
     if (k === 'sats' && inBc()) { takeoverPanels(); skySpotShown = -2; satPanel(); } else if (!metTour) resumePanels();
-    $('replay').hidden = !(on('met') || on('loop') || on('sats'));
+    $('replay').hidden = !(on('met') || on('loop') || on('sats') || on('ocean'));
+    if (k === 'ocean') { oceanCard(); loadOcean(); } else oceanPick = null;
     if (k === 'clouds') $('replay').innerHTML = loopMissing && !LOOP ? loopMissingCard() : viewCard('Clouds · last 24 hours', null, '', '', 'Loading the last 24 hours of satellite pictures…');
     drawMap(); if (document.body.classList.contains('bc')) renderKey();
     wrap.classList.remove('vfade');
@@ -1051,7 +1177,7 @@ function setMapView(k, instant) {
   if (changed && !instant && !REDUCED) { wrap.classList.add('vfade'); setTimeout(go, 600); } else go();
 }
 function nextView(instant) { clearTimeout(viewTimer); viewI = (viewI + 1) % MAP_VIEWS.length; setMapView(MAP_VIEWS[viewI].k, instant === true); viewTimer = setTimeout(nextView, MAP_VIEWS[viewI].ms); }
-$('viewBtns').innerHTML = [{k: 'all', name: 'Everything'}, ...MAP_VIEWS].map(v => `<button type="button" data-v="${v.k}">${esc(v.name)}</button>`).join('');
+$('viewBtns').innerHTML = [{k: 'all', name: 'Everything'}, ...MAP_VIEWS, ...PAGE_VIEWS].map(v => `<button type="button" data-v="${v.k}">${esc(v.name)}</button>`).join('');
 $('viewBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pageView = b.dataset.v; setMapView(pageView); } });
 // The title card in the map's top-left corner. tag: ['live'|'rp'|'age', text]
 const viewCard = (title, tag, clock, mid, foot) => `<div class="vt">${tag ? `<span class="vtag ${tag[0]}">${tag[0] === 'live' ? '<i></i>' : ''}${esc(tag[1])}</span>` : ''}<b>${esc(title)}</b></div>${clock ? `<div class="clock">${clock}</div>` : ''}${mid || ''}${foot ? `<div class="cov">${foot}</div>` : ''}`;
@@ -1312,6 +1438,7 @@ function legendAges() {
   const model = CLOUD ? `model, ${ago(LIVE.cloud).replace(' ago', ' old')}` : 'model';
   document.querySelectorAll('.agCld').forEach(c => { c.textContent = cloudSources(model); });
   document.querySelectorAll('.agLoop').forEach(c => { c.textContent = LOOP ? `· ${Date.now() - LOOP.end > LOOP_STALE ? 'stale, ' : ''}satellite infrared, one picture an hour, ${loopHrs()} hours to ${hhmm(LOOP.end)} (${ago(LOOP.end).replace(' ago', ' old')}) · none near the poles` : loopMissing ? `· loop unavailable, newest picture instead ${cloudSources('model')}` : '· satellite infrared, one picture an hour'; });
+  document.querySelectorAll('.agOcn').forEach(c => { c.textContent = OCEAN ? `· NOAA daily analysis for ${fmtDate(new Date(OCEAN.date))}, about a day behind` : '· NOAA daily analysis, not live'; });
   document.querySelectorAll('.agSat').forEach(c => { c.textContent = SKY ? `· last hour, replayed, ${SKY.nBright} brightest` : '· last hour, replayed'; });
   document.querySelectorAll('.agStl').forEach(c => { c.textContent = SKY ? `· last hour, replayed, ${SKY.nStl.toLocaleString('en-US')} shown (1 in ${SKY.every})` : '· last hour, replayed'; });
 }
@@ -1358,6 +1485,8 @@ function drawMap() {
   const dc = day.getContext('2d'); dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.imageSmoothingQuality = 'high';
   drawImageView(dc, dayImg, W, H); dc.globalCompositeOperation = 'destination-in'; dc.drawImage(mask, 0, 0, W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(day, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (OCEAN && on('ocean')) {   // ocean tint: land and ice cells are empty, so smoothing fades it out at the coast
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.filter = `blur(${(W / V.span * .45).toFixed(1)}px)`; drawImageView(ctx, oceanTint(), W, H); ctx.restore(); }
   if (GEO && on('live')) drawImageView(ctx, GEO.img, W, H);   // satellite clouds, under the aurora (the 24-hour loop has its own canvas)
   if (mapView === 'clouds') polarVeil(ctx, W, H);
   ctx.filter = `blur(${(W / mw * 1.6).toFixed(1)}px)`; ctx.drawImage(fx, 0, 0, W, H); ctx.filter = 'none';
@@ -1396,6 +1525,17 @@ function drawMarks() {
     out.push(`<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="2" fill="#c9a8ff" stroke="#06101f" stroke-width="1.5"/>`);
     if (on) { out.push(`<rect class="pulse" x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}" rx="4" fill="none" stroke="#c9a8ff" stroke-width="1.5"/>`);
       labels.push({x, y, top: p.place, sub: 'viewer photo', color: '#c9a8ff', pri: 2}); } });
+  // ocean: home water, the strangest water, and the spot being read
+  if (OCEAN && on('ocean')) {
+    const [gx, gy] = P(GULF.lat, GULF.lon, W, H), g = gulfDays().at(-1);
+    out.push(`<circle class="pulse" cx="${gx}" cy="${gy}" r="${big ? 11 : 7}" fill="none" stroke="#e9bd66" stroke-width="2"/>`);
+    labels.push({x: gx, y: gy, top: 'Gulf of Maine', sub: g ? `${fmtA(g[2])} vs normal` : 'home water', color: '#e9bd66', pri: 5, gap: big ? 15 : 10});
+    const sp = oceanSpots();
+    [...sp.warm, ...sp.cold.slice(0, 2)].forEach(s => { const [x, y] = P(s.lat, s.lon, W, H), col = s.a >= 0 ? '#ff7a52' : '#6cb6ff';
+      out.push(`<circle cx="${x}" cy="${y}" r="${big ? 5 : 3.5}" fill="${col}" stroke="#06101f" stroke-width="1.5"/>`);
+      labels.push({x, y, top: fmtA(s.a), sub: seaName(s.lat, s.lon), color: col, pri: 2}); });
+    if (oceanPick) { const [x, y] = P(oceanPick.lat, oceanPick.lon, W, H); out.push(`<circle cx="${x}" cy="${y}" r="${big ? 10 : 7}" fill="none" stroke="#86efc9" stroke-width="2"/>`); }
+  }
   // look-up region and home
   if (shows('look')) { const r = REGIONS[region], [rx, ry] = P(r.lat, r.lon, W, H);
   out.push(`<circle cx="${rx}" cy="${ry}" r="${big ? 18 : 12}" fill="none" stroke="#86efc9" stroke-width="2"/>`);
@@ -1573,7 +1713,8 @@ const MUSIC_CREDIT = 'Music: Scott Buckley, scottbuckley.com.au (CC BY 4.0)';
 const VIEW_CREDITS = {
   clouds: 'Satellite clouds: NASA GIBS (GOES: NOAA · Himawari: JMA) · NOAA GMGSI mosaic, adapted (incl. EUMETSAT Meteosat) · Aurora: NOAA SWPC',
   meteors: 'Meteors: Global Meteor Network (CC BY 4.0) · camera sites: Meteor Map by Tammo Jan Dijkema (GPL-3.0), blurred · IMO (usual shower rates)',
-  sats: 'Orbits: CelesTrak · positions: satellite.js · Aurora: NOAA SWPC'};
+  sats: 'Orbits: CelesTrak · positions: satellite.js · Aurora: NOAA SWPC',
+  ocean: 'Ocean: NOAA OISST v2.1 via NOAA CoastWatch ERDDAP, vs the 1991–2020 normal'};
 function renderKey() {
   legendAges();
   const items = [...document.querySelectorAll('#mapFig .legend > span')].filter(e => (e.dataset.v || '').split(' ').includes(mapView) && !(metTour && e.classList.contains('lk'))).map(e => e.outerHTML.replace(' hidden=""', ''));
@@ -1677,6 +1818,146 @@ function showPanel() {
   runProg(ms);
   return ms;
 }
+// ---- Listen to the ocean (#page only; never the stream, which has its own music).
+// Built to be read, not just heard: every reading is a pair of notes. First the reference, always the same soft
+// note, meaning "normal"; then the water, one whole tone up or down for every L_STEP °C from normal, up to L_MAX.
+// Up is warmer, down is colder, the same note twice is normal. Warm water is a bell (bright, quick attack), cold
+// water a soft hollow tone (filtered, slow attack), so the direction reads even when the size of the jump doesn't.
+// Whole tones are evenly spaced, so two steps always sound like twice one step. Left to right is west to east.
+const L_BASE = 330, L_STEP = .5, L_MAX = 4;   // E4 means normal
+const lSteps = a => Math.max(-L_MAX / L_STEP, Math.min(L_MAX / L_STEP, Math.round(a / L_STEP)));
+const lFreq = n => L_BASE * 2 ** (2 * n / 12);
+let playIdx = null;
+const listen = {
+  on: false, ctx: null, out: null, vol: .7, live: [], timers: [], restTimer: null, lastKey: '',
+  async start() {
+    if (isBc()) return false;
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      this.ctx = new C(); const comp = this.ctx.createDynamicsCompressor(); comp.connect(this.ctx.destination);
+      this.out = this.ctx.createGain(); this.out.gain.value = 0; this.out.connect(comp);
+    }
+    try { await this.ctx.resume(); } catch (e) {}
+    if (this.ctx.state !== 'running') return false;
+    this.on = true; this.out.gain.setTargetAtTime(this.vol, this.ctx.currentTime, .05); this.sync();
+    if (pageView !== 'ocean') { pageView = 'ocean'; setMapView('ocean'); }
+    return true;
+  },
+  stop() { this.halt(); this.on = false; if (this.ctx) this.out.gain.setTargetAtTime(0, this.ctx.currentTime, .05); this.sync(); },
+  halt() {   // stop whatever is playing or queued
+    this.timers.forEach(clearTimeout); this.timers = []; clearTimeout(this.restTimer);
+    this.live.forEach(o => { try { o.stop(); } catch (e) {} }); this.live = [];
+    if (playIdx != null) { playIdx = null; renderListen(); }
+  },
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); },
+  sync() { const b = $('lOn'); if (b) { b.setAttribute('aria-pressed', String(this.on)); b.textContent = this.on ? 'Sound on' : 'Sound off'; } },
+  say(t) { const el = $('lNow'); if (el) el.textContent = t; },
+  // kind: 'ref' (normal), 'warm' or 'cold'; n: steps from normal; pan -1 (west) to 1 (east); at: seconds from now
+  tone(kind, n, pan, at, len, loud) {
+    const ctx = this.ctx, t = ctx.currentTime + at, f = lFreq(n), g = ctx.createGain(), atk = kind === 'cold' ? .05 : .008;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + atk); g.gain.exponentialRampToValueAtTime(.0004, t + len);
+    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p).connect(this.out); } else g.connect(this.out);
+    let dest = g;
+    if (kind === 'cold') { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.connect(g); dest = lp; }
+    const parts = kind === 'warm' ? [[1, 1, 'sine'], [2, .32, 'sine'], [3, .1, 'sine']] : kind === 'cold' ? [[1, 1, 'triangle']] : [[1, 1, 'sine']];
+    for (const [m, v, type] of parts) {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * m; og.gain.value = v;
+      o.connect(og).connect(dest); o.start(t); o.stop(t + len + .05); this.live.push(o);
+      o.onended = () => { this.live = this.live.filter(x => x !== o); };
+    }
+  },
+  pair(a, pan, at = 0) {   // normal, then the water. 1.5 s in all.
+    this.tone('ref', 0, pan, at, .5, .1);
+    this.tone(a >= 0 ? 'warm' : 'cold', lSteps(a), pan, at + .55, 1.2, .24);
+  },
+  words(a) {
+    const n = lSteps(a), k = Math.abs(n), edge = Math.abs(a) > L_MAX ? ' (as far as the scale goes)' : '';
+    return n === 0 ? 'the same note twice: normal' : `${k} step${k > 1 ? 's' : ''} ${n > 0 ? 'up: warmer' : 'down: colder'} than normal${edge}`;
+  },
+  // resting the pointer on the map reads that spot; moving on cancels it, so sweeping the map stays quiet
+  rest(lat, lon) {
+    if (!this.on || this.timers.length) return;
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => {
+      const a = oceanAt(lat, lon); if (a == null) return;
+      const key = `${lSteps(a)}|${Math.round(lat / 2)}|${Math.round(lon / 2)}`; if (key === this.lastKey) return; this.lastKey = key;
+      this.pair(a, lon / 180); this.say(`${seaName(lat, lon)}: ${fmtA(a)} against normal. You heard ${this.words(a)}.`);
+    }, 350);
+  },
+  scale() {   // the key to everything else: -2 °C to +2 °C in 1 °C steps, each as a pair
+    this.halt(); const vals = [-2, -1, 0, 1, 2];
+    this.say('The scale: each pair is normal, then the water. Listen for up or down, and how far.');
+    vals.forEach((a, i) => this.later(1200 + i * 2000, () => { this.pair(a, 0); this.say(`${fmtA(a)}: ${this.words(a)}.`); }));
+    this.later(1200 + vals.length * 2000, () => { this.timers = []; this.say('That’s the scale. Each step is 0.9°F (0.5°C). Now rest the pointer on the ocean, or try Strangest water.'); });
+  },
+  extremes() {   // the three warmest and two coldest spots, each circled on the map while it plays
+    if (!OCEAN) { this.say('The ocean data hasn’t loaded yet.'); return; }
+    this.halt(); const sp = oceanSpots(), list = [...sp.warm, ...sp.cold.slice(0, 2)];
+    list.forEach((s, i) => this.later(i * 2400, () => {
+      oceanPick = {lat: s.lat, lon: s.lon}; drawMarks(); const el = $('oRead'); if (el) el.textContent = oceanPickText();
+      this.pair(s.a, s.lon / 180); this.say(`${i < 3 ? 'Warm' : 'Cold'} spot ${i < 3 ? i + 1 : i - 2}: ${seaName(s.lat, s.lon)}, ${fmtA(s.a)}. ${this.words(s.a)[0].toUpperCase() + this.words(s.a).slice(1)}.`);
+    }));
+    this.later(list.length * 2400, () => { this.timers = []; });
+  },
+  gulf() {   // one note a day for 90 days, left to right like the chart; "normal" ticks quietly once a week underneath
+    const g = gulfDays(), n = g.length, step = .17; if (n < 2) { this.say('The Gulf of Maine readings haven’t loaded yet.'); return; }
+    this.halt();
+    this.say(`Gulf of Maine, ${g[0][0]} to ${g[n - 1][0]}: one note a day. The soft tick every 7 days is normal.`);
+    const t0 = .6;
+    g.forEach((r, i) => {
+      const pan = -.8 + 1.6 * i / (n - 1), at = t0 + i * step;
+      if (i % 7 === 0) this.tone('ref', 0, pan, at, .25, .06);
+      this.tone(r[2] >= 0 ? 'warm' : 'cold', lSteps(r[2]), pan, at, .3, .15);
+      this.later(at * 1000, () => { playIdx = i; renderListen(); });
+    });
+    this.later((t0 + n * step) * 1000 + 300, () => {
+      this.timers = []; playIdx = null; renderListen(); const last = g[n - 1];
+      this.say(`Ended on ${last[0]} at ${fmtA(last[2])} against normal. The water sat above normal on ${g.filter(r => r[2] > 0).length} of ${n} days.`);
+    });
+  }
+};
+// Gulf of Maine chart in the Listen card, with the playhead while the 90 days play.
+function renderListen() {
+  const s = $('lChart'); if (!s) return;
+  const g = gulfDays(); if (g.length < 2) { s.innerHTML = ''; return; }
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const pad = {l: 40, r: 6, t: 8, b: 18}, v = g.map(r => r[2] * 1.8), hi = Math.max(1, ...v) * 1.1, lo = Math.min(-1, ...v) * 1.1;
+  const x = i => pad.l + i / (g.length - 1) * (W - pad.l - pad.r), y = n => pad.t + (hi - n) / (hi - lo) * (H - pad.t - pad.b);
+  const line = v.map((n, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(''), area = `${line}L${x(g.length - 1)},${y(0)}L${x(0)},${y(0)}Z`;
+  const t = 'fill="#9fb0c6" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11"';
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  s.innerHTML = `<defs><clipPath id="lUp"><rect width="${W}" height="${y(0)}"/></clipPath><clipPath id="lDn"><rect y="${y(0)}" width="${W}" height="${H}"/></clipPath></defs>
+    <line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(238,243,250,.3)"/>
+    <text x="${pad.l - 6}" y="${y(0) + 4}" text-anchor="end" ${t}>0°F</text><text x="${pad.l - 6}" y="${y(hi / 1.1) + 4}" text-anchor="end" ${t}>${sgn(hi / 1.1)}</text>
+    <path d="${area}" fill="#ff7a52" fill-opacity=".28" clip-path="url(#lUp)"/><path d="${area}" fill="#6cb6ff" fill-opacity=".3" clip-path="url(#lDn)"/>
+    <path d="${line}" fill="none" stroke="#eef3fa" stroke-width="1.4"/>
+    <text x="${pad.l}" y="${H - 3}" ${t}>${esc(g[0][0])}</text><text x="${W - pad.r}" y="${H - 3}" text-anchor="end" ${t}>${esc(g[g.length - 1][0])} · Gulf of Maine vs normal</text>`
+    + (playIdx != null && playIdx < g.length ? `<line x1="${x(playIdx)}" x2="${x(playIdx)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#86efc9" stroke-width="2"/><circle cx="${x(playIdx)}" cy="${y(v[playIdx])}" r="4" fill="#86efc9"/>` : '');
+}
+const listenRO = new ResizeObserver(() => renderListen()); listenRO.observe($('lChart'));
+async function ensureListening() {
+  if (!listen.on && !(await listen.start())) { listen.say('This browser kept the sound off. Try the button again.'); return false; }
+  await loadOcean(); return true;
+}
+$('lOn').addEventListener('click', async () => {
+  if (listen.on) { listen.stop(); listen.say(''); return; }
+  if (await ensureListening()) listen.say('Sound on. Rest the pointer on the ocean: first you’ll hear normal, then the water. New here? Try Hear the scale.');
+});
+$('lScale').addEventListener('click', async () => { if (await ensureListening()) listen.scale(); });
+$('lExtremes').addEventListener('click', async () => { if (await ensureListening()) listen.extremes(); });
+$('lGulf').addEventListener('click', async () => { if (await ensureListening()) listen.gulf(); });
+$('lStop').addEventListener('click', () => { listen.halt(); listen.say('Stopped.'); });
+$('lVol').addEventListener('input', e => { listen.vol = +e.target.value; if (listen.on && listen.ctx) listen.out.gain.setTargetAtTime(listen.vol, listen.ctx.currentTime, .05); });
+// reading the ocean map with the pointer (page only)
+fig.addEventListener('pointermove', e => {
+  if (isBc() || mapView !== 'ocean' || !OCEAN) return;
+  const b = fig.getBoundingClientRect(), lat = V.n - (e.clientY - b.top) / b.height * (V.n - V.s);
+  const lon = ((V.w + (e.clientX - b.left) / b.width * V.span) % 360 + 540) % 360 - 180;
+  oceanPick = {lat, lon}; const el = $('oRead'); if (el) el.textContent = oceanPickText();
+  drawMarks(); listen.rest(lat, lon);
+});
+fig.addEventListener('pointerleave', () => clearTimeout(listen.restTimer));
+
 function fit() { const bc = $('bc'), sc = Math.min(innerWidth / 1920, innerHeight / 1080);
   bc.style.transform = `translate(${(innerWidth - 1920 * sc) / 2}px,${location.hash === '#stream' ? (innerHeight - 1080 * sc) / 2 : Math.max(0, (innerHeight - 1080 * sc) / 2 - 30)}px) scale(${sc})`; }
 window.addEventListener('resize', fit);
@@ -1685,7 +1966,7 @@ function applyHash() {
   const bc = location.hash !== '#page';
   document.body.classList.toggle('bc', bc); document.body.classList.toggle('preview', bc && location.hash !== '#stream');
   const fig = $('mapFig');
-  if (bc) { $('bcMap').appendChild(fig); fit(); clocks(); ticker(); if (!viewTimer) nextView(true); renderKey(); if (!rotTimer) nextPanel(); }
+  if (bc) { listen.stop(); $('bcMap').appendChild(fig); fit(); clocks(); ticker(); if (!viewTimer) nextView(true); renderKey(); if (!rotTimer) nextPanel(); }
   else { document.querySelector('.stage').prepend(fig); clearTimeout(rotTimer); clearInterval(numTimer); rotTimer = null; bcKind = null;
     clearTimeout(viewTimer); viewTimer = null; viewI = -1; setMapView(pageView, true); }
   audience();

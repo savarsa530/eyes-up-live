@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fetch clouds, meteors and the space station orbit
+      - name: Fetch clouds, meteors, ocean temperatures and the space station orbit
         run: python scripts/update_data.py
       - name: Save any changes
         run: |

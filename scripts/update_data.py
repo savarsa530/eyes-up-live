@@ -6,6 +6,8 @@ viewer's page reads these small files instead of each one asking the sources.
   - data/meteors.json    meteors from the latest full day of Global Meteor Network data,
                          plus GMN's shower names and 24-hour activity forecast (CC BY 4.0)
   - data/iss.tle         the space station's current orbit elements, CelesTrak
+  - data/ocean.json      sea surface temperature against normal, NOAA OISST v2.1 (daily, about a day behind),
+                         on a 1 degree grid, plus the last 90 days at one point in the Gulf of Maine
 Each source is fetched on its own: if one fails, the others still update and
 the old file for the failed one is left as it was.
 """
@@ -15,6 +17,7 @@ import html as htmllib
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -235,12 +238,59 @@ def iss():
     return lines[0].strip()
 
 
+# NOAA OISST v2.1 near real time, through NOAA CoastWatch's ERDDAP server. "anom" is the difference from the
+# 1991-2020 average for the same date, in degrees C. OISST is a daily analysis that runs about a day behind.
+ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg_LonPM180"
+GULF = (43.125, -68.875)   # open water in the Gulf of Maine, between Cape Ann and the Bay of Fundy
+
+
+def erddap(query, timeout=180):
+    return json.loads(get(ERDDAP + ".json?" + urllib.parse.quote(query, safe="():,.-"), timeout=timeout))["table"]
+
+
+def ocean():
+    # every 4th quarter-degree cell: a 1 degree grid, 180 rows (north to south) by 360 columns (west to east)
+    g = erddap("anom[(last)][(0.0)][(89.875):4:(-89.875)][(-179.875):4:(179.875)]")
+    c = g["columnNames"]
+    it, ila, ilo, ia = c.index("time"), c.index("latitude"), c.index("longitude"), c.index("anom")
+    lats = sorted({r[ila] for r in g["rows"]}, reverse=True)
+    lons = sorted({r[ilo] for r in g["rows"]})
+    li, oi = {v: i for i, v in enumerate(lats)}, {v: i for i, v in enumerate(lons)}
+    a = [None] * (len(lats) * len(lons))
+    for r in g["rows"]:
+        v = r[ia]
+        if isinstance(v, (int, float)) and v == v:          # skip null and NaN (land, ice)
+            a[li[r[ila]] * len(lons) + oi[r[ilo]]] = round(v * 10)   # tenths of a degree, to keep the file small
+    if sum(v is not None for v in a) < 20000:
+        raise ValueError("only %d ocean cells" % sum(v is not None for v in a))
+    q = "[last-89:1:last][(0.0)][(%s)][(%s)]" % GULF
+    p = erddap("sst%s,anom%s" % (q, q))
+    pc = p["columnNames"]
+    gulf = [[r[pc.index("time")][:10], r[pc.index("sst")], r[pc.index("anom")]] for r in p["rows"]]
+    gulf = [[d, None if s is None else round(s, 2), None if x is None else round(x, 2)] for d, s, x in gulf]
+    date = g["rows"][0][it]
+    path = os.path.join(OUT, "ocean.json")
+    try:   # OISST changes once a day; don't commit the same day again every 6 hours
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+        if old.get("date") == date and old.get("gulf") == gulf:
+            return "unchanged, %s" % date[:10]
+    except (OSError, ValueError):
+        pass
+    out = {"updated": now_iso(), "source": "NOAA OISST v2.1 near real time, via NOAA CoastWatch ERDDAP; anomaly vs 1991-2020",
+           "date": date, "rows": len(lats), "cols": len(lons), "lat0": lats[0], "lon0": lons[0], "step": round(lats[0] - lats[1], 3),
+           "gulf_at": list(GULF), "a": a, "gulf": gulf}
+    save("ocean.json", json.dumps(out, separators=(",", ":")))
+    return "%s, %d ocean cells, Gulf of Maine %d days" % (date[:10], sum(v is not None for v in a), len(gulf))
+
+
 if __name__ == "__main__":
     failed = 0
-    for job in (clouds, meteors, cameras, iss):
+    jobs = (clouds, meteors, cameras, iss, ocean)
+    for job in jobs:
         try:
             print("%s: %s" % (job.__name__, job()))
         except Exception as e:  # keep going; the old file stays in place
             failed += 1
             print("%s FAILED: %s" % (job.__name__, e), file=sys.stderr)
-    sys.exit(1 if failed == 4 else 0)
+    sys.exit(1 if failed == len(jobs) else 0)
