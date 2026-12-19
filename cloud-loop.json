@@ -1,0 +1,321 @@
+{
+"made": "2026-12-19T10:39:56Z",
+"end": "2026-12-19T10:00:00Z",
+"hours": 24,
+"frames": [
+{
+"t": "2026-12-18T11:00:00Z",
+"file": "loop-20261218T11Z.png",
+"made": "2026-12-18T15:56:10Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T12:00:00Z",
+"file": "loop-20261218T12Z.png",
+"made": "2026-12-18T15:56:15Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T13:00:00Z",
+"file": "loop-20261218T13Z.png",
+"made": "2026-12-18T15:56:20Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T14:00:00Z",
+"file": "loop-20261218T14Z.png",
+"made": "2026-12-18T15:56:26Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T15:00:00Z",
+"file": "loop-20261218T15Z.png",
+"made": "2026-12-18T15:56:27Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T16:00:00Z",
+"file": "loop-20261218T16Z.png",
+"made": "2026-12-18T20:27:57Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T17:00:00Z",
+"file": "loop-20261218T17Z.png",
+"made": "2026-12-18T20:28:04Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T18:00:00Z",
+"file": "loop-20261218T18Z.png",
+"made": "2026-12-18T20:28:10Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T19:00:00Z",
+"file": "loop-20261218T19Z.png",
+"made": "2026-12-18T20:28:12Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T20:00:00Z",
+"file": "loop-20261218T20Z.png",
+"made": "2026-12-18T23:52:17Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T21:00:00Z",
+"file": "loop-20261218T21Z.png",
+"made": "2026-12-18T23:52:22Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T22:00:00Z",
+"file": "loop-20261218T22Z.png",
+"made": "2026-12-18T23:52:27Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-18T23:00:00Z",
+"file": "loop-20261218T23Z.png",
+"made": "2026-12-18T23:52:29Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T00:00:00Z",
+"file": "loop-20261219T00Z.png",
+"made": "2026-12-19T04:56:35Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T01:00:00Z",
+"file": "loop-20261219T01Z.png",
+"made": "2026-12-19T04:56:40Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T02:00:00Z",
+"file": "loop-20261219T02Z.png",
+"made": "2026-12-19T04:56:45Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T03:00:00Z",
+"file": "loop-20261219T03Z.png",
+"made": "2026-12-19T04:56:50Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T04:00:00Z",
+"file": "loop-20261219T04Z.png",
+"made": "2026-12-19T04:56:51Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T05:00:00Z",
+"file": "loop-20261219T05Z.png",
+"made": "2026-12-19T10:39:37Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T06:00:00Z",
+"file": "loop-20261219T06Z.png",
+"made": "2026-12-19T10:39:42Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T07:00:00Z",
+"file": "loop-20261219T07Z.png",
+"made": "2026-12-19T10:39:46Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T08:00:00Z",
+"file": "loop-20261219T08Z.png",
+"made": "2026-12-19T10:39:51Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T09:00:00Z",
+"file": "loop-20261219T09Z.png",
+"made": "2026-12-19T10:39:55Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+},
+{
+"t": "2026-12-19T10:00:00Z",
+"file": "loop-20261219T10Z.png",
+"made": "2026-12-19T10:39:56Z",
+"v": 2,
+"sources": [
+"GOES-East",
+"GOES-West",
+"Himawari",
+"NOAA mosaic"
+],
+"missing": []
+}
+],
+"model": null,
+"source": "NASA GIBS infrared (GOES-East, GOES-West: NOAA; Himawari: JMA), NOAA/NESDIS GMGSI mosaic (incl. EUMETSAT Meteosat); nothing near the poles; blended by Eyes Up"
+}
